@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 /// ============================================================================
@@ -75,8 +74,7 @@ class Zone {
       zoneId: zoneId ?? this.zoneId,
       code: code ?? this.code,
       name: name ?? this.name,
-      description:
-          clearDescription ? null : (description ?? this.description),
+      description: clearDescription ? null : (description ?? this.description),
       active: active ?? this.active,
       order: order ?? this.order,
     );
@@ -103,14 +101,8 @@ class Zone {
       code: _readString(json['code']) ?? '',
       name: _readString(json['name']) ?? '',
       description: _readNullableString(json['description']),
-      active: _readBool(
-        json['active'],
-        fallback: true,
-      ),
-      order: _readInt(
-        json['order'],
-        fallback: 0,
-      ),
+      active: _readBool(json['active'], fallback: true),
+      order: _readInt(json['order'], fallback: 0),
     );
   }
 
@@ -130,26 +122,17 @@ class Zone {
     return _readString(value);
   }
 
-  static int _readInt(
-    dynamic value, {
-    int fallback = 0,
-  }) {
+  static int _readInt(dynamic value, {int fallback = 0}) {
     if (value is int) return value;
 
     if (value is num) {
       return value.toInt();
     }
 
-    return int.tryParse(
-          value?.toString() ?? '',
-        ) ??
-        fallback;
+    return int.tryParse(value?.toString() ?? '') ?? fallback;
   }
 
-  static bool _readBool(
-    dynamic value, {
-    bool fallback = false,
-  }) {
+  static bool _readBool(dynamic value, {bool fallback = false}) {
     if (value is bool) return value;
 
     if (value is num) {
@@ -194,14 +177,7 @@ class Zone {
 
   @override
   int get hashCode {
-    return Object.hash(
-      zoneId,
-      code,
-      name,
-      description,
-      active,
-      order,
-    );
+    return Object.hash(zoneId, code, name, description, active, order);
   }
 
   // ==========================================================================

@@ -211,31 +211,20 @@ class GlassColorTheme {
       glassLight: glassLight ?? this.glassLight,
       glassDark: glassDark ?? this.glassDark,
       glassBorder: glassBorder ?? this.glassBorder,
-      glassBorderActive:
-          glassBorderActive ?? this.glassBorderActive,
-      glassBorderHover:
-          glassBorderHover ?? this.glassBorderHover,
+      glassBorderActive: glassBorderActive ?? this.glassBorderActive,
+      glassBorderHover: glassBorderHover ?? this.glassBorderHover,
 
-      inputBackground:
-          inputBackground ?? this.inputBackground,
-      inputBackgroundFocus:
-          inputBackgroundFocus ?? this.inputBackgroundFocus,
-      inputBorder:
-          inputBorder ?? this.inputBorder,
-      inputBorderFocus:
-          inputBorderFocus ?? this.inputBorderFocus,
-      inputHint:
-          inputHint ?? this.inputHint,
-      inputIcon:
-          inputIcon ?? this.inputIcon,
+      inputBackground: inputBackground ?? this.inputBackground,
+      inputBackgroundFocus: inputBackgroundFocus ?? this.inputBackgroundFocus,
+      inputBorder: inputBorder ?? this.inputBorder,
+      inputBorderFocus: inputBorderFocus ?? this.inputBorderFocus,
+      inputHint: inputHint ?? this.inputHint,
+      inputIcon: inputIcon ?? this.inputIcon,
 
-      cardBackground:
-          cardBackground ?? this.cardBackground,
+      cardBackground: cardBackground ?? this.cardBackground,
       cardBackgroundSecondary:
-          cardBackgroundSecondary ??
-              this.cardBackgroundSecondary,
-      cardBorder:
-          cardBorder ?? this.cardBorder,
+          cardBackgroundSecondary ?? this.cardBackgroundSecondary,
+      cardBorder: cardBorder ?? this.cardBorder,
 
       success: success ?? this.success,
       warning: warning ?? this.warning,

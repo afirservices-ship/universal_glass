@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:universal_glass/core/layout/glass_layout_context.dart';
 import 'package:universal_glass/core/layout/glass_layout_scope.dart';
 
-
 /// ============================================================================
 /// WIDGET REF EXTENSION
 /// ============================================================================
@@ -19,9 +18,7 @@ extension GlassThemeRefExtension on WidgetRef {
   ///
   /// Cette méthode est conservée uniquement pour compatibilité avec
   /// les anciens widgets utilisant encore `ref.watchGlassContext(context)`.
-  GlassLayoutContext watchGlassContext(
-    BuildContext context,
-  ) {
+  GlassLayoutContext watchGlassContext(BuildContext context) {
     return GlassLayoutScope.of(context);
   }
 }

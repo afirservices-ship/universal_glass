@@ -4,47 +4,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:universal_glass/glass.dart';
 import 'package:universal_glass_example/main/app.dart';
-import 'package:universal_glass_example/routes/app_router.dart';
-
-// ============================================================================
-// MAIN
-// ============================================================================
-//
-// Application de démonstration du package Glass.
-//
-// Le dossier example est uniquement un client du package Glass.
-// Il ne contient aucune implémentation interne du package.
-//
-// ============================================================================
+import 'package:universal_glass_example/core/routing/app_router.dart';
 
 Future<void> main() async {
-  // ==========================================================================
-  // FLUTTER
-  // ==========================================================================
-
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ==========================================================================
-  // SHARED PREFERENCES
-  // ==========================================================================
+  final prefs = await SharedPreferences.getInstance();
 
-  final SharedPreferences sharedPreferences =
-      await SharedPreferences.getInstance();
-
-
-  // 🟢 2. INITIALISE LE CONTROLLER ICI AVANT runApp
-  AppRouter.init(sharedPreferences);
-  // ==========================================================================
-  // APPLICATION
-  // ==========================================================================
+  AppRouter.init(prefs);
 
   runApp(
     ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(
-          sharedPreferences,
-        ),
-      ],
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const GlassExampleApp(),
     ),
   );

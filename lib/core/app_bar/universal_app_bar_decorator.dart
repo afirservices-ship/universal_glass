@@ -32,32 +32,16 @@ class UniversalAppBarDecorator extends StatelessWidget {
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return SizedBox(
-      width:
-          double.infinity,
+      width: double.infinity,
 
-      height:
-          height,
+      height: height,
 
-      child:
-          DecoratedBox(
-        decoration:
-            backgroundDecoration,
+      child: DecoratedBox(
+        decoration: backgroundDecoration,
 
-        child:
-            SizedBox(
-          width:
-              double.infinity,
-
-          height:
-              height,
-
-          child:
-              child,
-        ),
+        child: SizedBox(width: double.infinity, height: height, child: child),
       ),
     );
   }

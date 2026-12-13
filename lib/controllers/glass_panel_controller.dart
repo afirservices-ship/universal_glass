@@ -75,9 +75,11 @@ class GlassPanelController {
   // COULEURS DU STYLE ACTUEL
   // ==========================================================================
 
-  Color get accentColor => useAquaStyle? colors.aqua : colors.classic;
-  Color get accentLightColor => useAquaStyle? colors.aquaLight : colors.classicLight;
-  Color get accentDarkColor => useAquaStyle? colors.aquaDark : colors.classicDark;
+  Color get accentColor => useAquaStyle ? colors.aqua : colors.classic;
+  Color get accentLightColor =>
+      useAquaStyle ? colors.aquaLight : colors.classicLight;
+  Color get accentDarkColor =>
+      useAquaStyle ? colors.aquaDark : colors.classicDark;
 
   // ==========================================================================
   // SURFACE / TEXTE / BORDURE
@@ -159,15 +161,19 @@ class GlassPanelController {
   // ==========================================================================
 
   GlassButtonState stateOf(String buttonId) {
-    return ref.watch(glassButtonProvider.select((state) => state[buttonId]?? const GlassButtonState()));
+    return ref.watch(
+      glassButtonProvider.select(
+        (state) => state[buttonId] ?? const GlassButtonState(),
+      ),
+    );
   }
 
   bool isActive(String buttonId) {
-    return ref.read(glassButtonProvider)[buttonId]?.isActive?? false;
+    return ref.read(glassButtonProvider)[buttonId]?.isActive ?? false;
   }
 
   bool isLoading(String buttonId) {
-    return ref.read(glassButtonProvider)[buttonId]?.isLoading?? false;
+    return ref.read(glassButtonProvider)[buttonId]?.isLoading ?? false;
   }
 
   String? customText(String buttonId) {

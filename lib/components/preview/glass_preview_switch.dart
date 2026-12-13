@@ -6,7 +6,6 @@ import 'package:universal_glass/core/layout/glass_layout_scope.dart';
 import 'package:universal_glass/enums/glass_enums.dart';
 import 'package:universal_glass/core/layout/glass_layout_context.dart';
 
-
 /// ============================================================================
 /// GLASS PREVIEW SWITCH
 /// ============================================================================

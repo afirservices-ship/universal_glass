@@ -45,42 +45,28 @@ class GlassSurfaceGradient {
     // 1. GRADIENT FOURNI DIRECTEMENT
     // -------------------------------------------------------------------------
 
-    if (customGradient != null &&
-        customGradient.isNotEmpty) {
-      return _applyAlpha(
-        customGradient,
-        alpha,
-      );
+    if (customGradient != null && customGradient.isNotEmpty) {
+      return _applyAlpha(customGradient, alpha);
     }
 
     // -------------------------------------------------------------------------
     // 2. GRADIENT CHARGÉ DEPUIS LE STOCKAGE
     // -------------------------------------------------------------------------
 
-    if (loadedGradient != null &&
-        loadedGradient.isNotEmpty) {
-      return _applyAlpha(
-        loadedGradient,
-        alpha,
-      );
+    if (loadedGradient != null && loadedGradient.isNotEmpty) {
+      return _applyAlpha(loadedGradient, alpha);
     }
 
     // -------------------------------------------------------------------------
     // 3. GRADIENT PERSONNALISÉ DU THÈME
     // -------------------------------------------------------------------------
 
-    final List<Color>? themeGradient =
-        theme.customGradientColors;
+    final List<Color>? themeGradient = theme.customGradientColors;
 
-    if (themeGradient != null &&
-        themeGradient.isNotEmpty) {
-      final double themeOpacity =
-          _clampAlpha(theme.gradientOpacity);
+    if (themeGradient != null && themeGradient.isNotEmpty) {
+      final double themeOpacity = _clampAlpha(theme.gradientOpacity);
 
-      return _applyAlpha(
-        themeGradient,
-        alpha * themeOpacity,
-      );
+      return _applyAlpha(themeGradient, alpha * themeOpacity);
     }
 
     // -------------------------------------------------------------------------
@@ -101,14 +87,10 @@ class GlassSurfaceGradient {
         );
 
       case GlassStyle.transparentRed:
-        return _resolveTransparentRedGradient(
-          baseAlpha: alpha,
-        );
+        return _resolveTransparentRedGradient(baseAlpha: alpha);
 
       case GlassStyle.transparentGreen:
-        return _resolveTransparentGreenGradient(
-          baseAlpha: alpha,
-        );
+        return _resolveTransparentGreenGradient(baseAlpha: alpha);
 
       case GlassStyle.gradientOpaque:
         return _resolveDynamicGradient(
@@ -153,9 +135,7 @@ class GlassSurfaceGradient {
   // ===========================================================================
 
   static double _clampAlpha(double value) {
-    return value
-        .clamp(0.0, 1.0)
-        .toDouble();
+    return value.clamp(0.0, 1.0).toDouble();
   }
 
   /// Applique une opacité globale aux couleurs.
@@ -171,20 +151,13 @@ class GlassSurfaceGradient {
   /// résultat :
   ///
   /// 0.15 × 0.80 = 0.12
-  static List<Color> _applyAlpha(
-    List<Color> colors,
-    double alpha,
-  ) {
-    final double effectiveAlpha =
-        _clampAlpha(alpha);
+  static List<Color> _applyAlpha(List<Color> colors, double alpha) {
+    final double effectiveAlpha = _clampAlpha(alpha);
 
     return colors
         .map(
-          (Color color) => color.withValues(
-            alpha: _clampAlpha(
-              color.a * effectiveAlpha,
-            ),
-          ),
+          (Color color) =>
+              color.withValues(alpha: _clampAlpha(color.a * effectiveAlpha)),
         )
         .toList();
   }
@@ -193,13 +166,8 @@ class GlassSurfaceGradient {
   ///
   /// Contrairement à [Color.withValues], cette méthode permet de conserver
   /// explicitement l'alpha de base lorsqu'il existe.
-  static Color _withAlpha(
-    Color color,
-    double alpha,
-  ) {
-    return color.withValues(
-      alpha: _clampAlpha(alpha),
-    );
+  static Color _withAlpha(Color color, double alpha) {
+    return color.withValues(alpha: _clampAlpha(alpha));
   }
 
   // ===========================================================================
@@ -211,23 +179,17 @@ class GlassSurfaceGradient {
     required double baseAlpha,
   }) {
     if (useAquaStyle) {
-      return _applyAlpha(
-        [
-          Colors.white.withValues(alpha: 0.15),
-          Colors.cyanAccent.withValues(alpha: 0.055),
-          Colors.white.withValues(alpha: 0.035),
-        ],
-        baseAlpha,
-      );
+      return _applyAlpha([
+        Colors.white.withValues(alpha: 0.15),
+        Colors.cyanAccent.withValues(alpha: 0.055),
+        Colors.white.withValues(alpha: 0.035),
+      ], baseAlpha);
     }
 
-    return _applyAlpha(
-      [
-        Colors.white.withValues(alpha: 0.10),
-        Colors.white.withValues(alpha: 0.035),
-      ],
-      baseAlpha,
-    );
+    return _applyAlpha([
+      Colors.white.withValues(alpha: 0.10),
+      Colors.white.withValues(alpha: 0.035),
+    ], baseAlpha);
   }
 
   // ===========================================================================
@@ -239,23 +201,17 @@ class GlassSurfaceGradient {
     required double baseAlpha,
   }) {
     if (useAquaStyle) {
-      return _applyAlpha(
-        [
-          Colors.white.withValues(alpha: 0.15),
-          Colors.cyanAccent.withValues(alpha: 0.055),
-          Colors.white.withValues(alpha: 0.035),
-        ],
-        baseAlpha,
-      );
+      return _applyAlpha([
+        Colors.white.withValues(alpha: 0.15),
+        Colors.cyanAccent.withValues(alpha: 0.055),
+        Colors.white.withValues(alpha: 0.035),
+      ], baseAlpha);
     }
 
-    return _applyAlpha(
-      [
-        Colors.white.withValues(alpha: 0.10),
-        Colors.white.withValues(alpha: 0.035),
-      ],
-      baseAlpha,
-    );
+    return _applyAlpha([
+      Colors.white.withValues(alpha: 0.10),
+      Colors.white.withValues(alpha: 0.035),
+    ], baseAlpha);
   }
 
   // ===========================================================================
@@ -265,14 +221,11 @@ class GlassSurfaceGradient {
   static List<Color> _resolveTransparentRedGradient({
     required double baseAlpha,
   }) {
-    return _applyAlpha(
-      [
-        Colors.white.withValues(alpha: 0.10),
-        Colors.redAccent.withValues(alpha: 0.055),
-        Colors.white.withValues(alpha: 0.035),
-      ],
-      baseAlpha,
-    );
+    return _applyAlpha([
+      Colors.white.withValues(alpha: 0.10),
+      Colors.redAccent.withValues(alpha: 0.055),
+      Colors.white.withValues(alpha: 0.035),
+    ], baseAlpha);
   }
 
   // ===========================================================================
@@ -282,52 +235,56 @@ class GlassSurfaceGradient {
   static List<Color> _resolveTransparentGreenGradient({
     required double baseAlpha,
   }) {
-    return _applyAlpha(
-      [
-        Colors.white.withValues(alpha: 0.10),
-        Colors.greenAccent.withValues(alpha: 0.055),
-        Colors.white.withValues(alpha: 0.035),
-      ],
-      baseAlpha,
-    );
+    return _applyAlpha([
+      Colors.white.withValues(alpha: 0.10),
+      Colors.greenAccent.withValues(alpha: 0.055),
+      Colors.white.withValues(alpha: 0.035),
+    ], baseAlpha);
   }
 
   // ===========================================================================
   // OPAQUE
   // ===========================================================================
-
   static List<Color> _resolveOpaqueGradient({
     required bool useAquaStyle,
     required double baseAlpha,
   }) {
-    final double alpha =
-        _clampAlpha(baseAlpha);
+    final double alpha = _clampAlpha(baseAlpha);
 
     if (!useAquaStyle) {
+      // CLASSIC degrade visible: clair en haut, sombre en bas
       return [
-        _withAlpha(
-          const Color(0xFF121212),
-          alpha,
-        ),
-        _withAlpha(
-          const Color(0xFF1E1E1E),
-          alpha * 0.95,
-        ),
+        _withAlpha(const Color(0xFF2A2A2A), alpha), // top highlight
+        _withAlpha(const Color(0xFF121212), alpha * 0.95), // bottom
       ];
     }
 
     return [
-      _withAlpha(
-        const Color(0xFF0D151C),
-        alpha,
-      ),
-      _withAlpha(
-        const Color(0xFF131D26),
-        alpha * 0.95,
-      ),
+      _withAlpha(const Color(0xFF1E2F3F), alpha),
+      _withAlpha(const Color(0xFF0D151C), alpha * 0.95),
     ];
   }
 
+  /*
+  static List<Color> _resolveOpaqueGradient({
+    required bool useAquaStyle,
+    required double baseAlpha,
+  }) {
+    final double alpha = _clampAlpha(baseAlpha);
+
+    if (!useAquaStyle) {
+      return [
+        _withAlpha(const Color(0xFF121212), alpha),
+        _withAlpha(const Color(0xFF1E1E1E), alpha * 0.95),
+      ];
+    }
+
+    return [
+      _withAlpha(const Color(0xFF0D151C), alpha),
+      _withAlpha(const Color(0xFF131D26), alpha * 0.95),
+    ];
+  }
+*/
   // ===========================================================================
   // SOLID
   // ===========================================================================
@@ -336,33 +293,61 @@ class GlassSurfaceGradient {
     required Color color,
     required double alpha,
   }) {
-    final double effectiveAlpha =
-        _clampAlpha(alpha);
+    final double effectiveAlpha = _clampAlpha(alpha);
 
     return [
-      _withAlpha(
-        color,
-        effectiveAlpha,
-      ),
-      _withAlpha(
-        color,
-        effectiveAlpha * 0.95,
-      ),
+      _withAlpha(color, effectiveAlpha),
+      _withAlpha(color, effectiveAlpha * 0.95),
     ];
   }
 
   // ===========================================================================
   // DYNAMIC
   // ===========================================================================
-
   static List<Color> _resolveDynamicGradient({
     required bool useAquaStyle,
     required double baseAlpha,
     required GlassColorPalette palette,
     required GlassThemeState theme,
   }) {
-    final double alpha =
-        _clampAlpha(baseAlpha);
+    final double alpha = _clampAlpha(baseAlpha);
+
+    if (!useAquaStyle) {
+      return [
+        _withAlpha(const Color(0xFF2E2E2E), alpha),
+        _withAlpha(const Color(0xFF121212), alpha * 0.90),
+      ];
+    }
+
+    // AQUA garde comme avant
+    final Color primary = palette.primaryForStyle(true);
+    final int density = theme.gradientDensity.clamp(1, 10).toInt();
+    if (density <= 2) {
+      return [_withAlpha(primary, alpha), _withAlpha(primary, alpha * 0.60)];
+    }
+    if (density == 3) {
+      return [
+        _withAlpha(primary, alpha),
+        _withAlpha(primary, alpha * 0.70),
+        _withAlpha(primary, alpha * 0.40),
+      ];
+    }
+    return [
+      _withAlpha(primary, alpha),
+      _withAlpha(primary, alpha * 0.80),
+      _withAlpha(primary, alpha * 0.60),
+      _withAlpha(primary, alpha * 0.30),
+    ];
+  }
+
+  /*
+  static List<Color> _resolveDynamicGradient({
+    required bool useAquaStyle,
+    required double baseAlpha,
+    required GlassColorPalette palette,
+    required GlassThemeState theme,
+  }) {
+    final double alpha = _clampAlpha(baseAlpha);
 
     // -------------------------------------------------------------------------
     // CLASSIC
@@ -370,14 +355,8 @@ class GlassSurfaceGradient {
 
     if (!useAquaStyle) {
       return [
-        _withAlpha(
-          const Color(0xFF121212),
-          alpha,
-        ),
-        _withAlpha(
-          const Color(0xFF1A1A1A),
-          alpha * 0.90,
-        ),
+        _withAlpha(const Color(0xFF121212), alpha),
+        _withAlpha(const Color(0xFF1A1A1A), alpha * 0.90),
       ];
     }
 
@@ -385,29 +364,16 @@ class GlassSurfaceGradient {
     // AQUA
     // -------------------------------------------------------------------------
 
-    final Color primary =
-        palette.primaryForStyle(true);
+    final Color primary = palette.primaryForStyle(true);
 
-    final int density =
-        theme.gradientDensity
-            .clamp(1, 10)
-            .toInt();
+    final int density = theme.gradientDensity.clamp(1, 10).toInt();
 
     // -------------------------------------------------------------------------
     // DENSITY 1–2
     // -------------------------------------------------------------------------
 
     if (density <= 2) {
-      return [
-        _withAlpha(
-          primary,
-          alpha,
-        ),
-        _withAlpha(
-          primary,
-          alpha * 0.60,
-        ),
-      ];
+      return [_withAlpha(primary, alpha), _withAlpha(primary, alpha * 0.60)];
     }
 
     // -------------------------------------------------------------------------
@@ -416,18 +382,9 @@ class GlassSurfaceGradient {
 
     if (density == 3) {
       return [
-        _withAlpha(
-          primary,
-          alpha,
-        ),
-        _withAlpha(
-          primary,
-          alpha * 0.70,
-        ),
-        _withAlpha(
-          primary,
-          alpha * 0.40,
-        ),
+        _withAlpha(primary, alpha),
+        _withAlpha(primary, alpha * 0.70),
+        _withAlpha(primary, alpha * 0.40),
       ];
     }
 
@@ -436,22 +393,11 @@ class GlassSurfaceGradient {
     // -------------------------------------------------------------------------
 
     return [
-      _withAlpha(
-        primary,
-        alpha,
-      ),
-      _withAlpha(
-        primary,
-        alpha * 0.80,
-      ),
-      _withAlpha(
-        primary,
-        alpha * 0.60,
-      ),
-      _withAlpha(
-        primary,
-        alpha * 0.30,
-      ),
+      _withAlpha(primary, alpha),
+      _withAlpha(primary, alpha * 0.80),
+      _withAlpha(primary, alpha * 0.60),
+      _withAlpha(primary, alpha * 0.30),
     ];
   }
+*/
 }

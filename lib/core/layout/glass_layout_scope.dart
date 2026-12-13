@@ -49,8 +49,8 @@ class GlassLayoutScope extends ConsumerWidget {
   /// Lance une [FlutterError] si le widget est utilisé en dehors
   /// d'un [GlassLayoutScope].
   static GlassLayoutContext of(BuildContext context) {
-    final _GlassLayoutInherited? result =
-        context.dependOnInheritedWidgetOfExactType<_GlassLayoutInherited>();
+    final _GlassLayoutInherited? result = context
+        .dependOnInheritedWidgetOfExactType<_GlassLayoutInherited>();
 
     if (result != null) {
       return result.layout;
@@ -66,8 +66,8 @@ class GlassLayoutScope extends ConsumerWidget {
   ///
   /// Retourne null lorsqu'aucun [GlassLayoutScope] n'est disponible.
   static GlassLayoutContext? maybeOf(BuildContext context) {
-    final _GlassLayoutInherited? result =
-        context.dependOnInheritedWidgetOfExactType<_GlassLayoutInherited>();
+    final _GlassLayoutInherited? result = context
+        .dependOnInheritedWidgetOfExactType<_GlassLayoutInherited>();
 
     return result?.layout;
   }
@@ -91,8 +91,7 @@ class GlassLayoutScope extends ConsumerWidget {
       // ---------------------------------------------------------------------
       // 2. Layout calculé normalement
       // ---------------------------------------------------------------------
-      final GlassScaleData scale =
-          GlassScale.maybeOf(context);
+      final GlassScaleData scale = GlassScale.maybeOf(context);
 
       layout = GlassLayoutContext.resolve(
         context: context,
@@ -108,10 +107,7 @@ class GlassLayoutScope extends ConsumerWidget {
       );
     }
 
-    return _GlassLayoutInherited(
-      layout: layout,
-      child: child,
-    );
+    return _GlassLayoutInherited(layout: layout, child: child);
   }
 }
 
@@ -119,10 +115,7 @@ class GlassLayoutScope extends ConsumerWidget {
 class _GlassLayoutInherited extends InheritedWidget {
   final GlassLayoutContext layout;
 
-  const _GlassLayoutInherited({
-    required this.layout,
-    required super.child,
-  });
+  const _GlassLayoutInherited({required this.layout, required super.child});
 
   @override
   bool updateShouldNotify(_GlassLayoutInherited oldWidget) {

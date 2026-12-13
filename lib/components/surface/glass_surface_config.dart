@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:universal_glass/constants/app_constants.dart';
 import 'package:universal_glass/enums/glass_enums.dart';
 import 'package:universal_glass/provider/glass_theme_state.dart';
+import 'package:universal_glass/theme/glass_color_palette.dart';
 import 'package:universal_glass/theme/glass_effects.dart';
+import 'package:universal_glass/utils/glass_control_transform.dart';
+import 'glass_surface_style.dart';
+import 'glass_surface_resolved_tokens.dart';
 
 /// Configuration complète d'une surface Glass.
 ///
@@ -14,18 +19,22 @@ import 'package:universal_glass/theme/glass_effects.dart';
 /// Architecture :
 ///
 /// GlassSurfaceContainer
-///         ↓
-/// GlassSurfaceConfig
-///         ↓
+/// ↓
+/// GlassSurfaceConfig ( + ResolvedTokens )
+/// ↓
+/// GlassSurfaceDecorationResolver -> 3 resolvers
+/// ↓
 /// GlassSurfaceRenderer
 ///
 /// Responsabilités :
 ///
 /// - [GlassSurfaceContainer] orchestre ;
-/// - [GlassSurfaceConfig] transporte l'état ;
+/// - [GlassSurfaceConfig] transporte l'état + cache perf ;
 /// - [GlassSurfaceRenderer] dessine ;
 /// - [GlassSurfaceStyle] interprète le style et le rôle.
 class GlassSurfaceConfig {
+
+    final GlassControlTransform transform; // ADD
   // ===========================================================================
   // IDENTITÉ
   // ===========================================================================
@@ -124,6 +133,7 @@ class GlassSurfaceConfig {
   // ===========================================================================
 
   const GlassSurfaceConfig({
+    this.transform = const GlassControlTransform.flat(),
     required this.style,
     required this.shape,
     required this.effects,
@@ -146,6 +156,92 @@ class GlassSurfaceConfig {
     this.customKey,
     this.backgroundColor,
   });
+
+  // ===========================================================================
+  // HELPERS ARCHI - UTILISÉS PAR LES RESOLVERS
+  // ===========================================================================
+
+  /// Style wrapper pour accès rapide.
+  GlassSurfaceStyle get surfaceStyle => GlassSurfaceStyle(style);
+
+  /// Effets garantis non-null pour le resolver.
+  GlassEffects get resolvedEffects => effects ?? GlassEffects.defaults();
+
+  /// Palette selon le mode.
+  GlassColorPalette get palette {
+    final mode = useAquaStyle ? AppThemeMode.light : AppThemeMode.dark;
+    return GlassColorPalette.fromMode(mode);
+  }
+
+  /// Indique si la surface est transparente teintée.
+  bool get isTransparent => surfaceStyle.isTransparentTinted;
+
+  /// Indique si classicSb.
+  bool get isClassicSb => style == GlassStyle.classicSb;
+
+  /// Raccourci useAquaStyle.
+  bool get useAquaStyle => theme.useAquaStyle;
+
+  /// Multiplicateur de teinte selon le rôle.
+  double getRoleTintMultiplier() {
+    switch (role) {
+      case GlassSurfaceRole.card:
+        return AppConstants.roleTintCard;
+      case GlassSurfaceRole.field:
+        return AppConstants.roleTintField;
+      case GlassSurfaceRole.panel:
+        return AppConstants.roleTintPanel;
+      case GlassSurfaceRole.header:
+        return AppConstants.roleTintHeader;
+      case GlassSurfaceRole.body:
+        return AppConstants.roleTintBody;
+      case GlassSurfaceRole.footer:
+        return AppConstants.roleTintFooter;
+      case GlassSurfaceRole.dialog:
+        return AppConstants.roleTintDialog;
+      case GlassSurfaceRole.modal:
+        return AppConstants.roleTintModal;
+      case GlassSurfaceRole.tooltip:
+        return AppConstants.roleTintTooltip;
+      case GlassSurfaceRole.menu:
+        return AppConstants.roleTintMenu;
+      case GlassSurfaceRole.appBar:
+        return AppConstants.appBarTintMultiplier;
+    }
+  }
+
+  // ===========================================================================
+  // PERF TOKENS - CALCULÉ UNE SEULE FOIS
+  // ===========================================================================
+  //
+  // Tous les clamp() sont faits ici, pas dans le build().
+  //
+  /// ===========================================================================
+
+  GlassSurfaceResolvedTokens get resolvedTokens {
+    final styleObj = surfaceStyle;
+    final eff = resolvedEffects;
+
+    final double styleAlpha = styleObj.baseAlpha;
+    final double disabledAlpha = styleObj.getDisabledAlpha(enabled);
+    final double liveOpacity = eff.surfaceOpacity
+        .clamp(AppConstants.transparentOpacity, AppConstants.fullOpacity)
+        .toDouble();
+    final double roleAlpha = styleObj.getRoleAlphaMultiplier(role);
+
+    final double calculated =
+        (styleAlpha * roleAlpha * liveOpacity * disabledAlpha)
+            .clamp(AppConstants.transparentOpacity, AppConstants.fullOpacity)
+            .toDouble();
+
+    return GlassSurfaceResolvedTokens.resolve(
+      theme: theme,
+      surfaceStyle: styleObj,
+      effects: eff,
+      role: role,
+      calculatedSurfaceAlpha: calculated,
+    );
+  }
 
   // ===========================================================================
   // COULEUR DE FOND EFFECTIVE
@@ -174,13 +270,11 @@ class GlassSurfaceConfig {
   /// Les gradients prédéfinis sont résolus par
   /// [GlassSurfaceGradientResolver].
   List<Color>? get effectiveGradient {
-    if (customGradient != null &&
-        customGradient!.isNotEmpty) {
+    if (customGradient != null && customGradient!.isNotEmpty) {
       return customGradient;
     }
 
-    if (loadedGradient != null &&
-        loadedGradient!.isNotEmpty) {
+    if (loadedGradient != null && loadedGradient!.isNotEmpty) {
       return loadedGradient;
     }
 
@@ -202,12 +296,7 @@ class GlassSurfaceConfig {
 
   /// Indique si la surface est interactive.
   bool get isInteractive {
-    return enabled &&
-        (
-          isFocused ||
-          isHovered ||
-          liftOnHover
-        );
+    return enabled && (isFocused || isHovered || liftOnHover);
   }
 
   /// Indique si la surface est désactivée.
@@ -232,6 +321,9 @@ class GlassSurfaceConfig {
   /// Crée une nouvelle configuration.
   ///
   /// Les valeurs non spécifiées sont conservées.
+   /// Crée une nouvelle configuration.
+  ///
+  /// Les valeurs non spécifiées sont conservées.
   GlassSurfaceConfig copyWith({
     GlassStyle? style,
     GlassShapeType? shape,
@@ -254,6 +346,7 @@ class GlassSurfaceConfig {
     List<Color>? loadedGradient,
     String? customKey,
     Color? backgroundColor,
+    GlassControlTransform? transform, // <-- ADD
   }) {
     return GlassSurfaceConfig(
       style: style ?? this.style,
@@ -267,26 +360,17 @@ class GlassSurfaceConfig {
       isHovered: isHovered ?? this.isHovered,
       liftOnHover: liftOnHover ?? this.liftOnHover,
       borderColor: borderColor ?? this.borderColor,
-      focusBorderColor:
-          focusBorderColor ?? this.focusBorderColor,
-      borderWidth:
-          borderWidth ?? this.borderWidth,
-      focusBorderWidth:
-          focusBorderWidth ?? this.focusBorderWidth,
-      errorBorderWidth:
-          errorBorderWidth ?? this.errorBorderWidth,
-      customColorsAqua:
-          customColorsAqua ?? this.customColorsAqua,
-      customColorsClassic:
-          customColorsClassic ?? this.customColorsClassic,
-      customGradient:
-          customGradient ?? this.customGradient,
-      loadedGradient:
-          loadedGradient ?? this.loadedGradient,
-      customKey:
-          customKey ?? this.customKey,
-      backgroundColor:
-          backgroundColor ?? this.backgroundColor,
+      focusBorderColor: focusBorderColor ?? this.focusBorderColor,
+      borderWidth: borderWidth ?? this.borderWidth,
+      focusBorderWidth: focusBorderWidth ?? this.focusBorderWidth,
+      errorBorderWidth: errorBorderWidth ?? this.errorBorderWidth,
+      customColorsAqua: customColorsAqua ?? this.customColorsAqua,
+      customColorsClassic: customColorsClassic ?? this.customColorsClassic,
+      customGradient: customGradient ?? this.customGradient,
+      loadedGradient: loadedGradient ?? this.loadedGradient,
+      customKey: customKey ?? this.customKey,
+      backgroundColor: backgroundColor ?? this.backgroundColor,
+      transform: transform ?? this.transform, // <-- ADD
     );
   }
 }

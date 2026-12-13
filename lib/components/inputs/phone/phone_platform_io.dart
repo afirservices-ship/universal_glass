@@ -37,16 +37,11 @@ Future<String?> importJsonFromPlatform() async {
   }
 }
 
-Future<String?> saveJsonToLocalFile({
-  required String jsonString,
-}) async {
+Future<String?> saveJsonToLocalFile({required String jsonString}) async {
   try {
-    final Directory appDir =
-        await getApplicationDocumentsDirectory();
+    final Directory appDir = await getApplicationDocumentsDirectory();
 
-    final File file = File(
-      '${appDir.path}/custom_phone_countries.json',
-    );
+    final File file = File('${appDir.path}/custom_phone_countries.json');
 
     await file.writeAsString(jsonString);
 
@@ -60,12 +55,9 @@ Future<String?> saveJsonToLocalFile({
 
 Future<String?> readLocalJsonFile() async {
   try {
-    final Directory appDir =
-        await getApplicationDocumentsDirectory();
+    final Directory appDir = await getApplicationDocumentsDirectory();
 
-    final File file = File(
-      '${appDir.path}/custom_phone_countries.json',
-    );
+    final File file = File('${appDir.path}/custom_phone_countries.json');
 
     if (!await file.exists()) {
       return null;
@@ -80,12 +72,9 @@ Future<String?> readLocalJsonFile() async {
 
 Future<DateTime?> localJsonLastModified() async {
   try {
-    final Directory appDir =
-        await getApplicationDocumentsDirectory();
+    final Directory appDir = await getApplicationDocumentsDirectory();
 
-    final File file = File(
-      '${appDir.path}/custom_phone_countries.json',
-    );
+    final File file = File('${appDir.path}/custom_phone_countries.json');
 
     if (!await file.exists()) {
       return null;
@@ -99,12 +88,9 @@ Future<DateTime?> localJsonLastModified() async {
 
 Future<void> deleteLocalJsonFile() async {
   try {
-    final Directory appDir =
-        await getApplicationDocumentsDirectory();
+    final Directory appDir = await getApplicationDocumentsDirectory();
 
-    final File file = File(
-      '${appDir.path}/custom_phone_countries.json',
-    );
+    final File file = File('${appDir.path}/custom_phone_countries.json');
 
     if (await file.exists()) {
       await file.delete();
@@ -114,12 +100,9 @@ Future<void> deleteLocalJsonFile() async {
   }
 }
 
-Future<String?> exportJsonToPlatform({
-  required String jsonString,
-}) async {
+Future<String?> exportJsonToPlatform({required String jsonString}) async {
   try {
-    final Directory appDir =
-        await getApplicationDocumentsDirectory();
+    final Directory appDir = await getApplicationDocumentsDirectory();
 
     final File exportFile = File(
       '${appDir.path}/export_phone_countries_'
@@ -128,20 +111,14 @@ Future<String?> exportJsonToPlatform({
 
     await exportFile.writeAsString(jsonString);
 
-    if (Platform.isWindows ||
-        Platform.isMacOS ||
-        Platform.isLinux) {
-      await Clipboard.setData(
-        ClipboardData(text: exportFile.path),
-      );
+    if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+      await Clipboard.setData(ClipboardData(text: exportFile.path));
     }
 
     if (Platform.isAndroid || Platform.isIOS) {
       await SharePlus.instance.share(
         ShareParams(
-          files: [
-            XFile(exportFile.path),
-          ],
+          files: [XFile(exportFile.path)],
           text: 'Export PhoneCountries ${DateTime.now()}',
         ),
       );

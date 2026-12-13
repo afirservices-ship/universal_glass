@@ -31,12 +31,7 @@ class GlassScaleEngine {
 
   /// Normalise le facteur de zoom.
   static double normalize(double value) {
-    return value
-        .clamp(
-          minScale,
-          maxScale,
-        )
-        .toDouble();
+    return value.clamp(minScale, maxScale).toDouble();
   }
 
   /// Convertit une dimension physique en dimension logique.
@@ -49,10 +44,7 @@ class GlassScaleEngine {
   ///
   /// Elle ne doit PAS être utilisée pour calculer directement
   /// les tailles visuelles de l'interface.
-  static double physicalToLogical(
-    double value,
-    double scale,
-  ) {
+  static double physicalToLogical(double value, double scale) {
     final double safeScale = normalize(scale);
 
     if (safeScale <= 0.0) {
@@ -67,10 +59,7 @@ class GlassScaleEngine {
   /// Exemple :
   ///
   /// 100 px logiques à 200 % -> 200 px physiques.
-  static double logicalToPhysical(
-    double value,
-    double scale,
-  ) {
+  static double logicalToPhysical(double value, double scale) {
     return value * normalize(scale);
   }
 
@@ -82,28 +71,16 @@ class GlassScaleEngine {
   /// 100 % -> value
   /// 150 % -> value * 1.5
   /// 200 % -> value * 2.0
-  static double logicalWidth(
-    double width,
-    double scale,
-  ) {
-    return logicalToPhysical(
-      width,
-      scale,
-    );
+  static double logicalWidth(double width, double scale) {
+    return logicalToPhysical(width, scale);
   }
 
   /// Hauteur visuelle adaptée au zoom.
   ///
   /// IMPORTANT :
   /// Plus le zoom augmente, plus la hauteur augmente.
-  static double logicalHeight(
-    double height,
-    double scale,
-  ) {
-    return logicalToPhysical(
-      height,
-      scale,
-    );
+  static double logicalHeight(double height, double scale) {
+    return logicalToPhysical(height, scale);
   }
 
   /// Transforme une taille visuelle.
@@ -114,14 +91,8 @@ class GlassScaleEngine {
   /// size(20, 1.00) -> 20
   /// size(20, 1.50) -> 30
   /// size(20, 2.00) -> 40
-  static double size(
-    double value,
-    double scale,
-  ) {
-    return logicalToPhysical(
-      value,
-      scale,
-    );
+  static double size(double value, double scale) {
+    return logicalToPhysical(value, scale);
   }
 
   /// Transforme un rayon visuel.
@@ -132,14 +103,8 @@ class GlassScaleEngine {
   /// radius(20, 1.00) -> 20
   /// radius(20, 1.50) -> 30
   /// radius(20, 2.00) -> 40
-  static double radius(
-    double value,
-    double scale,
-  ) {
-    return logicalToPhysical(
-      value,
-      scale,
-    );
+  static double radius(double value, double scale) {
+    return logicalToPhysical(value, scale);
   }
 
   /// Transforme une taille de police.
@@ -150,14 +115,8 @@ class GlassScaleEngine {
   /// font(14, 1.00) -> 14
   /// font(14, 1.50) -> 21
   /// font(14, 2.00) -> 28
-  static double font(
-    double value,
-    double scale,
-  ) {
-    return logicalToPhysical(
-      value,
-      scale,
-    );
+  static double font(double value, double scale) {
+    return logicalToPhysical(value, scale);
   }
 }
 
@@ -166,9 +125,7 @@ class GlassScaleEngine {
 class GlassScaleData {
   final double scale;
 
-  const GlassScaleData({
-    required this.scale,
-  });
+  const GlassScaleData({required this.scale});
 
   /// Facteur de zoom normalisé.
   double get value {
@@ -203,10 +160,7 @@ class GlassScaleData {
 
   /// Transforme une taille selon le zoom.
   double size(double value) {
-    return GlassScaleEngine.size(
-      value,
-      scale,
-    );
+    return GlassScaleEngine.size(value, scale);
   }
 
   /// Transforme un espacement selon le zoom.
@@ -216,43 +170,28 @@ class GlassScaleData {
 
   /// Transforme un rayon selon le zoom.
   double radius(double value) {
-    return GlassScaleEngine.radius(
-      value,
-      scale,
-    );
+    return GlassScaleEngine.radius(value, scale);
   }
 
   /// Transforme une taille de police selon le zoom.
   double font(double value) {
-    return GlassScaleEngine.font(
-      value,
-      scale,
-    );
+    return GlassScaleEngine.font(value, scale);
   }
 
   /// Transforme directement une dimension logique
   /// en dimension physique.
   double visual(double value) {
-    return GlassScaleEngine.logicalToPhysical(
-      value,
-      scale,
-    );
+    return GlassScaleEngine.logicalToPhysical(value, scale);
   }
 
   /// Transforme une largeur selon le zoom.
   double logicalWidth(double width) {
-    return GlassScaleEngine.logicalWidth(
-      width,
-      scale,
-    );
+    return GlassScaleEngine.logicalWidth(width, scale);
   }
 
   /// Transforme une hauteur selon le zoom.
   double logicalHeight(double height) {
-    return GlassScaleEngine.logicalHeight(
-      height,
-      scale,
-    );
+    return GlassScaleEngine.logicalHeight(height, scale);
   }
 
   /// Crée un EdgeInsets adapté au zoom.
@@ -271,10 +210,7 @@ class GlassScaleData {
   }
 
   /// Crée un EdgeInsets symétrique adapté au zoom.
-  EdgeInsets symmetric({
-    double horizontal = 0.0,
-    double vertical = 0.0,
-  }) {
+  EdgeInsets symmetric({double horizontal = 0.0, double vertical = 0.0}) {
     return EdgeInsets.symmetric(
       horizontal: size(horizontal),
       vertical: size(vertical),
@@ -295,44 +231,26 @@ class GlassScaleData {
 class GlassScale extends InheritedWidget {
   final GlassScaleData data;
 
-  const GlassScale({
-    super.key,
-    required this.data,
-    required super.child,
-  });
+  const GlassScale({super.key, required this.data, required super.child});
 
   /// Récupère les données de scaling.
-  static GlassScaleData of(
-    BuildContext context,
-  ) {
-    final GlassScale? result =
-        context.dependOnInheritedWidgetOfExactType<
-            GlassScale>();
+  static GlassScaleData of(BuildContext context) {
+    final GlassScale? result = context
+        .dependOnInheritedWidgetOfExactType<GlassScale>();
 
-    return result?.data ??
-        const GlassScaleData(
-          scale: 1.0,
-        );
+    return result?.data ?? const GlassScaleData(scale: 1.0);
   }
 
   /// Récupère les données de scaling sans erreur.
-  static GlassScaleData maybeOf(
-    BuildContext context,
-  ) {
-    final GlassScale? result =
-        context.dependOnInheritedWidgetOfExactType<
-            GlassScale>();
+  static GlassScaleData maybeOf(BuildContext context) {
+    final GlassScale? result = context
+        .dependOnInheritedWidgetOfExactType<GlassScale>();
 
-    return result?.data ??
-        const GlassScaleData(
-          scale: 1.0,
-        );
+    return result?.data ?? const GlassScaleData(scale: 1.0);
   }
 
   @override
-  bool updateShouldNotify(
-    GlassScale oldWidget,
-  ) {
+  bool updateShouldNotify(GlassScale oldWidget) {
     return oldWidget.data.scale != data.scale;
   }
 }

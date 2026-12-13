@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 /// Décoration spécifique au style [GlassStyle.classicSb].
@@ -35,28 +34,19 @@ class GlassClassicSbDecoration {
     Border? border,
     List<BoxShadow>? boxShadow,
   }) {
-    final BorderRadius radius =
-        BorderRadius.circular(
+    final BorderRadius radius = BorderRadius.circular(
       borderRadius.clamp(0.0, 200.0),
     );
 
-    final List<Color> gradientColors =
-        _resolveGradientColors(
+    final List<Color> gradientColors = _resolveGradientColors(
       useAquaStyle: useAquaStyle,
     );
 
     final Border effectiveBorder =
         border ??
-        Border.all(
-          color: Colors.white.withValues(
-            alpha: 0.14,
-          ),
-          width: 1.0,
-        );
+        Border.all(color: Colors.white.withValues(alpha: 0.14), width: 1.0);
 
-    final List<BoxShadow> effectiveShadow =
-        boxShadow ??
-        _defaultShadow();
+    final List<BoxShadow> effectiveShadow = boxShadow ?? _defaultShadow();
 
     return BoxDecoration(
       borderRadius: radius,
@@ -74,30 +64,18 @@ class GlassClassicSbDecoration {
   // GRADIENT
   // ===========================================================================
 
-  static List<Color> _resolveGradientColors({
-    required bool useAquaStyle,
-  }) {
+  static List<Color> _resolveGradientColors({required bool useAquaStyle}) {
     if (useAquaStyle) {
       return [
-        Colors.white.withValues(
-          alpha: 0.15,
-        ),
-        Colors.cyanAccent.withValues(
-          alpha: 0.055,
-        ),
-        Colors.white.withValues(
-          alpha: 0.035,
-        ),
+        Colors.white.withValues(alpha: 0.15),
+        Colors.cyanAccent.withValues(alpha: 0.055),
+        Colors.white.withValues(alpha: 0.035),
       ];
     }
 
     return [
-      Colors.white.withValues(
-        alpha: 0.10,
-      ),
-      Colors.white.withValues(
-        alpha: 0.035,
-      ),
+      Colors.white.withValues(alpha: 0.10),
+      Colors.white.withValues(alpha: 0.035),
     ];
   }
 
@@ -108,14 +86,9 @@ class GlassClassicSbDecoration {
   static List<BoxShadow> _defaultShadow() {
     return [
       BoxShadow(
-        color: Colors.black.withValues(
-          alpha: 0.20,
-        ),
+        color: Colors.black.withValues(alpha: 0.20),
         blurRadius: 24.0,
-        offset: const Offset(
-          0.0,
-          10.0,
-        ),
+        offset: const Offset(0.0, 10.0),
       ),
     ];
   }

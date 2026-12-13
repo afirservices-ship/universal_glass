@@ -94,8 +94,6 @@ class _PhysicalControlsSectionState extends State<PhysicalControlsSection> {
               runSpacing: spacing,
               alignment: WrapAlignment.start,
               children: [
-               
-
                 // =============================================================
                 // METAL
                 // =============================================================

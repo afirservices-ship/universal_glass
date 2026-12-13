@@ -1,4 +1,3 @@
-
 import 'package:universal_glass/appearance/platform/appearance_platform.dart';
 import 'package:universal_glass/provider/glass_theme_state.dart';
 
@@ -41,8 +40,7 @@ class GlassAppearanceService {
   // ==========================================================================
 
   /// Nom de fichier utilisé lorsque aucun nom personnalisé n'est fourni.
-  static const String defaultFileName =
-      'universal_glass_appearance.json';
+  static const String defaultFileName = 'universal_glass_appearance.json';
 
   // ==========================================================================
   // IMPORT DEPUIS LA PLATEFORME
@@ -62,11 +60,9 @@ class GlassAppearanceService {
   /// Les erreurs de décodage sont volontairement absorbées ici afin
   /// que l'appelant puisse simplement tester la valeur retournée.
   static Future<GlassThemeState?> importAppearance() async {
-    final String? jsonString =
-        await importJsonFromPlatform();
+    final String? jsonString = await importJsonFromPlatform();
 
-    if (jsonString == null ||
-        jsonString.trim().isEmpty) {
+    if (jsonString == null || jsonString.trim().isEmpty) {
       return null;
     }
 
@@ -92,10 +88,7 @@ class GlassAppearanceService {
     String? fileName,
     bool pretty = true,
   }) async {
-    final String jsonString = encode(
-      state,
-      pretty: pretty,
-    );
+    final String jsonString = encode(state, pretty: pretty);
 
     return exportJsonToPlatform(
       jsonString: jsonString,
@@ -110,14 +103,8 @@ class GlassAppearanceService {
   /// Encode directement une configuration en JSON.
   ///
   /// Cette méthode ne réalise aucune opération de fichier.
-  static String encode(
-    GlassThemeState state, {
-    bool pretty = true,
-  }) {
-    return GlassAppearanceCodec.toJson(
-      state,
-      pretty: pretty,
-    );
+  static String encode(GlassThemeState state, {bool pretty = true}) {
+    return GlassAppearanceCodec.toJson(state, pretty: pretty);
   }
 
   // ==========================================================================
@@ -136,12 +123,8 @@ class GlassAppearanceService {
   /// - le type est incorrect ;
   /// - la version est incompatible ;
   /// - la version est invalide.
-  static GlassThemeState decode(
-    String jsonString,
-  ) {
-    return GlassAppearanceCodec.fromJson(
-      jsonString,
-    );
+  static GlassThemeState decode(String jsonString) {
+    return GlassAppearanceCodec.fromJson(jsonString);
   }
 
   // ==========================================================================
@@ -157,10 +140,7 @@ class GlassAppearanceService {
     String fileName = defaultFileName,
     bool pretty = true,
   }) async {
-    final String jsonString = encode(
-      state,
-      pretty: pretty,
-    );
+    final String jsonString = encode(state, pretty: pretty);
 
     return saveJsonToLocalFile(
       jsonString: jsonString,
@@ -183,8 +163,7 @@ class GlassAppearanceService {
       fileName: _normalizeFileName(fileName),
     );
 
-    if (jsonString == null ||
-        jsonString.trim().isEmpty) {
+    if (jsonString == null || jsonString.trim().isEmpty) {
       return null;
     }
 
@@ -200,12 +179,8 @@ class GlassAppearanceService {
   // ==========================================================================
 
   /// Supprime une configuration locale.
-  static Future<void> deleteLocal({
-    String fileName = defaultFileName,
-  }) {
-    return deleteLocalJsonFile(
-      fileName: _normalizeFileName(fileName),
-    );
+  static Future<void> deleteLocal({String fileName = defaultFileName}) {
+    return deleteLocalJsonFile(fileName: _normalizeFileName(fileName));
   }
 
   // ==========================================================================
@@ -219,9 +194,7 @@ class GlassAppearanceService {
   static Future<DateTime?> localLastModified({
     String fileName = defaultFileName,
   }) {
-    return localJsonLastModified(
-      fileName: _normalizeFileName(fileName),
-    );
+    return localJsonLastModified(fileName: _normalizeFileName(fileName));
   }
 
   // ==========================================================================
@@ -229,13 +202,10 @@ class GlassAppearanceService {
   // ==========================================================================
 
   /// Garantit qu'un nom de fichier possède l'extension `.json`.
-  static String _normalizeFileName(
-    String? fileName,
-  ) {
-    final String value =
-        fileName?.trim().isNotEmpty == true
-            ? fileName!.trim()
-            : defaultFileName;
+  static String _normalizeFileName(String? fileName) {
+    final String value = fileName?.trim().isNotEmpty == true
+        ? fileName!.trim()
+        : defaultFileName;
 
     if (value.toLowerCase().endsWith('.json')) {
       return value;

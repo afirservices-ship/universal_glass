@@ -1,12 +1,7 @@
-
 import 'package:flutter/foundation.dart';
 
 /// Statut d'un client immobilier.
-enum ClientStatus {
-  active,
-  inactive,
-  archived,
-}
+enum ClientStatus { active, inactive, archived }
 
 /// Client enregistré dans le système immobilier.
 ///
@@ -136,26 +131,11 @@ class Client {
       updatedAt: _readDateTime(json, 'updatedAt'),
       name: _readString(json, 'name'),
       phone: _readString(json, 'phone'),
-      secondaryPhone: _readNullableString(
-        json,
-        'secondaryPhone',
-      ),
-      email: _readNullableString(
-        json,
-        'email',
-      ),
-      structure: _readNullableString(
-        json,
-        'structure',
-      ),
-      notes: _readNullableString(
-        json,
-        'notes',
-      ),
-      status: _readStatus(
-        json,
-        'status',
-      ),
+      secondaryPhone: _readNullableString(json, 'secondaryPhone'),
+      email: _readNullableString(json, 'email'),
+      structure: _readNullableString(json, 'structure'),
+      notes: _readNullableString(json, 'notes'),
+      status: _readStatus(json, 'status'),
     );
   }
 
@@ -163,10 +143,7 @@ class Client {
   // HELPERS
   // ===========================================================================
 
-  static String _readString(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static String _readString(Map<String, dynamic> json, String key) {
     final dynamic value = json[key];
 
     if (value is String) {
@@ -176,10 +153,7 @@ class Client {
     return '';
   }
 
-  static String? _readNullableString(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static String? _readNullableString(Map<String, dynamic> json, String key) {
     final dynamic value = json[key];
 
     if (value is String && value.trim().isNotEmpty) {
@@ -189,10 +163,7 @@ class Client {
     return null;
   }
 
-  static DateTime _readDateTime(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static DateTime _readDateTime(Map<String, dynamic> json, String key) {
     final dynamic value = json[key];
 
     if (value is DateTime) {
@@ -210,10 +181,7 @@ class Client {
     return DateTime.now();
   }
 
-  static ClientStatus _readStatus(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static ClientStatus _readStatus(Map<String, dynamic> json, String key) {
     final dynamic value = json[key];
 
     if (value is String) {

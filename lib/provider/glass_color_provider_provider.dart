@@ -1,4 +1,3 @@
-
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../theme/glass_color_palette.dart';
@@ -28,29 +27,24 @@ import 'glass_color_provider.dart';
 //
 // ============================================================================
 
-final glassColorProvider =
-    ChangeNotifierProvider<GlassColorProvider>(
-  (ref) {
-    final GlassColorProvider provider =
-        GlassColorProvider(
-      initialPalette:
-          GlassColorPalette.defaults(),
-    );
+final glassColorProvider = ChangeNotifierProvider<GlassColorProvider>((ref) {
+  final GlassColorProvider provider = GlassColorProvider(
+    initialPalette: GlassColorPalette.defaults(),
+  );
 
-    // ------------------------------------------------------------------------
-    // CHARGEMENT DE LA PALETTE SAUVEGARDÉE
-    // ------------------------------------------------------------------------
-    //
-    // load() restaure :
-    //
-    // - le preset
-    // - les couleurs personnalisées
-    //
-    // Le provider est immédiatement disponible avec defaults(),
-    // puis est mis à jour lorsque load() termine.
-    //
-    provider.load();
+  // ------------------------------------------------------------------------
+  // CHARGEMENT DE LA PALETTE SAUVEGARDÉE
+  // ------------------------------------------------------------------------
+  //
+  // load() restaure :
+  //
+  // - le preset
+  // - les couleurs personnalisées
+  //
+  // Le provider est immédiatement disponible avec defaults(),
+  // puis est mis à jour lorsque load() termine.
+  //
+  provider.load();
 
-    return provider;
-  },
-);
+  return provider;
+});

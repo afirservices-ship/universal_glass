@@ -1,451 +1,150 @@
+// file: src/components/tooltip/glass_tooltip.dart
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:universal_glass/components/surface/glass_surface_container.dart';
-
+import 'package:universal_glass/components/tooltip/balloon_painter.dart';
+import 'package:universal_glass/core/layout/glass_layout_scope.dart';
 import 'package:universal_glass/enums/glass_enums.dart';
 import 'package:universal_glass/theme/glass_effects.dart';
-import 'package:universal_glass/core/layout/glass_layout_context.dart';
-import 'package:universal_glass/core/layout/glass_layout_scope.dart';
+import 'package:universal_glass/utils/glass_control_transform.dart';
+import 'package:universal_glass/utils/glass_tooltip_colors.dart';
 
-import 'glass_tooltip_controller.dart';
-
-/// ============================================================================
-/// GLASS TOOLTIP
-/// ============================================================================
-///
-/// Tooltip Glass personnalisé.
-///
-/// Exemple :
-///
-/// ```dart
-/// GlassTooltip(
-///   message: 'Modifier',
-///   child: Icon(Icons.edit),
-/// )
-/// ```
-///
-/// Le tooltip utilise le contexte Glass actif.
-///
-/// La logique Aqua / Classic n'est pas présente dans ce widget.
-/// Elle est entièrement déléguée à [GlassLayoutContext].
-///
-class GlassTooltip extends ConsumerStatefulWidget {
-  // ==========================================================================
-  // PROPRIÉTÉS
-  // ==========================================================================
-
-  /// Widget autour duquel le tooltip est affiché.
-  final Widget child;
-
-  /// Message textuel du tooltip.
-  final String message;
-
-  /// Contenu personnalisé.
-  ///
-  /// Si fourni, [message] n'est pas affiché.
-  final Widget? content;
-
-  /// Style Glass de la surface.
-  final GlassStyle style;
-
-  /// Effets personnalisés.
-  final GlassEffects? effects;
-
-  /// Couleur de fond personnalisée.
+class GlassTooltip extends StatelessWidget {
+  final String title;
+  final String body;
+  final GlassTooltipIcon iconType;
+  final GlassTooltipPosition position;
   final Color? backgroundColor;
-
-  /// Couleur du texte.
-  final Color? textColor;
-
-  /// Padding interne.
-  final EdgeInsetsGeometry padding;
-
-  /// Rayon de la surface.
+  final Gradient? gradient;
+  final Color? borderColor;
+  final double borderWidth;
   final double borderRadius;
-
-  /// Délai avant apparition.
-  final Duration waitDuration;
-
-  /// Durée d'affichage.
-  final Duration showDuration;
-
-  /// Active/désactive complètement le tooltip.
-  final bool enabled;
-
-  /// Préfère afficher le tooltip sous le widget.
-  final bool preferBelow;
-
-  /// Déclenchement au clic.
-  final bool triggerOnTap;
-
-  /// Déclenchement au survol.
-  final bool triggerOnHover;
-
-  /// Déclenchement par appui long.
-  final bool triggerOnLongPress;
-
-  // ==========================================================================
-  // CONSTRUCTEUR
-  // ==========================================================================
+  final double arrowWidth;
+  final double arrowHeight;
+  final double arrowOffset;
+  final double width;
+  final Color? infoIconColor;
+  final Color? warnIconColor;
+  final Color? titleColor;
+  final Color? bodyColor;
+  final GlassStyle? style;
+  final GlassEffects? effects;
+  final GlassControlTransform? transform;
 
   const GlassTooltip({
     super.key,
-    required this.child,
-    required this.message,
-    this.content,
-    this.style = GlassStyle.transparentAqua,
-    this.effects,
+    required this.title,
+    required this.body,
+    this.iconType = GlassTooltipIcon.info,
+    this.position = GlassTooltipPosition.top,
     this.backgroundColor,
-    this.textColor,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    this.borderRadius = 12,
-    this.waitDuration = const Duration(milliseconds: 500),
-    this.showDuration = const Duration(seconds: 3),
-    this.enabled = true,
-    this.preferBelow = true,
-    this.triggerOnTap = false,
-    this.triggerOnHover = true,
-    this.triggerOnLongPress = true,
+    this.gradient,
+    this.borderColor,
+    this.borderWidth = 1.0,
+    this.borderRadius = 12.0,
+    this.arrowWidth = 12.0,
+    this.arrowHeight = 12.0,
+    this.arrowOffset = 20.0,
+    this.width = 260.0,
+    this.infoIconColor,
+    this.warnIconColor,
+    this.titleColor,
+    this.bodyColor,
+    this.style,
+    this.effects,
+    this.transform,
   });
 
-  // ==========================================================================
-  // STATE
-  // ==========================================================================
-
   @override
-  ConsumerState<GlassTooltip> createState() => _GlassTooltipState();
-}
+  Widget build(BuildContext context) {
+    final scopedLayout = GlassLayoutScope.maybeOf(context);
+    final isWarn = iconType == GlassTooltipIcon.warn;
 
-// ============================================================================
-// STATE
-// ============================================================================
+    final effectiveBorderRadius = scopedLayout == null ? borderRadius : scopedLayout.radius(borderRadius);
+    final effectiveArrowWidth = scopedLayout == null ? arrowWidth : scopedLayout.size(arrowWidth);
+    final effectiveArrowHeight = scopedLayout == null ? arrowHeight : scopedLayout.size(arrowHeight);
+    final effectiveArrowOffset = scopedLayout == null ? arrowOffset : scopedLayout.size(arrowOffset);
+    final effectiveWidth = scopedLayout == null ? width : scopedLayout.size(width);
+    final effectiveBorderWidth = scopedLayout == null ? borderWidth : scopedLayout.visual(borderWidth);
+    final effectiveTitleFontSize = scopedLayout == null ? 14.0 : scopedLayout.fontSize(14.0);
+    final effectiveBodyFontSize = scopedLayout == null ? 12.5 : scopedLayout.fontSize(12.5);
 
-class _GlassTooltipState extends ConsumerState<GlassTooltip> {
-  // ==========================================================================
-  // CONTROLLER
-  // ==========================================================================
+    final palette = scopedLayout?.palette;
 
-  late final GlassTooltipController _controller;
+    final resolvedBackgroundColor = GlassTooltipColors.resolveBg(explicit: backgroundColor);
+    final resolvedTitleColor = GlassTooltipColors.resolveTitle(explicit: titleColor);
+    final resolvedBodyColor = GlassTooltipColors.resolveBody(explicit: bodyColor);
 
-  // ==========================================================================
-  // OVERLAY
-  // ==========================================================================
+    final resolvedInfoIconColor = infoIconColor ?? palette?.accent ?? GlassTooltipColors.info;
+    final resolvedWarnIconColor = warnIconColor ?? GlassTooltipColors.warn;
+    final iconBackgroundColor = isWarn ? resolvedWarnIconColor : resolvedInfoIconColor;
+    final iconCharacter = isWarn ? '!' : 'i';
 
-  OverlayEntry? _overlayEntry;
-
-  // ==========================================================================
-  // STATE
-  // ==========================================================================
-
-  bool _hovering = false;
-
-  // ==========================================================================
-  // INIT
-  // ==========================================================================
-
-  @override
-  void initState() {
-    super.initState();
-
-    _controller = GlassTooltipController(
-      onShow: _showOverlay,
-      onHide: _hideOverlay,
-    );
-  }
-
-  // ==========================================================================
-  // DISPOSE
-  // ==========================================================================
-
-  @override
-  void dispose() {
-    _hideOverlay();
-    _controller.reset();
-
-    super.dispose();
-  }
-
-  // ==========================================================================
-  // SCHEDULE SHOW
-  // ==========================================================================
-
-  void _scheduleShow() {
-    if (!widget.enabled) {
-      return;
-    }
-
-    Future<void>.delayed(widget.waitDuration, () {
-      if (!mounted) {
-        return;
-      }
-
-      if (widget.triggerOnHover && !_hovering) {
-        return;
-      }
-
-      _controller.show();
-    });
-  }
-
-  // ==========================================================================
-  // SCHEDULE HIDE
-  // ==========================================================================
-
-  void _scheduleHide() {
-    Future<void>.delayed(widget.showDuration, () {
-      if (!mounted) {
-        return;
-      }
-
-      if (!_hovering) {
-        _controller.hide();
-      }
-    });
-  }
-
-  // ==========================================================================
-  // SHOW OVERLAY
-  // ==========================================================================
-
-  void _showOverlay() {
-    if (_overlayEntry != null || !mounted) {
-      return;
-    }
-
-    final OverlayState? overlay = Overlay.maybeOf(context);
-
-    if (overlay == null) {
-      return;
-    }
-
-    final RenderObject? renderObject = context.findRenderObject();
-
-    if (renderObject is! RenderBox) {
-      return;
-    }
-
-    final RenderBox renderBox = renderObject;
-
-    if (!renderBox.hasSize) {
-      return;
-    }
-
-    final Offset position = renderBox.localToGlobal(Offset.zero);
-
-    final Size size = renderBox.size;
-
-    _overlayEntry = OverlayEntry(
-      builder: (overlayContext) {
-        return _TooltipOverlay(
-          anchor: position,
-          anchorSize: size,
-          preferBelow: widget.preferBelow,
-          child: _buildTooltipContent(),
-        );
-      },
+    // FIX BUSSEAU : on garde bg blanc, mais on prend border + shadows du transform
+    final effectiveTransform = transform ?? const GlassControlTransform.neon(depth: 2);
+    final decorated = effectiveTransform.decorate(
+      const BoxDecoration(),
+      iconBackgroundColor,
+      resolvedBackgroundColor,
     );
 
-    overlay.insert(_overlayEntry!);
+    // border du busseau (sinon invisible)
+    final Color finalBorderColor;
+    final double finalBorderWidth;
+    if (decorated.border is Border) {
+      final b = decorated.border as Border;
+      finalBorderColor = b.top.color;
+      finalBorderWidth = b.top.width;
+    } else {
+      finalBorderColor = GlassTooltipColors.resolveBorder(explicit: borderColor);
+      finalBorderWidth = effectiveBorderWidth;
+    }
 
-    _scheduleHide();
-  }
+    final List<BoxShadow> finalShadows = decorated.boxShadow ?? const [
+      BoxShadow(color: Color(0x1A000000), blurRadius: 16, offset: Offset(0, 4)),
+    ];
 
-  // ==========================================================================
-  // HIDE OVERLAY
-  // ==========================================================================
-
-  void _hideOverlay() {
-    final OverlayEntry? entry = _overlayEntry;
-
-    _overlayEntry = null;
-
-    entry?.remove();
-  }
-
-  // ==========================================================================
-  // TOOLTIP CONTENT
-  // ==========================================================================
-
-  Widget _buildTooltipContent() {
-    final GlassLayoutContext glass = GlassLayoutScope.of(context);
-
-    final Color effectiveTextColor =
-        widget.textColor ?? glass.palette.textPrimary;
-
-    final GlassEffects effectiveEffects =
-        widget.effects ??
-        glass.effects.copyWith(borderRadius: widget.borderRadius);
-
-    return Material(
-      type: MaterialType.transparency,
-      child: GlassSurfaceContainer(
-        role: GlassSurfaceRole.tooltip,
-        style: widget.style,
-        effects: effectiveEffects,
-        backgroundColor: widget.backgroundColor,
+    return Container(
+      width: effectiveWidth,
+      decoration: BoxDecoration(boxShadow: finalShadows),
+      child: CustomPaint(
+        painter: BalloonPainter(
+          position: position,
+          backgroundColor: resolvedBackgroundColor, // toujours blanc
+          gradient: gradient, // on ignore le gradient noir du busseau volontairement
+          borderColor: finalBorderColor,
+          borderWidth: finalBorderWidth,
+          borderRadius: effectiveBorderRadius,
+          arrowWidth: effectiveArrowWidth,
+          arrowHeight: effectiveArrowHeight,
+          arrowOffset: effectiveArrowOffset,
+        ),
         child: Padding(
-          padding: widget.padding,
-          child:
-              widget.content ??
-              Text(
-                widget.message,
-                style: TextStyle(
-                  color: effectiveTextColor,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+          padding: EdgeInsets.all(scopedLayout == null ? 12.0 : scopedLayout.spacing(12.0)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: scopedLayout == null ? 24.0 : scopedLayout.size(24.0),
+                height: scopedLayout == null ? 24.0 : scopedLayout.size(24.0),
+                decoration: BoxDecoration(color: iconBackgroundColor, shape: BoxShape.circle),
+                alignment: Alignment.center,
+                child: Text(iconCharacter, style: TextStyle(color: Colors.white, fontSize: scopedLayout == null ? 14.0 : scopedLayout.fontSize(14.0), fontWeight: FontWeight.bold, height: 1.0)),
+              ),
+              SizedBox(width: scopedLayout == null ? 10.0 : scopedLayout.spacing(10.0)),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: resolvedTitleColor, fontSize: effectiveTitleFontSize, fontWeight: FontWeight.w700, height: 1.2)),
+                    SizedBox(height: scopedLayout == null ? 4.0 : scopedLayout.spacing(4.0)),
+                    Text(body, style: TextStyle(color: resolvedBodyColor, fontSize: effectiveBodyFontSize, height: 1.35)),
+                  ],
                 ),
               ),
+            ],
+          ),
         ),
       ),
-    );
-  }
-
-  // ==========================================================================
-  // BUILD
-  // ==========================================================================
-
-  @override
-  Widget build(BuildContext context) {
-    if (!widget.enabled) {
-      return widget.child;
-    }
-
-    Widget result = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-
-      // ----------------------------------------------------------------------
-      // TAP
-      // ----------------------------------------------------------------------
-      onTap: widget.triggerOnTap ? _controller.toggle : null,
-
-      // ----------------------------------------------------------------------
-      // LONG PRESS
-      // ----------------------------------------------------------------------
-      onLongPress: widget.triggerOnLongPress ? _controller.show : null,
-
-      child: widget.child,
-    );
-
-    // ------------------------------------------------------------------------
-    // HOVER
-    // ------------------------------------------------------------------------
-
-    if (widget.triggerOnHover) {
-      result = MouseRegion(
-        onEnter: (_) {
-          _hovering = true;
-          _scheduleShow();
-        },
-        onExit: (_) {
-          _hovering = false;
-          _controller.hide();
-        },
-        child: result,
-      );
-    }
-
-    return result;
-  }
-}
-
-// ============================================================================
-// TOOLTIP OVERLAY
-// ============================================================================
-
-class _TooltipOverlay extends StatelessWidget {
-  // ==========================================================================
-  // PROPRIÉTÉS
-  // ==========================================================================
-
-  final Offset anchor;
-  final Size anchorSize;
-
-  final bool preferBelow;
-
-  final Widget child;
-
-  // ==========================================================================
-  // CONSTRUCTEUR
-  // ==========================================================================
-
-  const _TooltipOverlay({
-    required this.anchor,
-    required this.anchorSize,
-    required this.preferBelow,
-    required this.child,
-  });
-
-  // ==========================================================================
-  // BUILD
-  // ==========================================================================
-
-  @override
-  Widget build(BuildContext context) {
-    final Size screenSize = MediaQuery.sizeOf(context);
-
-    const double margin = 8.0;
-
-    const double estimatedWidth = 200.0;
-    const double estimatedHeight = 60.0;
-
-    // ------------------------------------------------------------------------
-    // HORIZONTAL POSITION
-    // ------------------------------------------------------------------------
-
-    final double maxLeft = screenSize.width - estimatedWidth - margin;
-
-    final double left = anchor.dx.clamp(
-      margin,
-      maxLeft < margin ? margin : maxLeft,
-    );
-
-    // ------------------------------------------------------------------------
-    // VERTICAL POSITIONS
-    // ------------------------------------------------------------------------
-
-    final double topBelow = anchor.dy + anchorSize.height + margin;
-
-    final double topAbove = anchor.dy - estimatedHeight - margin;
-
-    final bool fitsBelow =
-        topBelow + estimatedHeight <= screenSize.height - margin;
-
-    final bool fitsAbove = topAbove >= margin;
-
-    // ------------------------------------------------------------------------
-    // FINAL POSITION
-    // ------------------------------------------------------------------------
-
-    double top;
-
-    if (preferBelow) {
-      if (fitsBelow) {
-        top = topBelow;
-      } else if (fitsAbove) {
-        top = topAbove;
-      } else {
-        top = topBelow.clamp(
-          margin,
-          screenSize.height - estimatedHeight - margin,
-        );
-      }
-    } else {
-      if (fitsAbove) {
-        top = topAbove;
-      } else if (fitsBelow) {
-        top = topBelow;
-      } else {
-        top = topBelow.clamp(
-          margin,
-          screenSize.height - estimatedHeight - margin,
-        );
-      }
-    }
-
-    return Positioned(
-      left: left,
-      top: top,
-      child: IgnorePointer(child: child),
     );
   }
 }

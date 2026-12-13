@@ -22,48 +22,98 @@ class HomeStatusCard extends ConsumerWidget {
     this.iconColor,
   });
 
+  /// Transformation convexe de la bulle de l'icône.
+  static const GlassControlTransform _iconBubbleTransform =
+      GlassControlTransform.convex(
+    depth: 5,
+    bevel: 3,
+  );
+
+  /// Relief discret de l'indicateur d'état.
+  static const GlassControlTransform _statusTransform =
+      GlassControlTransform.convex(
+    depth: 2,
+    bevel: 1,
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final GlassLayoutContext glass = GlassLayoutScope.of(context);
+    final palette = glass.palette;
 
-    // FIX: Utilise iconColor si fourni, sinon prend l'accent du theme
-    final Color accent = iconColor ?? glass.palette.accent;
+    final bool isSmallMobile = glass.isSmallMobile;
+
+    // Couleur personnalisée prioritaire, sinon accent de la palette active.
+    final Color accent = iconColor ?? palette.accent;
+
+    final Color iconBubbleBackground = active
+        ? accent.withValues(alpha: 0.15)
+        : palette.textSecondary.withValues(alpha: 0.08);
+
+    final Color statusColor =
+        active ? accent : palette.textDisabled;
+
+    // ------------------------------------------------------------------------
+    // BULLE DE L'ICÔNE
+    // ------------------------------------------------------------------------
+
+    final BoxDecoration iconBubbleDecoration =
+        _iconBubbleTransform.decorate(
+      BoxDecoration(
+        shape: BoxShape.circle,
+        color: iconBubbleBackground,
+      ),
+      accent,
+      iconBubbleBackground,
+    );
+
+    // ------------------------------------------------------------------------
+    // INDICATEUR D'ÉTAT
+    // ------------------------------------------------------------------------
+
+    final BoxDecoration statusDecoration = _statusTransform.decorate(
+      BoxDecoration(
+        shape: BoxShape.circle,
+        color: statusColor,
+      ),
+      accent,
+      statusColor,
+    );
 
     return GlassSurfaceContainer(
-      style: glass.effectiveGlassStyle, // <- COMME UniversalGlassTextBoxView
+      // Surface principale inchangée : Universal Glass gère son rendu.
+      style: glass.effectiveGlassStyle,
       effects: glass.effects,
-      borderRadius: BorderRadius.circular(glass.isSmallMobile ? 14 : 16),
+      borderRadius: BorderRadius.circular(isSmallMobile ? 14 : 16),
       padding: EdgeInsets.symmetric(
-        horizontal: glass.isSmallMobile ? 12 : 16,
-        vertical: glass.isSmallMobile ? 10 : 12,
+        horizontal: isSmallMobile ? 12 : 16,
+        vertical: isSmallMobile ? 10 : 12,
       ),
       liftOnHover: glass.theme.enableHover,
       child: Row(
         children: [
           // ==================================================================
-          // ICÔNE
+          // BULLE DE L'ICÔNE
           // ==================================================================
+
           Container(
-            width: glass.isSmallMobile ? 36 : 40,
-            height: glass.isSmallMobile ? 36 : 40,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: active
-                  ? accent.withValues(alpha: .15)
-                  : Colors.white.withValues(alpha: .06),
-            ),
+            width: isSmallMobile ? 36 : 40,
+            height: isSmallMobile ? 36 : 40,
+            decoration: iconBubbleDecoration,
+            alignment: Alignment.center,
             child: Icon(
               icon,
-              size: glass.isSmallMobile ? 18 : 20,
-              color: active ? accent : Colors.white38,
+              size: isSmallMobile ? 18 : 20,
+              color: active ? accent : palette.textDisabled,
             ),
           ),
 
-          SizedBox(width: glass.isSmallMobile ? 10 : 12),
+          SizedBox(width: isSmallMobile ? 10 : 12),
 
           // ==================================================================
-          // TEXTE
+          // TEXTE ET VALEUR
           // ==================================================================
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,38 +123,36 @@ class HomeStatusCard extends ConsumerWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  fontSize: glass.isSmallMobile ? 10 : 11,
+                  fontSize: isSmallMobile ? 10 : 11,
                   alpha: 0.6,
                 ),
+
                 const SizedBox(height: 3),
+
                 Row(
                   children: [
+                    // --------------------------------------------------------
                     // INDICATEUR LUMINEUX
+                    // --------------------------------------------------------
+
                     Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: active ? accent : Colors.white30,
-                        boxShadow: active
-                            ? [
-                                BoxShadow(
-                                  color: accent.withValues(alpha: .45),
-                                  blurRadius: 6,
-                                ),
-                              ]
-                            : null,
-                      ),
+                      width: 7,
+                      height: 7,
+                      decoration: statusDecoration,
                     ),
+
                     const SizedBox(width: 6),
 
+                    // --------------------------------------------------------
                     // VALEUR
+                    // --------------------------------------------------------
+
                     Expanded(
                       child: GlassText(
                         value,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        fontSize: glass.isSmallMobile ? 11 : 12,
+                        fontSize: isSmallMobile ? 11 : 12,
                         fontWeight: FontWeight.bold,
                         alpha: active ? 1.0 : 0.38,
                       ),

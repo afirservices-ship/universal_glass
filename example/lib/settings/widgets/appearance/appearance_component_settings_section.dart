@@ -1,14 +1,28 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:universal_glass/glass.dart';
-import 'package:universal_glass_example/settings/widgets/appearance/appearance_profiles_provider.dart';
+import 'package:universal_glass_example/previews/form/afir_slider.dart';
+import 'package:universal_glass_example/settings/widgets/appearance/appearance_profiles_notifier.dart';
 import 'package:universal_glass_example/settings/widgets/appearance/appearance_settings.dart';
-part 'appearance_component_settings_panels.dart';
+
+part 'panels/form_panel.dart';
+part 'panels/input_panel.dart';
+part 'panels/button_panel.dart';
+part 'panels/modal_dialog_panel.dart';
+part 'panels/toast_panel.dart';
+part 'panels/tooltip_panel.dart';
+
 part 'appearance_component_settings_widgets.dart';
 
 class AppearanceComponentSettingsSection extends ConsumerStatefulWidget {
-  const AppearanceComponentSettingsSection({super.key, required this.mode});
+  const AppearanceComponentSettingsSection({
+    super.key,
+    required this.mode,
+  });
+
   final AppThemeMode mode;
+
   @override
   ConsumerState<AppearanceComponentSettingsSection> createState() =>
       _AppearanceComponentSettingsSectionState();
@@ -18,6 +32,7 @@ class _AppearanceComponentSettingsSectionState
     extends ConsumerState<AppearanceComponentSettingsSection>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+
   static const List<_ComponentTab> _tabs = <_ComponentTab>[
     _ComponentTab(
       type: ComponentType.form,
@@ -28,6 +43,11 @@ class _AppearanceComponentSettingsSectionState
       type: ComponentType.input,
       label: 'Input',
       icon: Icons.text_fields_rounded,
+    ),
+    _ComponentTab(
+      type: ComponentType.button,
+      label: 'Button',
+      icon: Icons.smart_button_outlined,
     ),
     _ComponentTab(
       type: ComponentType.modalDialog,
@@ -45,10 +65,14 @@ class _AppearanceComponentSettingsSectionState
       icon: Icons.info_outline_rounded,
     ),
   ];
+
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _tabs.length, vsync: this);
+    _tabController = TabController(
+      length: _tabs.length,
+      vsync: this,
+    );
   }
 
   @override
@@ -60,53 +84,79 @@ class _AppearanceComponentSettingsSectionState
   Future<void> _resetCurrent() async {
     final ComponentType currentType = _tabs[_tabController.index].type;
     final String currentLabel = _tabs[_tabController.index].label;
+
     switch (currentType) {
       case ComponentType.form:
-        await ref.read(appearanceProfilesProvider.notifier).updateProfile(
-          widget.mode,
-          (AppearanceSettings value) {
-            return value.copyWith(form: const AppearanceFormSettings());
-          },
-        );
-        break;
-      case ComponentType.input:
-        await ref.read(appearanceProfilesProvider.notifier).updateProfile(
-          widget.mode,
-          (AppearanceSettings value) {
-            return value.copyWith(input: const AppearanceInputSettings());
-          },
-        );
-        break;
-      case ComponentType.modalDialog:
-        await ref.read(appearanceProfilesProvider.notifier).updateProfile(
-          widget.mode,
-          (AppearanceSettings value) {
-            return value.copyWith(
-              component: const AppearanceComponentSettings(),
+        await ref
+            .read(appearanceProfilesProvider.notifier)
+            .updateProfile(
+              widget.mode,
+              (v) => v.copyWith(
+                form: const AppearanceFormSettings(),
+              ),
             );
-          },
-        );
         break;
+
+      case ComponentType.input:
+        await ref
+            .read(appearanceProfilesProvider.notifier)
+            .updateProfile(
+              widget.mode,
+              (v) => v.copyWith(
+                input: const AppearanceInputSettings(),
+              ),
+            );
+        break;
+
+      case ComponentType.button:
+        await ref
+            .read(appearanceProfilesProvider.notifier)
+            .updateProfile(
+              widget.mode,
+              (v) => v.copyWith(
+                button: const AppearanceButtonSettings(),
+              ),
+            );
+        break;
+
+      case ComponentType.modalDialog:
+        await ref
+            .read(appearanceProfilesProvider.notifier)
+            .updateProfile(
+              widget.mode,
+              (v) => v.copyWith(
+                component: const AppearanceComponentSettings(),
+              ),
+            );
+        break;
+
       case ComponentType.toast:
-        await ref.read(appearanceProfilesProvider.notifier).updateProfile(
-          widget.mode,
-          (AppearanceSettings value) {
-            return value.copyWith(toast: const AppearanceToastSettings());
-          },
-        );
+        await ref
+            .read(appearanceProfilesProvider.notifier)
+            .updateProfile(
+              widget.mode,
+              (v) => v.copyWith(
+                toast: const AppearanceToastSettings(),
+              ),
+            );
         break;
+
       case ComponentType.tooltip:
-        await ref.read(appearanceProfilesProvider.notifier).updateProfile(
-          widget.mode,
-          (AppearanceSettings value) {
-            return value.copyWith(tooltip: const AppearanceTooltipSettings());
-          },
-        );
+        await ref
+            .read(appearanceProfilesProvider.notifier)
+            .updateProfile(
+              widget.mode,
+              (v) => v.copyWith(
+                tooltip: const AppearanceTooltipSettings(),
+              ),
+            );
         break;
     }
+
     if (!mounted) {
       return;
     }
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('$currentLabel réinitialisé'),
@@ -117,13 +167,19 @@ class _AppearanceComponentSettingsSectionState
 
   @override
   Widget build(BuildContext context) {
+    final AppThemeMode realMode = widget.mode == AppThemeMode.system
+        ? AppThemeMode.dark
+        : widget.mode;
+
     final AppearanceSettings settings = ref.watch(
-      appearanceProfileProvider(widget.mode),
+      appearanceProfileProvider(realMode),
     );
-    final GlassColorPalette palette = GlassColorPalette.fromMode(widget.mode);
+
+    final GlassColorPalette palette = GlassColorPalette.fromMode(realMode);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
+      children: [
         SectionHeader(
           palette: palette,
           title: 'Component settings',
@@ -131,7 +187,7 @@ class _AppearanceComponentSettingsSectionState
           trailing: ResetButton(
             onPressed: _resetCurrent,
             palette: palette,
-            mode: widget.mode,
+            mode: realMode,
           ),
         ),
         const SizedBox(height: 16),
@@ -139,40 +195,51 @@ class _AppearanceComponentSettingsSectionState
           controller: _tabController,
           tabs: _tabs,
           palette: palette,
-          mode: widget.mode,
+          mode: realMode,
         ),
         const SizedBox(height: 20),
         AnimatedBuilder(
           animation: _tabController,
-          builder: (BuildContext context, Widget? child) {
+          builder: (_, _) {
             switch (_tabs[_tabController.index].type) {
               case ComponentType.form:
                 return _FormPanel(
-                  mode: widget.mode,
+                  mode: realMode,
                   settings: settings.form,
                   palette: palette,
                 );
+
               case ComponentType.input:
                 return _InputPanel(
-                  mode: widget.mode,
+                  mode: realMode,
                   settings: settings.input,
                   palette: palette,
                 );
+
+              case ComponentType.button:
+                return _ButtonPanel(
+                  mode: realMode,
+                  settings: settings.button,
+                  palette: palette,
+                );
+
               case ComponentType.modalDialog:
                 return _ModalDialogPanel(
-                  mode: widget.mode,
+                  mode: realMode,
                   settings: settings.component,
                   palette: palette,
                 );
+
               case ComponentType.toast:
                 return _ToastPanel(
-                  mode: widget.mode,
+                  mode: realMode,
                   settings: settings.toast,
                   palette: palette,
                 );
+
               case ComponentType.tooltip:
                 return _TooltipPanel(
-                  mode: widget.mode,
+                  mode: realMode,
                   settings: settings.tooltip,
                   palette: palette,
                 );
@@ -190,7 +257,9 @@ class _ComponentTab {
     required this.label,
     required this.icon,
   });
+
   final ComponentType type;
   final String label;
   final IconData icon;
 }
+

@@ -50,7 +50,7 @@ class GlassIcon extends StatefulWidget {
   // ACTION
   // ===============================================================
 
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   final TextSpan themetext;
 
@@ -58,7 +58,7 @@ class GlassIcon extends StatefulWidget {
     super.key,
     required this.icon,
     required this.baseColor,
-    required this.onTap,
+    this.onTap,
 
     this.size = 28.0,
     this.isActive = false,
@@ -118,121 +118,65 @@ class _GlassIconState extends State<GlassIcon> {
     // =============================================================
     // GESTURE
     // =============================================================
-
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
 
-      // -----------------------------------------------------------
-      // PRESSION
-      // -----------------------------------------------------------
-      onTapDown: (_) {
-        if (!mounted) return;
+      onTapDown: widget.onTap != null
+          ? (_) {
+              if (!mounted) return;
+              setState(() => _isPressed = true);
+            }
+          : null,
 
-        setState(() {
-          _isPressed = true;
-        });
-      },
+      onTapUp: widget.onTap != null
+          ? (_) {
+              if (!mounted) return;
+              setState(() => _isPressed = false);
+            }
+          : null,
 
-      // -----------------------------------------------------------
-      // RELÂCHEMENT
-      // -----------------------------------------------------------
-      onTapUp: (_) {
-        if (!mounted) return;
+      onTapCancel: widget.onTap != null
+          ? () {
+              if (!mounted) return;
+              setState(() => _isPressed = false);
+            }
+          : null,
 
-        setState(() {
-          _isPressed = false;
-        });
-      },
-
-      // -----------------------------------------------------------
-      // ANNULATION
-      // -----------------------------------------------------------
-      onTapCancel: () {
-        if (!mounted) return;
-
-        setState(() {
-          _isPressed = false;
-        });
-      },
-
-      // -----------------------------------------------------------
-      // ACTION
-      // -----------------------------------------------------------
       onTap: widget.onTap,
 
-      // ===========================================================
-      // ANIMATION DE PRESSION
-      // ===========================================================
       child: AnimatedScale(
         scale: _isPressed ? 0.88 : 1.0,
-
         duration: const Duration(milliseconds: 100),
-
         curve: Curves.easeOut,
-
-        // =========================================================
-        // ZONE TACTILE
-        // =========================================================
         child: SizedBox(
           width: touchSize,
           height: touchSize,
-
-          // =======================================================
-          // CENTRAGE
-          // =======================================================
           child: Center(
             child: Stack(
               alignment: Alignment.center,
-
               children: [
-                // =================================================
-                // GLOW ACTIF
-                // =================================================
-                //
-                // Cette couche est uniquement une icône floutée.
-                //
-                // Elle ne crée :
-                // - aucun cercle
-                // - aucun cadre
-                // - aucun fond
-                // =================================================
                 if (widget.isActive)
                   ImageFiltered(
                     imageFilter: ImageFilter.blur(
                       sigmaX: glowRadius,
                       sigmaY: glowRadius,
                     ),
-
                     child: Icon(
                       widget.icon,
-
                       size: iconSize,
-
                       color: widget.baseColor.withValues(alpha: 0.55),
                     ),
                   ),
-
-                // =================================================
-                // ICÔNE PRINCIPALE
-                // =================================================
                 Icon(
                   widget.icon,
-
                   size: iconSize,
-
                   color: iconColor,
-
-                  // ------------------------------------------------
-                  // LÉGER REFLET GLASS
-                  // ------------------------------------------------
                   shadows: [
                     Shadow(
                       color: widget.isActive
                           ? widget.baseColor.withValues(alpha: 0.45)
                           : Colors.white.withValues(alpha: 0.18),
-
                       blurRadius: widget.isActive ? 5.0 : 3.0,
-
                       offset: Offset.zero,
                     ),
                   ],

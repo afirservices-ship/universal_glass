@@ -4,7 +4,7 @@ import 'package:universal_glass/components/surface/glass_notch_shadow_wrapper.da
 import 'package:universal_glass/components/surface/glass_surface_container.dart';
 import 'package:universal_glass/enums/glass_enums.dart';
 import 'package:universal_glass/utils/glass_input_decoration.dart';
-import 'package:universal_glass/utils/glass_input_state_style.dart'; // <- AJOUT
+import 'package:universal_glass/utils/glass_input_state_style.dart';
 import 'package:universal_glass/utils/glass_layout_calibrator.dart';
 import 'package:universal_glass/theme/glass_effects.dart';
 
@@ -12,7 +12,7 @@ class GlassFieldNotchWrapper extends StatelessWidget {
   final String label;
   final Widget child;
   final bool isFloating;
-  final GlassInputStateStyle inputStyle; // <- REMPLACE hasFocus + state + focusColor
+  final GlassInputStateStyle inputStyle;
   final bool enabled;
   final double fieldHeight;
   final double fontSize;
@@ -30,7 +30,7 @@ class GlassFieldNotchWrapper extends StatelessWidget {
     required this.label,
     required this.child,
     required this.isFloating,
-    required this.inputStyle, // <- ICI
+    required this.inputStyle,
     required this.enabled,
     required this.fieldHeight,
     required this.fontSize,
@@ -46,15 +46,14 @@ class GlassFieldNotchWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 1. TOUT VIENT DE inputStyle
     final double notchStart = geo.notchStart + (decoration.safeBorderWidth / 2);
     final double notchWidth = geo.getLabelWidth(label) + 12;
 
     final IconData? statusIcon = inputStyle.showError
         ? Icons.error_outline
         : inputStyle.showSuccess
-            ? Icons.check_circle_outline
-            : null;
+        ? Icons.check_circle_outline
+        : null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -69,7 +68,7 @@ class GlassFieldNotchWrapper extends StatelessWidget {
               // 1. SURFACE + OMBRE
               GlassNotchShadowWrapper(
                 clipper: null,
-                isShadowEnabled: inputStyle.isActive, // <- MAJ
+                isShadowEnabled: inputStyle.isActive,
                 shadowOpacity: inputStyle.hasError ? 0.4 : 0.35,
                 elevation: 10,
                 borderRadius: borderRadius,
@@ -78,8 +77,8 @@ class GlassFieldNotchWrapper extends StatelessWidget {
                   style: style,
                   effects: effects,
                   shape: shape,
-                  isFocused: inputStyle.isFocused, // <- MAJ
-                  hasError: inputStyle.hasError, // <- MAJ
+                  isFocused: inputStyle.isFocused,
+                  hasError: inputStyle.hasError,
                   enabled: enabled,
                   width: width,
                   height: fieldHeight,
@@ -88,52 +87,60 @@ class GlassFieldNotchWrapper extends StatelessWidget {
                     decoration.safeHorizontalPadding + 2,
                     0,
                     decoration.safeHorizontalPadding,
-                    0
+                    0,
                   ),
-                  liftOnHover: inputStyle.showHover, // <- MAJ
+                  liftOnHover: inputStyle.showHover,
                   child: Row(
                     children: [
                       Expanded(child: child),
                       if (statusIcon != null)
                         Padding(
                           padding: const EdgeInsets.only(left: 8),
-                          child: Icon(statusIcon, size: 20, color: inputStyle.borderColor), // <- MAJ
+                          child: Icon(
+                            statusIcon,
+                            size: 20,
+                            color: inputStyle.borderColor,
+                          ),
                         ),
                     ],
                   ),
                 ),
               ),
 
-              // 2. NOTCH VISUEL
+              // 2. NOTCH VISUEL (Gère le fond et la bordure de l'encoche)
               if (isFloating)
                 GlassFieldNotch(
                   notchStart: notchStart,
                   notchWidth: notchWidth,
-                  color: decoration.color,
-                  borderColor: inputStyle.borderColor, // <- MAJ
-                  borderWidth: inputStyle.borderWidth, // <- MAJ
+                  color: inputStyle.labelBackgroundColor,
+                  borderColor: inputStyle.borderColor,
+                  borderWidth: inputStyle.borderWidth,
                   borderRadius: borderRadius,
                 ),
 
               // 3. LABEL FLOTTANT
               if (isFloating)
                 Positioned(
-                  top: -13,
+                  // FIX : Remonté à -16 pour dégager le texte de la ligne supérieure du champ
+                  top: -16,
                   left: notchStart + 6,
                   child: IgnorePointer(
                     ignoring: true,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: inputStyle.labelBackgroundColor, // <- MAJ: vient du style
-                        borderRadius: BorderRadius.circular(4),
+                      width: notchWidth - 12,
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        // FIX : Supprimé le fond opaque ici car le GlassFieldNotch s'en charge déjà.
+                        // Cela évite que le rectangle du container ne coupe le texte ou la bordure.
+                        color: Color.fromARGB(0, 0, 0, 0),
                       ),
                       child: Text(
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: inputStyle.effectiveLabelColor, // <- MAJ
+                          color: inputStyle.effectiveLabelColor,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.2,
@@ -156,11 +163,11 @@ class GlassFieldNotchWrapper extends StatelessWidget {
               child: Text(
                 helperText!,
                 style: TextStyle(
-                  color: inputStyle.showError // <- MAJ
-                      ? decoration.errorColor 
-                      : inputStyle.showSuccess 
-                          ? Colors.greenAccent 
-                          : decoration.hintColor,
+                  color: inputStyle.showError
+                      ? decoration.errorColor
+                      : inputStyle.showSuccess
+                      ? Colors.greenAccent
+                      : decoration.hintColor,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                 ),
@@ -170,6 +177,4 @@ class GlassFieldNotchWrapper extends StatelessWidget {
       ],
     );
   }
-
-
 }

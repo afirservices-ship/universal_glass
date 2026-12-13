@@ -19,17 +19,15 @@ class AppearanceModeSelector extends StatelessWidget {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: AppearanceModeConfig.all.map(
-        (config) {
-          return GlassModeChip<AppThemeMode>(
-            label: config.label,
-            icon: config.icon,
-            mode: config.mode,
-            selected: selected,
-            onSelected: onSelected,
-          );
-        },
-      ).toList(),
+      children: AppearanceModeConfig.all.map((config) {
+        return GlassModeChip<AppThemeMode>(
+          label: config.label,
+          icon: config.icon,
+          mode: config.mode,
+          selected: selected,
+          onSelected: onSelected,
+        );
+      }).toList(),
     );
   }
 }

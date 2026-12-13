@@ -53,8 +53,7 @@ class AppearanceSlider extends StatelessWidget {
   }
 
   String get _formattedValue {
-    final String formatted =
-        _safeValue.toStringAsFixed(decimalPlaces);
+    final String formatted = _safeValue.toStringAsFixed(decimalPlaces);
 
     if (suffix == null || suffix!.isEmpty) {
       return formatted;
@@ -65,11 +64,9 @@ class AppearanceSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color textColor =
-        Theme.of(context).colorScheme.onSurface;
+    final Color textColor = Theme.of(context).colorScheme.onSurface;
 
-    final Color secondaryColor =
-        textColor.withValues(alpha: 0.65);
+    final Color secondaryColor = textColor.withValues(alpha: 0.65);
 
     return Opacity(
       opacity: enabled ? 1.0 : 0.45,
@@ -77,8 +74,7 @@ class AppearanceSlider extends StatelessWidget {
         height: height,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
@@ -110,8 +106,7 @@ class AppearanceSlider extends StatelessWidget {
               min: min,
               max: max,
               divisions: divisions,
-              onChanged:
-                  enabled ? onChanged : null,
+              onChanged: enabled ? onChanged : null,
             ),
           ],
         ),

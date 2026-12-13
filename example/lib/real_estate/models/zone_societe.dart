@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 /// ============================================================================
@@ -33,10 +32,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// ============================================================================
 
-enum ZoneSocieteStatus {
-  active,
-  inactive,
-}
+enum ZoneSocieteStatus { active, inactive }
 
 @immutable
 class ZoneSociete {
@@ -116,22 +112,14 @@ class ZoneSociete {
     int? order,
   }) {
     return ZoneSociete(
-      zoneSocieteId:
-          zoneSocieteId ?? this.zoneSocieteId,
-      zoneId:
-          zoneId ?? this.zoneId,
-      companyId:
-          companyId ?? this.companyId,
-      status:
-          status ?? this.status,
-      createdAt:
-          createdAt ?? this.createdAt,
-      updatedAt:
-          updatedAt ?? this.updatedAt,
-      notes:
-          clearNotes ? null : (notes ?? this.notes),
-      order:
-          order ?? this.order,
+      zoneSocieteId: zoneSocieteId ?? this.zoneSocieteId,
+      zoneId: zoneId ?? this.zoneId,
+      companyId: companyId ?? this.companyId,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      notes: clearNotes ? null : (notes ?? this.notes),
+      order: order ?? this.order,
     );
   }
 
@@ -152,29 +140,16 @@ class ZoneSociete {
     };
   }
 
-  factory ZoneSociete.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory ZoneSociete.fromJson(Map<String, dynamic> json) {
     return ZoneSociete(
-      zoneSocieteId:
-          _readString(json['zoneSocieteId']) ?? '',
-      zoneId:
-          _readString(json['zoneId']) ?? '',
-      companyId:
-          _readString(json['companyId']) ?? '',
-      status:
-          _readStatus(json['status']),
-      createdAt:
-          _readDateTime(json['createdAt']),
-      updatedAt:
-          _readDateTime(json['updatedAt']),
-      notes:
-          _readNullableString(json['notes']),
-      order:
-          _readInt(
-            json['order'],
-            fallback: 0,
-          ),
+      zoneSocieteId: _readString(json['zoneSocieteId']) ?? '',
+      zoneId: _readString(json['zoneId']) ?? '',
+      companyId: _readString(json['companyId']) ?? '',
+      status: _readStatus(json['status']),
+      createdAt: _readDateTime(json['createdAt']),
+      updatedAt: _readDateTime(json['updatedAt']),
+      notes: _readNullableString(json['notes']),
+      order: _readInt(json['order'], fallback: 0),
     );
   }
 
@@ -186,10 +161,7 @@ class ZoneSociete {
   ///
   /// Cela peut être pratique avec Google Sheets afin d'éviter de créer
   /// plusieurs fois la même association.
-  static String buildId({
-    required String zoneId,
-    required String companyId,
-  }) {
+  static String buildId({required String zoneId, required String companyId}) {
     return '${zoneId}_$companyId';
   }
 
@@ -205,10 +177,7 @@ class ZoneSociete {
     final now = DateTime.now();
 
     return ZoneSociete(
-      zoneSocieteId: buildId(
-        zoneId: zoneId,
-        companyId: companyId,
-      ),
+      zoneSocieteId: buildId(zoneId: zoneId, companyId: companyId),
       zoneId: zoneId,
       companyId: companyId,
       status: ZoneSocieteStatus.active,
@@ -235,10 +204,7 @@ class ZoneSociete {
     return _readString(value);
   }
 
-  static int _readInt(
-    dynamic value, {
-    int fallback = 0,
-  }) {
+  static int _readInt(dynamic value, {int fallback = 0}) {
     if (value is int) {
       return value;
     }
@@ -247,10 +213,7 @@ class ZoneSociete {
       return value.toInt();
     }
 
-    return int.tryParse(
-          value?.toString() ?? '',
-        ) ??
-        fallback;
+    return int.tryParse(value?.toString() ?? '') ?? fallback;
   }
 
   static DateTime _readDateTime(dynamic value) {
@@ -258,16 +221,12 @@ class ZoneSociete {
       return value;
     }
 
-    final parsed = DateTime.tryParse(
-      value?.toString() ?? '',
-    );
+    final parsed = DateTime.tryParse(value?.toString() ?? '');
 
     return parsed ?? DateTime.now();
   }
 
-  static ZoneSocieteStatus _readStatus(
-    dynamic value,
-  ) {
+  static ZoneSocieteStatus _readStatus(dynamic value) {
     if (value is ZoneSocieteStatus) {
       return value;
     }

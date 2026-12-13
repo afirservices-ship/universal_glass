@@ -34,3 +34,7 @@ assets/phone/generer_json.py
 
 # Development-only data
 assets/data/
+# Local migration and development scripts
+create_glass_config.ps1
+create_glass_menus.ps1
+migrer_universal_glass_github*.bat

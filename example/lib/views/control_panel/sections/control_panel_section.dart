@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:universal_glass/glass.dart';
@@ -86,10 +85,7 @@ class ControlPanelSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (
-        BuildContext context,
-        BoxConstraints constraints,
-      ) {
+      builder: (BuildContext context, BoxConstraints constraints) {
         final double width = constraints.maxWidth;
 
         final bool compact = width < 600;
@@ -100,7 +96,6 @@ class ControlPanelSection extends StatelessWidget {
             // =================================================================
             // GLASS CONTROLS
             // =================================================================
-
             ControlPanelSectionTitle(
               theme: theme,
               title: 'GLASS CONTROLS',
@@ -109,32 +104,21 @@ class ControlPanelSection extends StatelessWidget {
                   'visuels de votre interface.',
             ),
 
-            SizedBox(
-              height: compact ? 16 : 18,
-            ),
+            SizedBox(height: compact ? 16 : 18),
 
             // =================================================================
             // THEME CARD
             // =================================================================
-
             Wrap(
               spacing: compact ? 14 : 20,
               runSpacing: compact ? 14 : 20,
-              children: [
-                ControlPanelThemeCard(
-                  theme: theme,
-                  palette: palette,
-                ),
-              ],
+              children: [ControlPanelThemeCard(theme: theme, palette: palette)],
             ),
 
             // =================================================================
             // ESPACEMENT
             // =================================================================
-
-            SizedBox(
-              height: compact ? 30 : 36,
-            ),
+            SizedBox(height: compact ? 30 : 36),
 
             // =================================================================
             // PHYSICAL TOGGLES
@@ -145,15 +129,10 @@ class ControlPanelSection extends StatelessWidget {
             // La palette doit être transmise à PhysicalTogglesSection.
             //
             // =================================================================
-
-            PhysicalTogglesSection(
-              theme: theme,
-              palette: palette,
-            ),
+            PhysicalTogglesSection(theme: theme, palette: palette),
           ],
         );
       },
     );
   }
 }
-

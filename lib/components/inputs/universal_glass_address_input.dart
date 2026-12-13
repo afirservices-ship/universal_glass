@@ -53,14 +53,17 @@ class UniversalGlassAddressInput extends StatefulWidget {
   });
 
   @override
-  State<UniversalGlassAddressInput> createState() => _UniversalGlassAddressInputState();
+  State<UniversalGlassAddressInput> createState() =>
+      _UniversalGlassAddressInputState();
 }
 
-class _UniversalGlassAddressInputState extends State<UniversalGlassAddressInput> {
+class _UniversalGlassAddressInputState
+    extends State<UniversalGlassAddressInput> {
   late final TextEditingController _internalController;
   late final FocusNode _internalFocusNode;
-  TextEditingController get _controller => widget.controller?? _internalController;
-  FocusNode get _focusNode => widget.focusNode?? _internalFocusNode;
+  TextEditingController get _controller =>
+      widget.controller ?? _internalController;
+  FocusNode get _focusNode => widget.focusNode ?? _internalFocusNode;
   bool _hasFocus = false;
   String? _errorText;
 
@@ -71,14 +74,17 @@ class _UniversalGlassAddressInputState extends State<UniversalGlassAddressInput>
     _internalFocusNode = FocusNode();
     _focusNode.addListener(_handleFocusChanged);
     if (widget.autofocus) {
-      WidgetsBinding.instance.addPostFrameCallback((_) { if (!mounted) return; _focusNode.requestFocus(); });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _focusNode.requestFocus();
+      });
     }
   }
 
   @override
   void didUpdateWidget(covariant UniversalGlassAddressInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.focusNode!= widget.focusNode) {
+    if (oldWidget.focusNode != widget.focusNode) {
       oldWidget.focusNode?.removeListener(_handleFocusChanged);
       _focusNode.addListener(_handleFocusChanged);
       _hasFocus = _focusNode.hasFocus;
@@ -95,7 +101,8 @@ class _UniversalGlassAddressInputState extends State<UniversalGlassAddressInput>
   void _handleChanged(String value) {
     if (widget.autovalidateMode == AutovalidateMode.always) {
       _validate(value);
-    } else if (widget.autovalidateMode == AutovalidateMode.onUserInteraction && _errorText!= null) {
+    } else if (widget.autovalidateMode == AutovalidateMode.onUserInteraction &&
+        _errorText != null) {
       _validate(value);
     }
     widget.onChanged?.call(value);
@@ -135,9 +142,8 @@ class _UniversalGlassAddressInputState extends State<UniversalGlassAddressInput>
   @override
   Widget build(BuildContext context) {
     final GlassInputDecoration decoration = widget.decoration;
-    final bool hasError = _errorText!= null && _errorText!.trim().isNotEmpty;
+    final bool hasError = _errorText != null && _errorText!.trim().isNotEmpty;
 
-  
     // ========================================================================
     // TEXT FIELD
     // ========================================================================
@@ -149,13 +155,29 @@ class _UniversalGlassAddressInputState extends State<UniversalGlassAddressInput>
       keyboardType: TextInputType.streetAddress,
       textInputAction: widget.textInputAction,
       textCapitalization: TextCapitalization.sentences,
-      style: TextStyle(color: decoration.effectiveTextColor, fontSize: decoration.fontSize, fontWeight: decoration.fontWeight, letterSpacing: decoration.letterSpacing),
+      style: TextStyle(
+        color: decoration.effectiveTextColor,
+        fontSize: decoration.fontSize,
+        fontWeight: decoration.fontWeight,
+        letterSpacing: decoration.letterSpacing,
+      ),
       cursorColor: decoration.effectiveFocusColor,
       decoration: InputDecoration(
-        isDense: true, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none,
-        disabledBorder: InputBorder.none, errorBorder: InputBorder.none, focusedErrorBorder: InputBorder.none, contentPadding: EdgeInsets.zero,
-        hintText: widget.hintText?? 'Adresse',
-        hintStyle: TextStyle(color: decoration.effectiveHintColor, fontSize: decoration.fontSize, fontWeight: FontWeight.w400, letterSpacing: decoration.letterSpacing),
+        isDense: true,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        errorBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
+        contentPadding: EdgeInsets.zero,
+        hintText: widget.hintText ?? 'Adresse',
+        hintStyle: TextStyle(
+          color: decoration.effectiveHintColor,
+          fontSize: decoration.fontSize,
+          fontWeight: FontWeight.w400,
+          letterSpacing: decoration.letterSpacing,
+        ),
         counterText: '',
       ),
       onChanged: _handleChanged,
@@ -168,13 +190,13 @@ class _UniversalGlassAddressInputState extends State<UniversalGlassAddressInput>
     // Si leadingChild custom, on le wrap. Sinon icone par défaut
     // ========================================================================
     final Widget leadingBubble = GlassActionIcon(
-      icon: widget.leadingChild == null? Icons.location_on_outlined : null,
+      icon: widget.leadingChild == null ? Icons.location_on_outlined : null,
       // ignore: sort_child_properties_last
       child: widget.leadingChild, // <-- support du child custom
       enabled: widget.enabled,
       size: 46,
       isActive: _hasFocus,
-      onTap: widget.enabled && !widget.readOnly? _handleLeadingTap : null,
+      onTap: widget.enabled && !widget.readOnly ? _handleLeadingTap : null,
       useTintedIcon: true,
     );
 
@@ -209,12 +231,25 @@ class _UniversalGlassAddressInputState extends State<UniversalGlassAddressInput>
           height: widget.height,
           onTap: _handleContainerTap,
           borderRadius: BorderRadius.circular(decoration.safeBorderRadius),
-          padding: EdgeInsets.symmetric(horizontal: decoration.safeHorizontalPadding, vertical: decoration.safeVerticalPadding),
+          padding: EdgeInsets.symmetric(
+            horizontal: decoration.safeHorizontalPadding,
+            vertical: decoration.safeVerticalPadding,
+          ),
           liftOnHover: true,
           child: content,
         ),
         if (hasError)
-          Padding(padding: const EdgeInsets.only(top: 6, left: 12), child: Text(_errorText!, style: TextStyle(color: decoration.errorColor, fontSize: 12, fontWeight: FontWeight.w500))),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 12),
+            child: Text(
+              _errorText!,
+              style: TextStyle(
+                color: decoration.errorColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
       ],
     );
   }

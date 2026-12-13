@@ -54,25 +54,14 @@ class GlassScaleScope extends StatelessWidget {
   final double scale;
   final Widget child;
 
-  const GlassScaleScope({
-    super.key,
-    required this.scale,
-    required this.child,
-  });
+  const GlassScaleScope({super.key, required this.scale, required this.child});
 
   @override
   Widget build(BuildContext context) {
-    final double safeScale =
-        GlassScaleEngine.normalize(scale);
+    final double safeScale = GlassScaleEngine.normalize(scale);
 
-    final GlassScaleData data =
-        GlassScaleData(
-      scale: safeScale,
-    );
+    final GlassScaleData data = GlassScaleData(scale: safeScale);
 
-    return GlassScale(
-      data: data,
-      child: child,
-    );
+    return GlassScale(data: data, child: child);
   }
 }

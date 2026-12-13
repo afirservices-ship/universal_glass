@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:universal_glass/enums/glass_enums.dart';
 import 'package:universal_glass/components/surface/glass_surface_container.dart';
@@ -59,8 +58,7 @@ class GlassGradientPicker extends StatelessWidget {
       itemBuilder: (context, index) {
         final _GradientPreset preset = _presets[index];
 
-        final bool isSelected =
-            selectedStyle == preset.style;
+        final bool isSelected = selectedStyle == preset.style;
 
         return GestureDetector(
           onTap: () => onSelected(preset.style),

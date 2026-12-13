@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 /// ============================================================================
@@ -7,13 +6,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// État commercial d'un bien immobilier.
 ///
-enum PropertyStatus {
-  available,
-  reserved,
-  sold,
-  rented,
-  inactive,
-}
+enum PropertyStatus { available, reserved, sold, rented, inactive }
 
 /// ============================================================================
 /// PROPERTY
@@ -427,38 +420,37 @@ class Property {
             updatedAt == other.updatedAt;
   }
 
-  
-@override
-int get hashCode {
-  return Object.hash(
-    propertyId,
-    reference,
-    typeId,
-    status,
-    title,
-    description,
-    price,
-    landArea,
-    builtArea,
-    bedrooms,
-    livingRooms,
-    bathrooms,
-    externalKitchen,
-    socialHousing,
-    zoneId,
-    address,
-    latitude,
-    longitude,
-    companyId,
-    Object.hash(
-      Object.hashAll(finishIds),
-      availableFrom,
-      notes,
-      createdAt,
-      updatedAt,
-    ),
-  );
-}
+  @override
+  int get hashCode {
+    return Object.hash(
+      propertyId,
+      reference,
+      typeId,
+      status,
+      title,
+      description,
+      price,
+      landArea,
+      builtArea,
+      bedrooms,
+      livingRooms,
+      bathrooms,
+      externalKitchen,
+      socialHousing,
+      zoneId,
+      address,
+      latitude,
+      longitude,
+      companyId,
+      Object.hash(
+        Object.hashAll(finishIds),
+        availableFrom,
+        notes,
+        createdAt,
+        updatedAt,
+      ),
+    );
+  }
 
   // ==========================================================================
   // TO STRING
@@ -558,8 +550,7 @@ int? _nullableInt(dynamic value) {
       return null;
     }
 
-    return int.tryParse(normalized) ??
-        double.tryParse(normalized)?.toInt();
+    return int.tryParse(normalized) ?? double.tryParse(normalized)?.toInt();
   }
 
   return null;

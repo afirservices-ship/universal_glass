@@ -1,4 +1,3 @@
-
 // ============================================================================
 // GLASS ENUMS
 // ============================================================================
@@ -8,6 +7,8 @@
 // ============================================================================
 
 // ignore: dangling_library_doc_comments
+import 'package:flutter/material.dart';
+
 /// ============================================================================
 // ignore: dangling_library_doc_comments
 /// FORMES GLASS
@@ -118,8 +119,6 @@ enum GlassStyle {
   ///
   /// Utilise les [GlassEffects] passés au composant.
   custom,
-
-  
 }
 
 /// ============================================================================
@@ -193,13 +192,7 @@ enum GlassSurfaceRole {
 /// GLASS PRESETS
 /// ============================================================================
 
-enum GlassPreset {
-  aquaFrost,
-  classicDark,
-  light,
-  dark,
-  classicSb,
-}
+enum GlassPreset { aquaFrost, classicDark, light, dark, classicSb }
 
 /// ============================================================================
 /// FORMATS ET AJUSTEMENTS DES BULLES D'ENTRÉES
@@ -246,45 +239,29 @@ enum GlassInputBubbleShape {
 /// ============================================================================
 
 /// Modes de thème globaux de l'application.
-enum AppThemeMode {
-  system,
-  dark,
-  light,
-  aqua,
-  classic,
-}
+//enum AppThemeMode { system, dark, light, aqua, classic }
+
+// brightness.dart
+enum AppThemeMode { system, light, dark }
+
+// glass_visual.dart
+enum GlassVisualStyle { aqua, classic }
 
 /// ============================================================================
 /// TOGGLES
 /// ============================================================================
 
-enum GlassToggleSize {
-  small,
-  medium,
-  large,
-}
+enum GlassToggleSize { small, medium, large }
 
-enum GlassToggleStyle {
-  normal,
-  breaker,
-}
+enum GlassToggleStyle { normal, breaker }
 
 /// ============================================================================
 /// TOASTS
 /// ============================================================================
 
-enum GlassToastType {
-  success,
-  error,
-  info,
-  warning,
-}
+enum GlassToastType { success, error, info, warning }
 
-enum GlassToastPosition {
-  topCenter,
-  bottomCenter,
-  center,
-}
+enum GlassToastPosition { topCenter, bottomCenter, center }
 
 /// ============================================================================
 /// TEXTE
@@ -313,16 +290,231 @@ enum GlassTextCase {
 /// ÉTAT DES CHAMPS
 /// ============================================================================
 
-enum GlassFieldState {
-  normal,
-  error,
-  success,
+enum GlassFieldState { normal, error, success }
+
+enum ComponentType { form, input, modalDialog, toast, tooltip,button }
+
+//enum GlassGridItemWidth { content, equal, fill, fixed }
+
+enum GlassSectionLayoutPreset {
+  /// Header 20 % / Body 60 % / Footer 20 %.
+  twentySixtyTwenty,
+
+  /// Header 25 % / Body 50 % / Footer 25 %.
+  twentyFiveFiftyTwentyFive,
+
+  /// Header 25 % / Body 55 % / Footer 20 %.
+  twentyFiveFiftyFiveTwenty,
 }
 
-enum ComponentType {
-  form,
-  input,
-  modalDialog,
-  toast,
-  tooltip,
+enum GlassButtonIconPosition { left, center, right }
+
+/// ============================================================================
+/// GLASS DROPDOWN DISPLAY MODE
+/// ============================================================================
+///
+/// Définit le comportement vertical de l'overlay Dropdown.
+///
+/// [drop]
+/// Limite la hauteur du Dropdown au nombre d'items visibles configuré.
+/// Un scroll est activé lorsque le nombre d'items dépasse cette limite.
+///
+/// [list]
+/// Laisse le Dropdown suivre la hauteur de son contenu, dans les limites
+/// imposées par son environnement.
+enum GlassDropdownDisplayMode { drop, list }
+
+/// ============================================================================
+/// GLASS DROPDOWN SORT MODE
+/// ============================================================================
+///
+/// Définit l'ordre d'affichage des éléments d'un dropdown.
+enum GlassDropdownSortMode {
+  /// Conserve l'ordre original fourni par le développeur.
+  none,
+
+  /// Trie les éléments par libellé de A à Z.
+  ascending,
+
+  /// Trie les éléments par libellé de Z à A.
+  descending,
+}
+
+enum ToggleOrientation { horizontal, vertical }
+
+enum GlassToggleType {
+  metal,
+  rocker,
+  rotary,
+  pushButton,
+  guarded,
+  slider,
+  glass,
+  breaker,
+}
+
+enum PhysicalToggleType { metal, rocker, rotary, push, guarded, slider, glass }
+
+enum GlassRichType { bold, italic, underline, strike, color, highlight }
+
+enum GlassScreenSize { smallMobile, mobile, tablet, desktop, largeDesktop }
+
+enum GlassSliderTooltipShape { rectangular, paddle }
+
+enum GlassRelief { 
+  flat, 
+  relief,        // surélevé léger
+  threeD,        // extrudé
+  busseau,       // creusé biseauté
+  
+  // NOUVEAUX à ajouter
+  pressed,       // enfoncé quand on drag
+  concave,       // creux total
+  convex,        // bombé
+  softNeumorph,  // neumorphism doux
+  hardNeumorph,  // neumorphism dur
+  neon,          // lueur active
+  embossed,      // gauffré double bord
+  chamfer,       // chanfrein 45°
+  extrudedLong,  // ombre longue 3D style
+
+  
+}
+enum GlassDropdownAnimType {
+  fadeScale,
+  slideFade,
+  elastic,
+  flip,
+  blurZoom,
+  bounce,
+}
+
+/// Définit le rôle sémantique et visuel d'un bouton d'action Glass.
+enum GlassButtonActionType {
+  /// Bouton d'annulation (neutre, souvent gris ou transparent).
+  cancel,
+
+  /// Action principale (couleur de thème, ex: valider, enregistrer).
+  primary,
+
+  /// Action secondaire (contour uniquement ou opacité plus faible).
+  secondary,
+
+  /// Action critique ou destructive (couleur rouge/danger).
+  danger;
+
+  /// Résout la couleur appropriée pour le bouton selon son type sémantique.
+  Color resolveColor(BuildContext context, Color themePrimary) {
+    switch (this) {
+      case GlassButtonActionType.primary:
+        return themePrimary;
+      case GlassButtonActionType.secondary:
+        return themePrimary.withValues(alpha: 0.6);
+      case GlassButtonActionType.danger:
+        return Colors.redAccent;
+      case GlassButtonActionType.cancel:
+        return Colors.white54;
+    }
+  }
+}
+
+enum GlassSliderTickMark {
+  none,
+  dot,
+  line,
+}
+/// Tailles prédéfinies des switches physiques.
+/// 
+
+/// ============================================================================
+/// GLASS TOOLTIP POSITION
+/// ============================================================================
+///
+/// Définit la position préférentielle du tooltip autour du widget source.
+///
+enum GlassTooltipPosition {
+  /// Affiche le tooltip sous le widget.
+  bottom,
+
+  /// Affiche le tooltip au-dessus du widget.
+  top,
+
+  /// Affiche le tooltip à droite du widget.
+  right,
+
+  /// Affiche le tooltip à gauche du widget.
+  left,
+}
+
+
+// Dans lib/enums/glass_enums.dart
+enum GlassTooltipIcon {
+  info,
+  warn,
+}
+
+
+// ============================================================================
+// CARD STYLE
+// ============================================================================
+
+/// Définit le profil visuel général d'une carte.
+///
+/// Le profil sert de configuration initiale.
+/// Les effets peuvent ensuite être personnalisés indépendamment.
+enum CardStyle {
+  /// Carte neutre et polyvalente.
+  standard,
+
+  /// Carte avec une présentation visuelle renforcée.
+  premium,
+
+  /// Carte destinée aux contenus en direct.
+  live,
+
+  /// Carte destinée à la découverte de contenus.
+  discover,
+
+  /// Carte destinée aux produits et articles commerciaux.
+  product,
+
+  /// Carte destinée aux biens immobiliers.
+  property,
+
+  /// Carte destinée aux profils et comptes utilisateurs.
+  profile,
+
+  /// Carte destinée aux statistiques et tableaux de bord.
+  statistic,
+
+  /// Carte destinée aux articles et contenus éditoriaux.
+  editorial,
+
+  /// Carte à présentation minimaliste.
+  minimal,
+
+  /// Carte à forte présence visuelle.
+  featured,
+
+  /// Carte entièrement personnalisée par l'application.
+  custom,
+}
+
+
+/// Styles de présentation des métadonnées d'une carte.
+///
+/// Chaque style permet d'adapter la présentation des informations
+/// au type de contenu sans modifier les actions de la carte.
+enum CardMetadataLayout {
+  /// Icône et valeur sur une ligne.
+  inline,
+
+  /// Liste verticale d'informations.
+  list,
+
+  /// Informations présentées sous forme de badges.
+  chips,
+
+  /// Informations organisées en grille.
+  grid,
 }

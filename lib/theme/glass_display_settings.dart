@@ -1,11 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 /// Densité générale de l'interface.
-enum GlassDensity {
-  compact,
-  comfortable,
-  spacious,
-}
+enum GlassDensity { compact, comfortable, spacious }
 
 /// Configuration globale de l'affichage Universal Glass.
 ///
@@ -58,11 +54,9 @@ class GlassDisplaySettings {
     this.density = GlassDensity.comfortable,
   });
 
-  static const GlassDisplaySettings defaults =
-      GlassDisplaySettings();
+  static const GlassDisplaySettings defaults = GlassDisplaySettings();
 
-  static const GlassDisplaySettings compact =
-      GlassDisplaySettings(
+  static const GlassDisplaySettings compact = GlassDisplaySettings(
     maxWidth: 1440.0,
     zoom: 1.0,
     desktopPadding: 8.0,
@@ -72,8 +66,7 @@ class GlassDisplaySettings {
     density: GlassDensity.compact,
   );
 
-  static const GlassDisplaySettings comfortable =
-      GlassDisplaySettings(
+  static const GlassDisplaySettings comfortable = GlassDisplaySettings(
     maxWidth: 1440.0,
     zoom: 1.0,
     desktopPadding: 12.0,
@@ -83,8 +76,7 @@ class GlassDisplaySettings {
     density: GlassDensity.comfortable,
   );
 
-  static const GlassDisplaySettings spacious =
-      GlassDisplaySettings(
+  static const GlassDisplaySettings spacious = GlassDisplaySettings(
     maxWidth: 1440.0,
     zoom: 1.0,
     desktopPadding: 18.0,
@@ -111,56 +103,33 @@ class GlassDisplaySettings {
       desktopPadding: desktopPadding ?? this.desktopPadding,
       tabletPadding: tabletPadding ?? this.tabletPadding,
       mobilePadding: mobilePadding ?? this.mobilePadding,
-      smallMobilePadding:
-          smallMobilePadding ?? this.smallMobilePadding,
-      tabletBreakpoint:
-          tabletBreakpoint ?? this.tabletBreakpoint,
-      desktopBreakpoint:
-          desktopBreakpoint ?? this.desktopBreakpoint,
+      smallMobilePadding: smallMobilePadding ?? this.smallMobilePadding,
+      tabletBreakpoint: tabletBreakpoint ?? this.tabletBreakpoint,
+      desktopBreakpoint: desktopBreakpoint ?? this.desktopBreakpoint,
       density: density ?? this.density,
     );
   }
 
   GlassDisplaySettings normalized() {
-    final double normalizedTabletBreakpoint =
-        tabletBreakpoint.clamp(
-      400.0,
-      1200.0,
-    ).toDouble();
+    final double normalizedTabletBreakpoint = tabletBreakpoint
+        .clamp(400.0, 1200.0)
+        .toDouble();
 
-    double normalizedDesktopBreakpoint =
-        desktopBreakpoint.clamp(
-      800.0,
-      2000.0,
-    ).toDouble();
+    double normalizedDesktopBreakpoint = desktopBreakpoint
+        .clamp(800.0, 2000.0)
+        .toDouble();
 
-    if (normalizedDesktopBreakpoint <=
-        normalizedTabletBreakpoint) {
-      normalizedDesktopBreakpoint =
-          normalizedTabletBreakpoint + 100.0;
+    if (normalizedDesktopBreakpoint <= normalizedTabletBreakpoint) {
+      normalizedDesktopBreakpoint = normalizedTabletBreakpoint + 100.0;
     }
 
     return copyWith(
-      maxWidth: maxWidth <= 0
-          ? 0.0
-          : maxWidth
-              .clamp(600.0, 3000.0)
-              .toDouble(),
-      zoom: zoom
-          .clamp(0.50, 2.00)
-          .toDouble(),
-      desktopPadding: desktopPadding
-          .clamp(0.0, 100.0)
-          .toDouble(),
-      tabletPadding: tabletPadding
-          .clamp(0.0, 100.0)
-          .toDouble(),
-      mobilePadding: mobilePadding
-          .clamp(0.0, 100.0)
-          .toDouble(),
-      smallMobilePadding: smallMobilePadding
-          .clamp(0.0, 100.0)
-          .toDouble(),
+      maxWidth: maxWidth <= 0 ? 0.0 : maxWidth.clamp(600.0, 3000.0).toDouble(),
+      zoom: zoom.clamp(0.50, 2.00).toDouble(),
+      desktopPadding: desktopPadding.clamp(0.0, 100.0).toDouble(),
+      tabletPadding: tabletPadding.clamp(0.0, 100.0).toDouble(),
+      mobilePadding: mobilePadding.clamp(0.0, 100.0).toDouble(),
+      smallMobilePadding: smallMobilePadding.clamp(0.0, 100.0).toDouble(),
       tabletBreakpoint: normalizedTabletBreakpoint,
       desktopBreakpoint: normalizedDesktopBreakpoint,
     );

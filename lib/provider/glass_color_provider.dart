@@ -3,7 +3,6 @@ import 'package:universal_glass/theme/glass_color_palette.dart';
 
 import '../settings/widgets/glass_color_storage.dart';
 
-
 /// ============================================================================
 /// GLASS COLOR PROVIDER
 /// ============================================================================
@@ -45,9 +44,8 @@ class GlassColorProvider extends ChangeNotifier {
   // CONSTRUCTEUR
   // ==========================================================================
 
-  GlassColorProvider({
-    required GlassColorPalette initialPalette,
-  }) : _palette = initialPalette;
+  GlassColorProvider({required GlassColorPalette initialPalette})
+    : _palette = initialPalette;
 
   // ==========================================================================
   // PALETTE ACTUELLE
@@ -81,39 +79,29 @@ class GlassColorProvider extends ChangeNotifier {
 
   Color get surface => _palette.surface;
 
-  Color get surfaceSecondary =>
-      _palette.surfaceSecondary;
+  Color get surfaceSecondary => _palette.surfaceSecondary;
 
   Color get white => _palette.white;
 
   Color get black => _palette.black;
 
-  Color get textPrimary =>
-      _palette.textPrimary;
+  Color get textPrimary => _palette.textPrimary;
 
-  Color get textSecondary =>
-      _palette.textSecondary;
+  Color get textSecondary => _palette.textSecondary;
 
-  Color get textTertiary =>
-      _palette.textTertiary;
+  Color get textTertiary => _palette.textTertiary;
 
-  Color get textDisabled =>
-      _palette.textDisabled;
+  Color get textDisabled => _palette.textDisabled;
 
-  Color get border =>
-      _palette.border;
+  Color get border => _palette.border;
 
-  Color get success =>
-      _palette.success;
+  Color get success => _palette.success;
 
-  Color get warning =>
-      _palette.warning;
+  Color get warning => _palette.warning;
 
-  Color get error =>
-      _palette.error;
+  Color get error => _palette.error;
 
-  Color get info =>
-      _palette.info;
+  Color get info => _palette.info;
 
   // ==========================================================================
   // CHARGEMENT
@@ -131,35 +119,26 @@ class GlassColorProvider extends ChangeNotifier {
     // PRESET
     // ------------------------------------------------------------------------
 
-    final String? savedPreset =
-        await GlassColorStorage.loadString(
-      'palette',
-    );
+    final String? savedPreset = await GlassColorStorage.loadString('palette');
 
     switch (savedPreset) {
       case 'classic':
-        _palette =
-            GlassColorPalette.classicPreset();
+        _palette = GlassColorPalette.classicPreset();
         break;
 
       case 'aqua':
-        _palette =
-            GlassColorPalette.aquaPreset();
+        _palette = GlassColorPalette.aquaPreset();
         break;
 
       default:
-        _palette =
-            GlassColorPalette.defaults();
+        _palette = GlassColorPalette.defaults();
     }
 
     // ------------------------------------------------------------------------
     // COULEURS PERSONNALISÉES
     // ------------------------------------------------------------------------
 
-    _palette =
-        await _loadCustomColors(
-      _palette,
-    );
+    _palette = await _loadCustomColors(_palette);
 
     notifyListeners();
   }
@@ -167,131 +146,89 @@ class GlassColorProvider extends ChangeNotifier {
   // ==========================================================================
   // CHARGEMENT DES COULEURS PERSONNALISÉES
   // ==========================================================================
-Future<GlassColorPalette> _loadCustomColors(
-  GlassColorPalette palette,
-) async {
-  final Map<String, Color?> colors = {};
+  Future<GlassColorPalette> _loadCustomColors(GlassColorPalette palette) async {
+    final Map<String, Color?> colors = {};
 
-  const List<String> keys = [
-    'aqua',
-    'aquaLight',
-    'aquaDark',
-    'classic',
-    'classicLight',
-    'classicDark',
-    'surface',
-    'surfaceSecondary',
-    'white',
-    'black',
-    'textPrimary',
-    'textSecondary',
-    'textTertiary',
-    'textDisabled',
-    'border',
-    'success',
-    'warning',
-    'error',
-    'info',
-  ];
+    const List<String> keys = [
+      'aqua',
+      'aquaLight',
+      'aquaDark',
+      'classic',
+      'classicLight',
+      'classicDark',
+      'surface',
+      'surfaceSecondary',
+      'white',
+      'black',
+      'textPrimary',
+      'textSecondary',
+      'textTertiary',
+      'textDisabled',
+      'border',
+      'success',
+      'warning',
+      'error',
+      'info',
+    ];
 
-  // --------------------------------------------------------------------------
-  // CHARGEMENT DES COULEURS PERSONNALISÉES
-  // --------------------------------------------------------------------------
+    // --------------------------------------------------------------------------
+    // CHARGEMENT DES COULEURS PERSONNALISÉES
+    // --------------------------------------------------------------------------
 
-  for (final String key in keys) {
-    colors[key] = await GlassColorStorage.loadColor(key);
+    for (final String key in keys) {
+      colors[key] = await GlassColorStorage.loadColor(key);
+    }
+
+    // --------------------------------------------------------------------------
+    // RECONSTRUCTION DE LA PALETTE
+    // --------------------------------------------------------------------------
+
+    return palette.copyWith(
+      aqua: colors['aqua'] ?? palette.aqua,
+
+      aquaLight: colors['aquaLight'] ?? palette.aquaLight,
+
+      aquaDark: colors['aquaDark'] ?? palette.aquaDark,
+
+      classic: colors['classic'] ?? palette.classic,
+
+      classicLight: colors['classicLight'] ?? palette.classicLight,
+
+      classicDark: colors['classicDark'] ?? palette.classicDark,
+
+      surface: colors['surface'] ?? palette.surface,
+
+      surfaceSecondary: colors['surfaceSecondary'] ?? palette.surfaceSecondary,
+
+      white: colors['white'] ?? palette.white,
+
+      black: colors['black'] ?? palette.black,
+
+      textPrimary: colors['textPrimary'] ?? palette.textPrimary,
+
+      textSecondary: colors['textSecondary'] ?? palette.textSecondary,
+
+      textTertiary: colors['textTertiary'] ?? palette.textTertiary,
+
+      textDisabled: colors['textDisabled'] ?? palette.textDisabled,
+
+      border: colors['border'] ?? palette.border,
+
+      success: colors['success'] ?? palette.success,
+
+      warning: colors['warning'] ?? palette.warning,
+
+      error: colors['error'] ?? palette.error,
+
+      info: colors['info'] ?? palette.info,
+    );
   }
 
-  // --------------------------------------------------------------------------
-  // RECONSTRUCTION DE LA PALETTE
-  // --------------------------------------------------------------------------
-
-  return palette.copyWith(
-    aqua:
-        colors['aqua'] ??
-        palette.aqua,
-
-    aquaLight:
-        colors['aquaLight'] ??
-        palette.aquaLight,
-
-    aquaDark:
-        colors['aquaDark'] ??
-        palette.aquaDark,
-
-    classic:
-        colors['classic'] ??
-        palette.classic,
-
-    classicLight:
-        colors['classicLight'] ??
-        palette.classicLight,
-
-    classicDark:
-        colors['classicDark'] ??
-        palette.classicDark,
-
-    surface:
-        colors['surface'] ??
-        palette.surface,
-
-    surfaceSecondary:
-        colors['surfaceSecondary'] ??
-        palette.surfaceSecondary,
-
-    white:
-        colors['white'] ??
-        palette.white,
-
-    black:
-        colors['black'] ??
-        palette.black,
-
-    textPrimary:
-        colors['textPrimary'] ??
-        palette.textPrimary,
-
-    textSecondary:
-        colors['textSecondary'] ??
-        palette.textSecondary,
-
-    textTertiary:
-        colors['textTertiary'] ??
-        palette.textTertiary,
-
-    textDisabled:
-        colors['textDisabled'] ??
-        palette.textDisabled,
-
-    border:
-        colors['border'] ??
-        palette.border,
-
-    success:
-        colors['success'] ??
-        palette.success,
-
-    warning:
-        colors['warning'] ??
-        palette.warning,
-
-    error:
-        colors['error'] ??
-        palette.error,
-
-    info:
-        colors['info'] ??
-        palette.info,
-  );
-}
-  
   // ==========================================================================
   // PRESET AQUA
   // ==========================================================================
 
-  Future<void> setAquaPreset({
-    bool persist = true,
-  }) async {
+  Future<void> setAquaPreset({bool persist = true}) async {
     await setPalette(
       GlassColorPalette.aquaPreset(),
       presetName: 'aqua',
@@ -303,9 +240,7 @@ Future<GlassColorPalette> _loadCustomColors(
   // PRESET CLASSIC
   // ==========================================================================
 
-  Future<void> setClassicPreset({
-    bool persist = true,
-  }) async {
+  Future<void> setClassicPreset({bool persist = true}) async {
     await setPalette(
       GlassColorPalette.classicPreset(),
       presetName: 'classic',
@@ -331,10 +266,7 @@ Future<GlassColorPalette> _loadCustomColors(
     }
 
     if (presetName != null) {
-      await GlassColorStorage.saveString(
-        'palette',
-        presetName,
-      );
+      await GlassColorStorage.saveString('palette', presetName);
     }
 
     await _saveAllColors();
@@ -345,13 +277,10 @@ Future<GlassColorPalette> _loadCustomColors(
   // ==========================================================================
 
   Future<void> update(
-    GlassColorPalette Function(
-      GlassColorPalette current,
-    ) builder, {
+    GlassColorPalette Function(GlassColorPalette current) builder, {
     bool persist = true,
   }) async {
-    _palette =
-        builder(_palette);
+    _palette = builder(_palette);
 
     notifyListeners();
 
@@ -364,32 +293,17 @@ Future<GlassColorPalette> _loadCustomColors(
   // AQUA
   // ==========================================================================
 
-  Future<void> setAqua(
-    Color color, {
-    bool persist = true,
-  }) async {
-    await update(
-      (current) =>
-          current.copyWith(
-        aqua: color,
-      ),
-      persist: persist,
-    );
+  Future<void> setAqua(Color color, {bool persist = true}) async {
+    await update((current) => current.copyWith(aqua: color), persist: persist);
   }
 
   // ==========================================================================
   // AQUA LIGHT
   // ==========================================================================
 
-  Future<void> setAquaLight(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setAquaLight(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        aquaLight: color,
-      ),
+      (current) => current.copyWith(aquaLight: color),
       persist: persist,
     );
   }
@@ -398,15 +312,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // AQUA DARK
   // ==========================================================================
 
-  Future<void> setAquaDark(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setAquaDark(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        aquaDark: color,
-      ),
+      (current) => current.copyWith(aquaDark: color),
       persist: persist,
     );
   }
@@ -415,15 +323,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // CLASSIC
   // ==========================================================================
 
-  Future<void> setClassic(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setClassic(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        classic: color,
-      ),
+      (current) => current.copyWith(classic: color),
       persist: persist,
     );
   }
@@ -432,15 +334,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // CLASSIC LIGHT
   // ==========================================================================
 
-  Future<void> setClassicLight(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setClassicLight(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        classicLight: color,
-      ),
+      (current) => current.copyWith(classicLight: color),
       persist: persist,
     );
   }
@@ -449,15 +345,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // CLASSIC DARK
   // ==========================================================================
 
-  Future<void> setClassicDark(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setClassicDark(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        classicDark: color,
-      ),
+      (current) => current.copyWith(classicDark: color),
       persist: persist,
     );
   }
@@ -466,15 +356,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // SURFACE
   // ==========================================================================
 
-  Future<void> setSurface(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setSurface(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        surface: color,
-      ),
+      (current) => current.copyWith(surface: color),
       persist: persist,
     );
   }
@@ -483,15 +367,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // SURFACE SECONDARY
   // ==========================================================================
 
-  Future<void> setSurfaceSecondary(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setSurfaceSecondary(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        surfaceSecondary: color,
-      ),
+      (current) => current.copyWith(surfaceSecondary: color),
       persist: persist,
     );
   }
@@ -500,15 +378,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // TEXT PRIMARY
   // ==========================================================================
 
-  Future<void> setTextPrimary(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setTextPrimary(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        textPrimary: color,
-      ),
+      (current) => current.copyWith(textPrimary: color),
       persist: persist,
     );
   }
@@ -517,15 +389,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // TEXT SECONDARY
   // ==========================================================================
 
-  Future<void> setTextSecondary(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setTextSecondary(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        textSecondary: color,
-      ),
+      (current) => current.copyWith(textSecondary: color),
       persist: persist,
     );
   }
@@ -534,15 +400,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // TEXT TERTIARY
   // ==========================================================================
 
-  Future<void> setTextTertiary(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setTextTertiary(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        textTertiary: color,
-      ),
+      (current) => current.copyWith(textTertiary: color),
       persist: persist,
     );
   }
@@ -551,15 +411,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // TEXT DISABLED
   // ==========================================================================
 
-  Future<void> setTextDisabled(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setTextDisabled(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        textDisabled: color,
-      ),
+      (current) => current.copyWith(textDisabled: color),
       persist: persist,
     );
   }
@@ -568,15 +422,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // BORDER
   // ==========================================================================
 
-  Future<void> setBorder(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setBorder(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        border: color,
-      ),
+      (current) => current.copyWith(border: color),
       persist: persist,
     );
   }
@@ -585,15 +433,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // SUCCESS
   // ==========================================================================
 
-  Future<void> setSuccess(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setSuccess(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        success: color,
-      ),
+      (current) => current.copyWith(success: color),
       persist: persist,
     );
   }
@@ -602,15 +444,9 @@ Future<GlassColorPalette> _loadCustomColors(
   // WARNING
   // ==========================================================================
 
-  Future<void> setWarning(
-    Color color, {
-    bool persist = true,
-  }) async {
+  Future<void> setWarning(Color color, {bool persist = true}) async {
     await update(
-      (current) =>
-          current.copyWith(
-        warning: color,
-      ),
+      (current) => current.copyWith(warning: color),
       persist: persist,
     );
   }
@@ -619,34 +455,16 @@ Future<GlassColorPalette> _loadCustomColors(
   // ERROR
   // ==========================================================================
 
-  Future<void> setError(
-    Color color, {
-    bool persist = true,
-  }) async {
-    await update(
-      (current) =>
-          current.copyWith(
-        error: color,
-      ),
-      persist: persist,
-    );
+  Future<void> setError(Color color, {bool persist = true}) async {
+    await update((current) => current.copyWith(error: color), persist: persist);
   }
 
   // ==========================================================================
   // INFO
   // ==========================================================================
 
-  Future<void> setInfo(
-    Color color, {
-    bool persist = true,
-  }) async {
-    await update(
-      (current) =>
-          current.copyWith(
-        info: color,
-      ),
-      persist: persist,
-    );
+  Future<void> setInfo(Color color, {bool persist = true}) async {
+    await update((current) => current.copyWith(info: color), persist: persist);
   }
 
   // ==========================================================================
@@ -654,93 +472,44 @@ Future<GlassColorPalette> _loadCustomColors(
   // ==========================================================================
 
   Future<void> _saveAllColors() async {
-    final GlassColorPalette colors =
-        _palette;
+    final GlassColorPalette colors = _palette;
 
-    await GlassColorStorage.saveColor(
-      'aqua',
-      colors.aqua,
-    );
+    await GlassColorStorage.saveColor('aqua', colors.aqua);
 
-    await GlassColorStorage.saveColor(
-      'aquaLight',
-      colors.aquaLight,
-    );
+    await GlassColorStorage.saveColor('aquaLight', colors.aquaLight);
 
-    await GlassColorStorage.saveColor(
-      'aquaDark',
-      colors.aquaDark,
-    );
+    await GlassColorStorage.saveColor('aquaDark', colors.aquaDark);
 
-    await GlassColorStorage.saveColor(
-      'classic',
-      colors.classic,
-    );
+    await GlassColorStorage.saveColor('classic', colors.classic);
 
-    await GlassColorStorage.saveColor(
-      'classicLight',
-      colors.classicLight,
-    );
+    await GlassColorStorage.saveColor('classicLight', colors.classicLight);
 
-    await GlassColorStorage.saveColor(
-      'classicDark',
-      colors.classicDark,
-    );
+    await GlassColorStorage.saveColor('classicDark', colors.classicDark);
 
-    await GlassColorStorage.saveColor(
-      'surface',
-      colors.surface,
-    );
+    await GlassColorStorage.saveColor('surface', colors.surface);
 
     await GlassColorStorage.saveColor(
       'surfaceSecondary',
       colors.surfaceSecondary,
     );
 
-    await GlassColorStorage.saveColor(
-      'textPrimary',
-      colors.textPrimary,
-    );
+    await GlassColorStorage.saveColor('textPrimary', colors.textPrimary);
 
-    await GlassColorStorage.saveColor(
-      'textSecondary',
-      colors.textSecondary,
-    );
+    await GlassColorStorage.saveColor('textSecondary', colors.textSecondary);
 
-    await GlassColorStorage.saveColor(
-      'textTertiary',
-      colors.textTertiary,
-    );
+    await GlassColorStorage.saveColor('textTertiary', colors.textTertiary);
 
-    await GlassColorStorage.saveColor(
-      'textDisabled',
-      colors.textDisabled,
-    );
+    await GlassColorStorage.saveColor('textDisabled', colors.textDisabled);
 
-    await GlassColorStorage.saveColor(
-      'border',
-      colors.border,
-    );
+    await GlassColorStorage.saveColor('border', colors.border);
 
-    await GlassColorStorage.saveColor(
-      'success',
-      colors.success,
-    );
+    await GlassColorStorage.saveColor('success', colors.success);
 
-    await GlassColorStorage.saveColor(
-      'warning',
-      colors.warning,
-    );
+    await GlassColorStorage.saveColor('warning', colors.warning);
 
-    await GlassColorStorage.saveColor(
-      'error',
-      colors.error,
-    );
+    await GlassColorStorage.saveColor('error', colors.error);
 
-    await GlassColorStorage.saveColor(
-      'info',
-      colors.info,
-    );
+    await GlassColorStorage.saveColor('info', colors.info);
   }
 
   // ==========================================================================
@@ -748,8 +517,7 @@ Future<GlassColorPalette> _loadCustomColors(
   // ==========================================================================
 
   Future<void> reset() async {
-    _palette =
-        GlassColorPalette.defaults();
+    _palette = GlassColorPalette.defaults();
 
     await GlassColorStorage.clear();
 

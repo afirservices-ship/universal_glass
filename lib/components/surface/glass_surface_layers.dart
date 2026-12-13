@@ -54,11 +54,9 @@ class GlassSurfaceLayers extends StatelessWidget {
       AppConstants.maxNoise,
     );
 
-    final bool hasBlur =
-        effectiveBlur > AppConstants.minBlur;
+    final bool hasBlur = effectiveBlur > AppConstants.minBlur;
 
-    final bool hasNoise =
-        effectiveNoise > AppConstants.minNoise;
+    final bool hasNoise = effectiveNoise > AppConstants.minNoise;
 
     // ========================================================================
     // SANS EFFETS
@@ -86,7 +84,6 @@ class GlassSurfaceLayers extends StatelessWidget {
         //
         // Il ne floute donc pas le contenu de [surface].
         // ====================================================================
-
         if (hasBlur)
           Positioned.fill(
             child: BackdropFilter(
@@ -113,7 +110,6 @@ class GlassSurfaceLayers extends StatelessWidget {
         //
         // Cette couche est volontairement placée AU-DESSUS du BackdropFilter.
         // ====================================================================
-
         surface,
 
         // ====================================================================
@@ -125,7 +121,6 @@ class GlassSurfaceLayers extends StatelessWidget {
         // IgnorePointer garantit que cette couche ne perturbe pas
         // les interactions utilisateur.
         // ====================================================================
-
         if (hasBlur)
           Positioned.fill(
             child: IgnorePointer(
@@ -137,23 +132,10 @@ class GlassSurfaceLayers extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.center,
                     colors: [
-                      Color.fromRGBO(
-                        255,
-                        255,
-                        255,
-                        0.055,
-                      ),
-                      Color.fromRGBO(
-                        255,
-                        255,
-                        255,
-                        0.0,
-                      ),
+                      Color.fromRGBO(255, 255, 255, 0.055),
+                      Color.fromRGBO(255, 255, 255, 0.0),
                     ],
-                    stops: [
-                      0.0,
-                      0.65,
-                    ],
+                    stops: [0.0, 0.65],
                   ),
                 ),
               ),
@@ -169,7 +151,6 @@ class GlassSurfaceLayers extends StatelessWidget {
         // IgnorePointer garantit que le noise ne perturbe jamais
         // les interactions.
         // ====================================================================
-
         if (hasNoise)
           Positioned.fill(
             child: IgnorePointer(

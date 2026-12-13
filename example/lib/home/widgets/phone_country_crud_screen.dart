@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:universal_glass/glass.dart';
+
+import 'package:universal_glass_example/previews/form/afir_button.dart';
 import 'package:universal_glass_example/home/widgets/glass_country_list_selector.dart';
 import 'package:universal_glass_example/home/widgets/glass_operator_config_panel.dart';
-import 'package:universal_glass_example/routes/app_router.dart';
+import 'package:universal_glass_example/core/routing/app_router.dart';
+import 'package:universal_glass_example/core/layout/app_glass_scaffold.dart';
 
 class PhoneCountryCrudPage extends ConsumerStatefulWidget {
   const PhoneCountryCrudPage({super.key});
@@ -16,12 +19,18 @@ class PhoneCountryCrudPage extends ConsumerStatefulWidget {
       _PhoneCountryCrudPageState();
 }
 
-class _PhoneCountryCrudPageState
-    extends ConsumerState<PhoneCountryCrudPage> {
+class _PhoneCountryCrudPageState extends ConsumerState<PhoneCountryCrudPage> {
   PhoneCountry? _selectedCountry;
   PhoneOperator? _selectedOperator;
 
   bool _saving = false;
+
+/// Opération actuellement en cours : export, import ou reset.
+String? _activeOperation;
+
+bool get _isExporting => _activeOperation == 'export';
+
+bool get _isImporting => _activeOperation == 'import';
 
   final TextEditingController _prefixTextController =
       TextEditingController();
@@ -31,11 +40,10 @@ class _PhoneCountryCrudPageState
   // ===========================================================================
   // GLASS CONTEXT
   // ===========================================================================
-  //
-  // Ce contexte provient du Builder placé à l'intérieur du GlassLayoutScope.
-  // Il est utilisé par UniversalGlassToast afin que le toast puisse accéder
-  // correctement au contexte Glass.
-  //
+
+  /// Contexte situé à l'intérieur du GlassLayoutScope.
+  ///
+  /// Utilisé par UniversalGlassToast pour conserver le contexte Glass.
   BuildContext? _glassContext;
 
   PhoneInputController get _phoneController =>
@@ -46,7 +54,6 @@ class _PhoneCountryCrudPageState
     super.initState();
 
     _phoneController.addListener(_refreshState);
-
     _setupInitialCountry();
   }
 
@@ -59,9 +66,7 @@ class _PhoneCountryCrudPageState
 
     final countries = _phoneController.allCountries;
 
-    if (countries.isEmpty) {
-      return;
-    }
+    if (countries.isEmpty) return;
 
     PhoneCountry? updatedCountry;
 
@@ -90,10 +95,9 @@ class _PhoneCountryCrudPageState
       }
     }
 
-    updatedOperator ??=
-        updatedCountry.operatorsDetailed.isNotEmpty
-            ? updatedCountry.operatorsDetailed.first
-            : null;
+    updatedOperator ??= updatedCountry.operatorsDetailed.isNotEmpty
+        ? updatedCountry.operatorsDetailed.first
+        : null;
 
     setState(() {
       _selectedCountry = updatedCountry;
@@ -104,12 +108,8 @@ class _PhoneCountryCrudPageState
   Future<void> _setupInitialCountry() async {
     int attempts = 0;
 
-    while (_phoneController.allCountries.isEmpty &&
-        attempts < 10) {
-      await Future.delayed(
-        const Duration(milliseconds: 150),
-      );
-
+    while (_phoneController.allCountries.isEmpty && attempts < 10) {
+      await Future.delayed(const Duration(milliseconds: 150));
       attempts++;
     }
 
@@ -117,9 +117,7 @@ class _PhoneCountryCrudPageState
 
     final countries = _phoneController.allCountries;
 
-    if (countries.isEmpty) {
-      return;
-    }
+    if (countries.isEmpty) return;
 
     final country = countries.firstWhere(
       (item) => item.isoCode == 'BF',
@@ -128,11 +126,9 @@ class _PhoneCountryCrudPageState
 
     setState(() {
       _selectedCountry = country;
-
-      _selectedOperator =
-          country.operatorsDetailed.isNotEmpty
-              ? country.operatorsDetailed.first
-              : null;
+      _selectedOperator = country.operatorsDetailed.isNotEmpty
+          ? country.operatorsDetailed.first
+          : null;
     });
   }
 
@@ -170,119 +166,187 @@ class _PhoneCountryCrudPageState
     );
   }
 
-  // ===========================================================================
-  // EXPORT
-  // ===========================================================================
 
-  Future<void> _exportJson() async {
-    if (_saving) return;
+Future<void> _exportJson() async {
+  if (_saving) return;
 
-    setState(() {
-      _saving = true;
-    });
+  setState(() {
+    _saving = true;
+    _activeOperation = 'export';
+  });
 
-    try {
-      final path = await _phoneController.exportToJson();
+  try {
+    final path = await _phoneController.exportToJson();
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      if (path.isNotEmpty) {
-        // Sur desktop/mobile non-web, on copie également le chemin
-        // dans le presse-papiers.
-        if (!kIsWeb) {
-          await Clipboard.setData(
-            ClipboardData(text: path),
-          );
-        }
-
-        _showToast(
-          title: 'Export réussi',
-          message: 'Fichier: ${path.split('/').last}',
-          type: GlassToastType.success,
-          position: GlassToastPosition.topCenter,
-        );
-      } else {
-        _showToast(
-          title: 'Export annulé',
-          message: 'Aucun fichier sélectionné',
-          type: GlassToastType.warning,
-          position: GlassToastPosition.center,
-        );
+    if (path.isNotEmpty) {
+      if (!kIsWeb) {
+        await Clipboard.setData(ClipboardData(text: path));
       }
-    } catch (e, stackTrace) {
-      if (!mounted) return;
 
       _showToast(
-        title: 'Erreur',
-        message: 'Export annulé ou échoué',
-        type: GlassToastType.error,
+        title: 'Export réussi',
+        message: 'Fichier: ${path.split('/').last}',
+        type: GlassToastType.success,
         position: GlassToastPosition.topCenter,
       );
+    } else {
+      _showToast(
+        title: 'Export annulé',
+        message: 'Aucun fichier sélectionné',
+        type: GlassToastType.warning,
+        position: GlassToastPosition.center,
+      );
+    }
+  } catch (e, stackTrace) {
+    if (!mounted) return;
 
-      debugPrint('Export error: $e');
-      debugPrintStack(stackTrace: stackTrace);
-    } finally {
-      if (mounted) {
-        setState(() {
-          _saving = false;
-        });
-      }
+    _showToast(
+      title: 'Erreur',
+      message: 'Export annulé ou échoué',
+      type: GlassToastType.error,
+      position: GlassToastPosition.topCenter,
+    );
+
+    debugPrint('Export error: $e');
+    debugPrintStack(stackTrace: stackTrace);
+  } finally {
+    if (mounted) {
+      setState(() {
+        _saving = false;
+        _activeOperation = null;
+      });
     }
   }
+}
 
-  // ===========================================================================
-  // IMPORT
-  // ===========================================================================
 
-  Future<void> _importJson() async {
-    if (_saving) return;
+Future<void> _importJson() async {
+  if (_saving) return;
 
-    setState(() {
-      _saving = true;
-    });
+  setState(() {
+    _saving = true;
+    _activeOperation = 'import';
+  });
 
-    try {
-      final success = await _phoneController.importFromJson();
+  try {
+    final success = await _phoneController.importFromJson();
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      if (success) {
-        _refreshState();
-
-        _showToast(
-          title: 'Import réussi',
-          message: 'Cache mis à jour',
-          type: GlassToastType.success,
-          position: GlassToastPosition.center,
-        );
-      } else {
-        _showToast(
-          title: 'Erreur',
-          message: 'Fichier invalide',
-          type: GlassToastType.error,
-          position: GlassToastPosition.center,
-        );
-      }
-    } catch (e, stackTrace) {
-      if (!mounted) return;
+    if (success) {
+      _refreshState();
 
       _showToast(
+        title: 'Import réussi',
+        message: 'Cache mis à jour',
+        type: GlassToastType.success,
+        position: GlassToastPosition.center,
+      );
+    } else {
+      _showToast(
         title: 'Erreur',
-        message: 'Import annulé',
+        message: 'Fichier invalide',
         type: GlassToastType.error,
         position: GlassToastPosition.center,
       );
+    }
+  } catch (e, stackTrace) {
+    if (!mounted) return;
 
-      debugPrint('Import error: $e');
-      debugPrintStack(stackTrace: stackTrace);
-    } finally {
-      if (mounted) {
-        setState(() {
-          _saving = false;
-        });
-      }
+    _showToast(
+      title: 'Erreur',
+      message: 'Import annulé',
+      type: GlassToastType.error,
+      position: GlassToastPosition.center,
+    );
+
+    debugPrint('Import error: $e');
+    debugPrintStack(stackTrace: stackTrace);
+  } finally {
+    if (mounted) {
+      setState(() {
+        _saving = false;
+        _activeOperation = null;
+      });
     }
   }
+}
+
+// ===========================================================================
+// CONFIRMATION RESET
+// ===========================================================================
+
+Future<void> _confirmReset() async {
+  if (_saving) return;
+
+  final bool? confirmed = await GlassDialog.show<bool>(
+    context: _glassContext ?? context,
+    title: 'Réinitialiser les préfixes ?',
+    subtitle: 'Confirmation requise',
+    icon: Icons.warning_amber_rounded,
+    style: GlassStyle.transparentAqua,
+    effects: GlassEffects(
+      bgGradient: GlassGradientPresets.sunset,
+    ),
+    barrierDismissible: false,
+    width: 460,
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GlassText(
+          'Voulez-vous vraiment réinitialiser les données des préfixes réseau ?',
+          fontSize: 14,
+        ),
+        const SizedBox(height: 12),
+        GlassText(
+          'Toutes les modifications personnalisées seront remplacées par les données JSON d’origine.',
+          fontSize: 12,
+        ),
+      ],
+    ),
+    actions: [
+      AfirButton(
+        label: 'Annuler',
+        leadingIcon: Icons.close_rounded,
+        onTap: () => Navigator.of(
+          _glassContext ?? context,
+        ).pop(false),
+        height: 42,
+        style: GlassStyle.transparentAqua,
+        showGlow: false,
+        shape: GlassShapeType.pill,
+        useIconBubble: false,
+        showTooltip: false,
+      ),
+      AfirButton(
+        label: 'Confirmer',
+        leadingIcon: Icons.restore_rounded,
+        onTap: () => Navigator.of(
+          _glassContext ?? context,
+        ).pop(true),
+        height: 42,
+        style: GlassStyle.transparentRed,
+        effects: GlassEffects(
+          bgGradient: GlassGradientPresets.sunset,
+        ),
+        showGlow: false,
+        shape: GlassShapeType.pill,
+        useIconBubble: false,
+        showTooltip: false,
+      ),
+    ],
+  );
+
+  if (!mounted || confirmed != true) return;
+
+  await _resetToDefault();
+}
+
+
+
 
   // ===========================================================================
   // RESET
@@ -293,6 +357,7 @@ class _PhoneCountryCrudPageState
 
     setState(() {
       _saving = true;
+       _activeOperation = 'reset';
     });
 
     try {
@@ -324,6 +389,7 @@ class _PhoneCountryCrudPageState
       if (mounted) {
         setState(() {
           _saving = false;
+          _activeOperation = null;
         });
       }
     }
@@ -351,27 +417,26 @@ class _PhoneCountryCrudPageState
 
   @override
   Widget build(BuildContext context) {
-    final GlassThemeState theme = ref.watch(
-      glassThemeProvider,
-    );
+    final GlassThemeState theme = ref.watch(glassThemeProvider);
 
-    return GlassScaffold(
+    return AppGlassScaffold(
       title: 'Gestion des Préfixes Réseau',
       subtitle: 'PHONE CRUD PANEL',
-      showLogo: true,
+      showLogo: false,
       showBackButton: true,
+      includeAppBarSpacing: false,
       blur: theme.blur,
       noise: theme.noise,
       hideNavigation: true,
+      maxWidth: 1200,
+      
       child: Builder(
         builder: (BuildContext innerContext) {
-          // IMPORTANT :
-          // innerContext est à l'intérieur du GlassLayoutScope créé par
-          // GlassScaffold. On le conserve pour les appels aux toasts.
           _glassContext = innerContext;
 
           final glass = GlassLayoutScope.of(innerContext);
           final palette = glass.palette;
+          final isMobile = glass.isMobile;
 
           return ListenableBuilder(
             listenable: _phoneController,
@@ -386,20 +451,20 @@ class _PhoneCountryCrudPageState
               }
 
               return Padding(
-                padding: const EdgeInsets.only(
-                  top: 12,
-                  bottom: 24,
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 16 : 24,
+                  vertical: 20,
                 ),
                 child: GlassResponsiveGrid(
-                  spacing: 16,
-                  runSpacing: 16,
+                  spacing: 20,
+                  runSpacing: 20,
                   mobileColumns: 1,
                   tabletColumns: 2,
                   desktopColumns: 2,
                   children: [
-                    // =========================================================
-                    // COUNTRY LIST
-                    // =========================================================
+                    // ========================================================
+                    // LISTE DES PAYS
+                    // ========================================================
 
                     GlassSurfaceContainer(
                       style: glass.effectiveGlassStyle,
@@ -407,10 +472,9 @@ class _PhoneCountryCrudPageState
                       borderRadius: BorderRadius.circular(
                         glass.theme.borderRadius,
                       ),
-                      padding: glass.dynamicPadding,
+                      padding: EdgeInsets.all(isMobile ? 16 : 24),
                       child: GlassCountryListSelector(
-                        countries:
-                            _phoneController.allCountries,
+                        countries: _phoneController.allCountries,
                         selectedCountry: _selectedCountry,
                         onCountrySelected: (country) {
                           setState(() {
@@ -427,141 +491,131 @@ class _PhoneCountryCrudPageState
                       ),
                     ),
 
-                    // =========================================================
-                    // COUNTRY CONFIGURATION
-                    // =========================================================
+                    // ========================================================
+                    // CONFIGURATION DU PAYS
+                    // ========================================================
 
                     if (_selectedCountry != null)
                       GlassSurfaceContainer(
+                        role: GlassSurfaceRole.card,
                         style: glass.effectiveGlassStyle,
                         effects: glass.effects,
                         borderRadius: BorderRadius.circular(
                           glass.theme.borderRadius,
                         ),
-                        padding: glass.dynamicPadding,
+                        padding: EdgeInsets.all(isMobile ? 16 : 24),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment:
-                              CrossAxisAlignment.stretch,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              'Configurer : '
-                              '${_selectedCountry!.name} '
+                              'Configurer : ${_selectedCountry!.name} '
                               '${_selectedCountry!.flag}',
                               style: TextStyle(
                                 fontSize: glass.fontSize(15),
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: palette.textPrimary,
                               ),
                             ),
 
-                            const SizedBox(height: 16),
-
-                            // =================================================
-                            // OPERATOR CONFIGURATION
-                            // =================================================
+                            const SizedBox(height: 20),
 
                             GlassOperatorConfigPanel(
                               country: _selectedCountry!,
                               controller: _phoneController,
                               palette: palette,
-                              selectedOperator:
-                                  _selectedOperator,
-                              prefixTextController:
-                                  _prefixTextController,
-                              prefixFocusNode:
-                                  _prefixFocusNode,
-                              inputStyle:
-                                  GlassInputStyle.compact()
-                                      .copyWith(
+                              selectedOperator: _selectedOperator,
+                              prefixTextController: _prefixTextController,
+                              prefixFocusNode: _prefixFocusNode,
+                              inputStyle: GlassInputStyle.compact().copyWith(
                                 enableBlur: false,
                                 shape: GlassShapeType.pill,
                               ),
                               saving: _saving,
-                              onOperatorSelected: (operator) {
+                              onOperatorSelected: (op) {
                                 setState(() {
-                                  _selectedOperator =
-                                      operator;
+                                  _selectedOperator = op;
                                 });
                               },
                               onChanged: _refreshState,
                               onToast: _showToast,
                             ),
 
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 28),
 
-                            // =================================================
+                            // ================================================
                             // EXPORT
-                            // =================================================
-
-                            UniversalGlassButton(
-                              buttonId: 'export_json_btn',
-                              key: const ValueKey(
-                                'export_json_btn',
-                              ),
-                              height: 48,
-                              effects: glass.effects,
-                              shape: GlassShapeType.pill,
-                              style:
-                                  GlassStyle.transparentAqua,
-                              label: 'Exporter JSON',
-                              icon: Icons.download_rounded,
-                              iconSize: 20,
+                            // ================================================
+                            AfirButton(
+                              label: _isExporting
+                                  ? 'Export en cours...'
+                                  : 'Exporter JSON',
+                              leadingIcon: Icons.download_rounded,
+                              onTap: _exportJson,
                               enabled: !_saving,
-                              futureOnTap: _exportJson,
+                              height: 45,
+                              style: GlassStyle.transparentAqua,
+                              effects: GlassEffects(
+                                bgGradient: GlassGradientPresets.ocean,
+                              ),
+                              showGlow: false,
+                              shape: GlassShapeType.pill,
+                              useIconBubble: false,
+                              showTooltip: false,
+                              showSpinner: _isExporting,
+                              replaceIcon: false,
+                              spinnerPosition: SpinnerPosition.right,
+                              spinnerColor: Colors.white,
                             ),
 
                             const SizedBox(height: 12),
 
-                            // =================================================
-                            // IMPORT + RESET
-                            // =================================================
-
+                            // ================================================
+                            // IMPORT / RESET
+                            // ================================================
                             Row(
                               children: [
                                 Expanded(
-                                  child: UniversalGlassButton(
-                                    buttonId:
-                                        'import_json_btn',
-                                    key: const ValueKey(
-                                      'import_json_btn',
-                                    ),
-                                    height: 48,
-                                    effects: glass.effects,
-                                    shape:
-                                        GlassShapeType.pill,
-                                    style: GlassStyle
-                                        .transparentGreen,
-                                    label: 'Importer JSON',
-                                    icon: Icons.upload_rounded,
-                                    iconSize: 20,
+                                  child: AfirButton(
+                                    label: _isImporting
+                                        ? 'Import en cours...'
+                                        : 'Importer JSON',
+                                    leadingIcon: Icons.upload_rounded,
+                                    onTap: _importJson,
                                     enabled: !_saving,
-                                    futureOnTap: _importJson,
+                                    height: 45,
+                                    style: GlassStyle.transparentGreen,
+                                    effects: GlassEffects(
+                                      bgGradient: GlassGradientPresets.emerald,
+                                    ),
+                                    showGlow: false,
+                                    shape: GlassShapeType.pill,
+                                    useIconBubble: false,
+                                    showTooltip: false,
+                                    showSpinner: _isImporting,
+                                    replaceIcon: false,
+                                    spinnerPosition: SpinnerPosition.right,
+                                    spinnerColor: Colors.white,
                                   ),
                                 ),
 
                                 const SizedBox(width: 12),
 
                                 Expanded(
-                                  child: UniversalGlassButton(
-                                    buttonId:
-                                        'reset_json_btn',
-                                    key: const ValueKey(
-                                      'reset_json_btn',
-                                    ),
-                                    height: 48,
-                                    effects: glass.effects,
-                                    shape:
-                                        GlassShapeType.pill,
-                                    style: GlassStyle
-                                        .transparentRed,
-                                    label: 'Reset Défaut',
-                                    icon:
-                                        Icons.restore_rounded,
-                                    iconSize: 20,
+                                  child: AfirButton(
+                                    label: 'Réinitialiser',
+                                    leadingIcon: Icons.restore_rounded,
+                                    onTap: _confirmReset,
                                     enabled: !_saving,
-                                    futureOnTap:
-                                        _resetToDefault,
+                                    height: 45,
+                                    style: GlassStyle.transparentRed,
+                                    effects: GlassEffects(
+                                      bgGradient: GlassGradientPresets.sunset,
+                                    ),
+                                    showGlow: false,
+                                    shape: GlassShapeType.pill,
+                                    useIconBubble: false,
+                                    showTooltip: false,
                                   ),
                                 ),
                               ],
@@ -579,3 +633,4 @@ class _PhoneCountryCrudPageState
     );
   }
 }
+

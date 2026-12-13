@@ -1,10 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:universal_glass/glass.dart';
+import 'package:universal_glass_example/settings/widgets/appearance/appearance_operation_result.dart';
 import 'package:universal_glass_example/settings/widgets/appearance/appearance_profiles.dart';
-
-import 'package:universal_glass_example/settings/widgets/appearance/appearance_profiles_provider.dart';
+import 'package:universal_glass_example/settings/widgets/appearance/appearance_profiles_notifier.dart';
 import 'package:universal_glass_example/settings/widgets/appearance/widgets/appearance_color_picker.dart';
 
 import 'appearance_controller.dart';
@@ -21,73 +20,50 @@ class AppearanceSection extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<AppearanceSection> createState() =>
-      _AppearanceSectionState();
+  ConsumerState<AppearanceSection> createState() => _AppearanceSectionState();
 }
 
-class _AppearanceSectionState
-    extends ConsumerState<AppearanceSection> {
+class _AppearanceSectionState extends ConsumerState<AppearanceSection> {
   late final AppearanceController _controller;
 
-  // ===========================================================================
-  // STATE
-  // ===========================================================================
-
-  /// Mode réellement actif.
-  ///
-  /// Peut être [AppThemeMode.system].
-  AppThemeMode _activeMode = AppThemeMode.aqua;
-
-  /// Profil actuellement sélectionné pour être personnalisé.
-  ///
-  /// [AppThemeMode.system] n'est jamais un profil éditable.
-  AppThemeMode _selectedAppearance = AppThemeMode.aqua;
+  AppThemeMode _activeMode = AppThemeMode.system;
+  AppThemeMode _selectedAppearance = AppThemeMode.system;
+  GlassVisualStyle _selectedVisual = GlassVisualStyle.aqua;
 
   bool _loading = true;
   bool _saving = false;
-
   String? _error;
-
-  /// Permet de distinguer une erreur de chargement
-  /// d'une erreur de sauvegarde.
   bool _loadFailed = false;
 
-  /// File d'attente des sauvegardes.
-  ///
-  /// Les sliders peuvent générer énormément d'événements successifs.
-  /// Toutes les modifications sont donc exécutées dans l'ordre.
-  Future<void> _saveQueue = Future<void>.value();
+  BuildContext? _glassContext;
 
+  Future<void> _saveQueue = Future<void>.value();
   int _pendingUpdates = 0;
 
-  // ===========================================================================
-  // INIT
-  // ===========================================================================
+  AppThemeMode get _safeActiveMode =>
+      _activeMode == AppThemeMode.system ? AppThemeMode.dark : _activeMode;
+
+  AppThemeMode get _effectiveSelectedMode {
+    final AppThemeMode mode = _selectedAppearance == AppThemeMode.system
+        ? _safeActiveMode
+        : _selectedAppearance;
+
+    return mode == AppThemeMode.system ? AppThemeMode.dark : mode;
+  }
 
   @override
   void initState() {
     super.initState();
 
-    _controller = ref.read(
-      appearanceControllerProvider,
-    );
+    _controller = ref.read(appearanceControllerProvider);
 
     _load();
   }
 
-  // ===========================================================================
-  // LOAD
-  // ===========================================================================
-
   Future<void> _load() async {
     try {
-      final AppThemeMode activeMode =
-          _controller.activeMode;
-
-      final AppThemeMode selectedAppearance =
-          activeMode == AppThemeMode.system
-              ? AppThemeMode.aqua
-              : activeMode;
+      final AppThemeMode activeMode = _controller.activeMode;
+      final GlassVisualStyle visual = _controller.activeVisual;
 
       if (!mounted) {
         return;
@@ -95,12 +71,13 @@ class _AppearanceSectionState
 
       setState(() {
         _activeMode = activeMode;
-        _selectedAppearance = selectedAppearance;
+        _selectedVisual = visual;
+        _selectedAppearance = activeMode;
         _loading = false;
         _loadFailed = false;
         _error = null;
       });
-    } catch (e) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
@@ -108,19 +85,13 @@ class _AppearanceSectionState
       setState(() {
         _loading = false;
         _loadFailed = true;
-        _error = e.toString();
+        _error = error.toString();
       });
     }
   }
 
-  // ===========================================================================
-  // UPDATE PROFILE
-  // ===========================================================================
-
   Future<void> _update(
-    AppearanceSettings Function(
-      AppearanceSettings settings,
-    ) change,
+    AppearanceSettings Function(AppearanceSettings) change,
   ) async {
     if (!mounted) {
       return;
@@ -133,75 +104,68 @@ class _AppearanceSectionState
         _saving = true;
         _error = null;
       });
-    } else if (_error != null) {
-      setState(() {
-        _error = null;
-      });
     }
 
-    /// Le profil est capturé au moment où la modification
-    /// est déclenchée.
-    ///
-    /// Ainsi, si l'utilisateur change de profil pendant
-    /// qu'une sauvegarde est en cours, la modification
-    /// reste appliquée au profil d'origine.
-    final AppThemeMode profileMode =
-        _selectedAppearance;
+    final AppThemeMode profileMode = _effectiveSelectedMode;
+    final GlassVisualStyle visualMode = _selectedVisual;
 
-    _saveQueue = _saveQueue.then(
-      (_) async {
-        try {
-          await ref
-              .read(
-                appearanceProfilesProvider.notifier,
-              )
-              .updateProfile(
-                profileMode,
-                change,
-              );
+    _saveQueue = _saveQueue.then((_) async {
+      try {
+        await ref
+            .read(appearanceProfilesProvider.notifier)
+            .updateProfileCombined(
+              profileMode,
+              visualMode,
+              change,
+            );
 
-          if (!mounted) {
-            return;
-          }
+        final AppearanceSettings fresh = ref
+            .read(appearanceProfilesProvider)
+            .forCombined(
+              profileMode,
+              visualMode,
+            );
 
-          widget.onThemeChanged?.call();
-        } catch (e) {
-          if (!mounted) {
-            return;
-          }
+        debugPrint(
+          'SAVED relief=${fresh.transform.relief} '
+          '-> pushing to glassTheme',
+        );
 
-          setState(() {
-            _error = e.toString();
-          });
-        } finally {
-          _pendingUpdates--;
+        await ref
+            .read(glassThemeProvider.notifier)
+            .setDefaultTransform(fresh.transform);
 
-          if (_pendingUpdates <= 0 && mounted) {
-            _pendingUpdates = 0;
-
-            setState(() {
-              _saving = false;
-            });
-          }
+        if (!mounted) {
+          return;
         }
-      },
-    );
+
+        widget.onThemeChanged?.call();
+      } catch (error) {
+        debugPrint('UPDATE ERROR $error');
+
+        if (!mounted) {
+          return;
+        }
+
+        setState(() {
+          _error = error.toString();
+        });
+      } finally {
+        _pendingUpdates--;
+
+        if (_pendingUpdates <= 0 && mounted) {
+          setState(() {
+            _saving = false;
+            _pendingUpdates = 0;
+          });
+        }
+      }
+    });
 
     await _saveQueue;
   }
 
-  // ===========================================================================
-  // APPEARANCE PROFILE
-  // ===========================================================================
-
-  void _selectAppearance(
-    AppThemeMode mode,
-  ) {
-    /// system n'est pas un profil éditable.
-    if (mode == AppThemeMode.system) {
-      return;
-    }
-
+  void _selectAppearance(AppThemeMode mode) {
     if (_saving) {
       return;
     }
@@ -212,13 +176,7 @@ class _AppearanceSectionState
     });
   }
 
-  // ===========================================================================
-  // THEME MODE
-  // ===========================================================================
-
-  Future<void> _changeThemeMode(
-    AppThemeMode mode,
-  ) async {
+  Future<void> _changeThemeMode(AppThemeMode mode) async {
     if (_saving) {
       return;
     }
@@ -229,13 +187,7 @@ class _AppearanceSectionState
     });
 
     try {
-      /// IMPORTANT :
-      /// le controller reçoit directement AppThemeMode.
-      ///
-      /// Ne jamais envoyer mode.name ici.
-      await _controller.changeThemeMode(
-        mode,
-      );
+      await _controller.changeThemeMode(mode);
 
       if (!mounted) {
         return;
@@ -243,98 +195,108 @@ class _AppearanceSectionState
 
       setState(() {
         _activeMode = mode;
-
-        /// system n'est pas éditable.
-        ///
-        /// On conserve donc le dernier profil sélectionné.
-        if (mode != AppThemeMode.system) {
-          _selectedAppearance = mode;
-        }
-
+        _selectedAppearance = mode;
         _saving = false;
       });
 
       widget.onThemeChanged?.call();
-    } catch (e) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
 
       setState(() {
         _saving = false;
-        _error = e.toString();
+        _error = error.toString();
       });
     }
   }
 
-  // ===========================================================================
-  // PRESET
-  // ===========================================================================
-
-  Future<void> _applyPreset(
-    GlassPreset preset,
-  ) async {
+  Future<void> _changeVisualStyle(GlassVisualStyle style) async {
     if (_saving) {
       return;
     }
 
-    // -------------------------------------------------------------------------
-    // Déterminer le profil auquel appartient le preset.
-    // -------------------------------------------------------------------------
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+
+    try {
+      await _controller.changeVisualStyle(style);
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _selectedVisual = style;
+        _saving = false;
+      });
+
+      widget.onThemeChanged?.call();
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _saving = false;
+        _error = error.toString();
+      });
+    }
+  }
+
+  Future<void> _applyPreset(GlassPreset preset) async {
+    if (_saving) {
+      return;
+    }
 
     final AppThemeMode targetMode;
+    final GlassVisualStyle targetVisual;
 
     switch (preset) {
       case GlassPreset.aquaFrost:
-        targetMode = AppThemeMode.aqua;
+        targetMode = AppThemeMode.light;
+        targetVisual = GlassVisualStyle.aqua;
         break;
 
       case GlassPreset.classicDark:
-        targetMode = AppThemeMode.classic;
+        targetMode = AppThemeMode.dark;
+        targetVisual = GlassVisualStyle.classic;
         break;
 
       case GlassPreset.classicSb:
         targetMode = AppThemeMode.dark;
+        targetVisual = GlassVisualStyle.classic;
         break;
 
       case GlassPreset.light:
         targetMode = AppThemeMode.light;
+        targetVisual = GlassVisualStyle.aqua;
         break;
 
       case GlassPreset.dark:
         targetMode = AppThemeMode.dark;
+        targetVisual = GlassVisualStyle.classic;
         break;
     }
 
-    // -------------------------------------------------------------------------
-    // Lire le profil cible.
-    // -------------------------------------------------------------------------
-
-    final AppearanceSettings targetSettings =
-        ref
-            .read(
-              appearanceProfilesProvider,
-            )
-            .forMode(
-              targetMode,
-            );
+    final AppearanceSettings targetSettings = ref
+        .read(appearanceProfilesProvider)
+        .forCombined(
+          targetMode,
+          targetVisual,
+        );
 
     late final AppearanceSettings settings;
-
-    // -------------------------------------------------------------------------
-    // Construire le preset à partir du profil cible.
-    //
-    // IMPORTANT :
-    // On ne part PAS de _settings, car _settings représente
-    // le profil actuellement sélectionné.
-    // -------------------------------------------------------------------------
 
     switch (preset) {
       case GlassPreset.aquaFrost:
         settings = targetSettings.copyWith(
-          themeMode: AppThemeMode.aqua.name,
-          glassStyle:
-              GlassStyle.transparentAqua.name,
+          themeMode: AppThemeMode.light.name,
+          visualStyle: GlassVisualStyle.aqua.name,
+          glassStyle: GlassStyle.transparentAqua.name,
           enableBlur: true,
           blur: 20,
           enableNoise: true,
@@ -348,9 +310,9 @@ class _AppearanceSectionState
 
       case GlassPreset.classicDark:
         settings = targetSettings.copyWith(
-          themeMode: AppThemeMode.classic.name,
-          glassStyle:
-              GlassStyle.opaqueMat.name,
+          themeMode: AppThemeMode.dark.name,
+          visualStyle: GlassVisualStyle.classic.name,
+          glassStyle: GlassStyle.opaqueMat.name,
           enableBlur: false,
           blur: 0,
           enableNoise: false,
@@ -364,8 +326,8 @@ class _AppearanceSectionState
       case GlassPreset.classicSb:
         settings = targetSettings.copyWith(
           themeMode: AppThemeMode.dark.name,
-          glassStyle:
-              GlassStyle.classicSb.name,
+          visualStyle: GlassVisualStyle.classic.name,
+          glassStyle: GlassStyle.classicSb.name,
           enableBlur: false,
           blur: 0,
           enableNoise: false,
@@ -389,8 +351,8 @@ class _AppearanceSectionState
       case GlassPreset.light:
         settings = targetSettings.copyWith(
           themeMode: AppThemeMode.light.name,
-          glassStyle:
-              GlassStyle.solidClassic.name,
+          visualStyle: GlassVisualStyle.aqua.name,
+          glassStyle: GlassStyle.solidClassic.name,
           surfaceOpacity: .9,
           enableShadow: true,
           shadowBlur: 12,
@@ -403,8 +365,8 @@ class _AppearanceSectionState
       case GlassPreset.dark:
         settings = targetSettings.copyWith(
           themeMode: AppThemeMode.dark.name,
-          glassStyle:
-              GlassStyle.opaqueMat.name,
+          visualStyle: GlassVisualStyle.classic.name,
+          glassStyle: GlassStyle.opaqueMat.name,
           surfaceOpacity: .95,
           enableShadow: true,
           enableBlur: true,
@@ -423,16 +385,11 @@ class _AppearanceSectionState
     });
 
     try {
-      // -----------------------------------------------------------------------
-      // Modifier UNIQUEMENT le profil cible.
-      // -----------------------------------------------------------------------
-
       await ref
-          .read(
-            appearanceProfilesProvider.notifier,
-          )
-          .updateProfile(
+          .read(appearanceProfilesProvider.notifier)
+          .updateProfileCombined(
             targetMode,
+            targetVisual,
             (_) => settings,
           );
 
@@ -440,20 +397,10 @@ class _AppearanceSectionState
         return;
       }
 
-      // -----------------------------------------------------------------------
-      // Le preset ne change PAS automatiquement le mode actif.
-      //
-      // Si le profil ciblé est déjà actif, on le réapplique visuellement.
-      // -----------------------------------------------------------------------
-
-      if (_activeMode == targetMode) {
-        await _controller.changeThemeMode(
-          targetMode,
-        );
-      }
-
-      if (!mounted) {
-        return;
+      if (_safeActiveMode == targetMode &&
+          _selectedVisual == targetVisual) {
+        await _controller.changeThemeMode(targetMode);
+        await _controller.changeVisualStyle(targetVisual);
       }
 
       setState(() {
@@ -461,70 +408,45 @@ class _AppearanceSectionState
       });
 
       widget.onThemeChanged?.call();
-    } catch (e) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
 
       setState(() {
         _saving = false;
-        _error = e.toString();
+        _error = error.toString();
       });
     }
   }
 
-  // ===========================================================================
-  // GLASS STYLE
-  // ===========================================================================
-
-  Future<void> _changeGlassStyle(
-    GlassStyle style,
-  ) async {
+  Future<void> _changeGlassStyle(GlassStyle style) async {
     await _update(
-      (settings) => settings.copyWith(
-        glassStyle: style.name,
-      ),
+      (s) => s.copyWith(glassStyle: style.name),
     );
   }
-
-  // ===========================================================================
-  // COLOR
-  // ===========================================================================
 
   Future<void> _changeColor(
     int index,
     Color color,
     bool aqua,
   ) async {
-    final AppearanceSettings settings =
-        _settings;
+    final AppearanceSettings settings = _settings;
 
-    final List<int> colors =
-        List<int>.from(
-      aqua
-          ? settings.aquaColors
-          : settings.classicColors,
+    final List<int> colors = List<int>.from(
+      aqua ? settings.aquaColors : settings.classicColors,
     );
 
-    if (index < 0 ||
-        index >= colors.length) {
+    if (index < 0 || index >= colors.length) {
       return;
     }
 
     colors[index] = color.value;
 
     await _update(
-      (current) {
-        if (aqua) {
-          return current.copyWith(
-            aquaColors: colors,
-          );
-        }
-
-        return current.copyWith(
-          classicColors: colors,
-        );
-      },
+      (c) => aqua
+          ? c.copyWith(aquaColors: colors)
+          : c.copyWith(classicColors: colors),
     );
   }
 
@@ -533,169 +455,216 @@ class _AppearanceSectionState
     int index,
     bool aqua,
   ) async {
-    final AppearanceSettings settings =
-        _settings;
+    final AppearanceSettings settings = _settings;
 
-    final List<Color> colors =
-        aqua
-            ? _toColors(
-                settings.aquaColors,
-              )
-            : _toColors(
-                settings.classicColors,
-              );
+    final List<Color> colors = aqua
+        ? _toColors(settings.aquaColors)
+        : _toColors(settings.classicColors);
 
-    if (index < 0 ||
-        index >= colors.length) {
+    if (index < 0 || index >= colors.length) {
       return;
     }
 
-    final Color? color =
-        await AppearanceColorPicker.show(
+    final Color? color = await AppearanceColorPicker.show(
       context,
       initialColor: colors[index],
     );
 
-    if (color == null ||
-        !mounted) {
+    if (color == null || !mounted) {
       return;
     }
 
-    await _changeColor(
-      index,
-      color,
-      aqua,
-    );
+    await _changeColor(index, color, aqua);
   }
 
-  // ===========================================================================
-  // IMPORT
-  // ===========================================================================
-// ===========================================================================
-// IMPORT
-// ===========================================================================
-
-Future<void> _importAppearance() async {
-  if (_saving) {
-    return;
-  }
-
-  setState(() {
-    _saving = true;
-    _error = null;
-  });
-
-  try {
-    /// Le notifier est la porte d'entrée de l'import.
-    ///
-    /// Il délègue au controller/service, puis met à jour
-    /// son propre state avec les profils importés.
-    final AppearanceProfilesDocument? imported =
-        await ref
-            .read
-            (
-              appearanceProfilesProvider.notifier,
-            )
-            .importProfiles();
-
-    if (!mounted) {
+  Future<void> _importAppearance() async {
+    if (_saving) {
       return;
     }
-
-    /// null = utilisateur a annulé la sélection du fichier.
-    if (imported == null) {
-      setState(() {
-        _saving = false;
-      });
-      return;
-    }
-
-    final AppThemeMode activeMode =
-        imported.activeMode;
-
-    /// Le mode System n'est pas un profil personnalisable.
-    /// L'interface utilise donc Aqua comme représentation visuelle
-    /// lorsque le mode actif est System.
-    final AppThemeMode selectedAppearance =
-        activeMode == AppThemeMode.system
-            ? AppThemeMode.aqua
-            : activeMode;
 
     setState(() {
-      _activeMode = activeMode;
-      _selectedAppearance = selectedAppearance;
-      _saving = false;
+      _saving = true;
       _error = null;
     });
 
-    widget.onThemeChanged?.call();
-  } catch (e) {
-    if (!mounted) {
+    try {
+      final AppearanceOperationResult<AppearanceProfilesDocument> result =
+          await ref
+              .read(appearanceProfilesProvider.notifier)
+              .importProfiles();
+
+      if (!mounted) {
+        return;
+      }
+
+      if (result.isCancelled) {
+        setState(() {
+          _saving = false;
+        });
+        return;
+      }
+
+      if (result.isError) {
+        setState(() {
+          _saving = false;
+          _error = null;
+        });
+
+        _showToast(
+          title: 'Importation',
+          message: result.message ?? 'Importation impossible.',
+          type: GlassToastType.error,
+        );
+
+        return;
+      }
+
+      final AppearanceProfilesDocument? imported = result.data;
+
+      if (imported == null) {
+        setState(() {
+          _saving = false;
+          _error = null;
+        });
+
+        _showToast(
+          title: 'Importation',
+          message: 'La configuration importée est introuvable.',
+          type: GlassToastType.error,
+        );
+
+        return;
+      }
+
+      setState(() {
+        _activeMode = imported.activeMode;
+        _selectedVisual = imported.activeVisual;
+        _selectedAppearance = imported.activeMode;
+        _saving = false;
+        _error = null;
+      });
+
+      widget.onThemeChanged?.call();
+
+      _showToast(
+        title: 'Importation réussie',
+        message: result.message ?? 'Configuration importée avec succès.',
+        type: GlassToastType.success,
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _saving = false;
+        _error = null;
+      });
+
+      _showToast(
+        title: 'Erreur d’importation',
+        message: error.toString(),
+        type: GlassToastType.error,
+      );
+    }
+  }
+
+  Future<void> _exportAppearance() async {
+    if (_saving) {
       return;
     }
 
     setState(() {
-      _saving = false;
-      _error = e.toString();
+      _saving = true;
+      _error = null;
     });
+
+    try {
+      final AppearanceOperationResult<String> result =
+          await ref
+              .read(appearanceProfilesProvider.notifier)
+              .exportProfiles();
+
+      if (!mounted) {
+        return;
+      }
+
+      if (result.isCancelled) {
+        setState(() {
+          _saving = false;
+        });
+        return;
+      }
+
+      if (result.isError) {
+        setState(() {
+          _saving = false;
+          _error = null;
+        });
+
+        _showToast(
+          title: 'Exportation',
+          message: result.message ?? 'Exportation impossible.',
+          type: GlassToastType.error,
+        );
+
+        return;
+      }
+
+      setState(() {
+        _saving = false;
+        _error = null;
+      });
+
+      _showToast(
+        title: 'Exportation réussie',
+        message: result.message ?? 'Configuration exportée avec succès.',
+        type: GlassToastType.success,
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _saving = false;
+        _error = null;
+      });
+
+      _showToast(
+        title: 'Erreur d’exportation',
+        message: error.toString(),
+        type: GlassToastType.error,
+      );
+    }
   }
-}
 
-// ===========================================================================
-// EXPORT
-// ===========================================================================
+  void _showToast({
+    required String title,
+    required String message,
+    required GlassToastType type,
+  }) {
+    final BuildContext? context = _glassContext;
 
-Future<void> _exportAppearance() async {
-  if (_saving) {
-    return;
-  }
-
-  setState(() {
-    _saving = true;
-    _error = null;
-  });
-
-  try {
-    /// Le notifier est la porte d'entrée de l'export.
-    ///
-    /// Cela garde import/export cohérents et évite que cette
-    /// section manipule directement AppearanceProfilesService.
-    final String? result =
-        await ref
-            .read(
-              appearanceProfilesProvider.notifier,
-            )
-            .exportProfiles();
-
-    if (!mounted) {
+    if (context == null || !context.mounted) {
+      debugPrint(
+        'AppearanceSection: impossible d’afficher le Toast, '
+        'aucun contexte Glass disponible.',
+      );
       return;
     }
 
-    setState(() {
-      _saving = false;
-    });
-
-    /// Une valeur non vide signifie que l'export a été effectué.
-    ///
-    /// null ou chaîne vide peut simplement correspondre à une
-    /// annulation ou à une plateforme qui ne retourne pas de chemin.
-    if (result != null && result.trim().isNotEmpty) {
-      return;
-    }
-  } catch (e) {
-    if (!mounted) {
-      return;
-    }
-
-    setState(() {
-      _saving = false;
-      _error = e.toString();
-    });
+    UniversalGlassToast.show(
+      context,
+      title: title,
+      message: message,
+      type: type,
+      position: GlassToastPosition.topCenter,
+      duration: const Duration(seconds: 3),
+      backgroundOpacity: .92,
+      showIcon: true,
+    );
   }
-}
-  // ===========================================================================
-  // RESET
-  // ===========================================================================
 
   Future<void> _reset() async {
     if (_saving) {
@@ -709,18 +678,11 @@ Future<void> _exportAppearance() async {
 
     try {
       await ref
-          .read(
-            appearanceProfilesProvider.notifier,
-          )
+          .read(appearanceProfilesProvider.notifier)
           .resetProfiles();
 
-      final AppThemeMode activeMode =
-          _controller.activeMode;
-
-      final AppThemeMode selectedAppearance =
-          activeMode == AppThemeMode.system
-              ? AppThemeMode.aqua
-              : activeMode;
+      final AppThemeMode activeMode = _controller.activeMode;
+      final GlassVisualStyle activeVisual = _controller.activeVisual;
 
       if (!mounted) {
         return;
@@ -728,61 +690,41 @@ Future<void> _exportAppearance() async {
 
       setState(() {
         _activeMode = activeMode;
-        _selectedAppearance = selectedAppearance;
+        _selectedVisual = activeVisual;
+        _selectedAppearance = activeMode;
         _saving = false;
         _error = null;
       });
 
       widget.onThemeChanged?.call();
-    } catch (e) {
+    } catch (error) {
       if (!mounted) {
         return;
       }
 
       setState(() {
         _saving = false;
-        _error = e.toString();
+        _error = error.toString();
       });
     }
   }
 
-  // ===========================================================================
-  // SETTINGS
-  // ===========================================================================
-
   AppearanceSettings get _settings {
     final AppearanceProfiles profiles =
-        ref.read(
-      appearanceProfilesProvider,
-    );
+        ref.read(appearanceProfilesProvider);
 
-    return profiles.forMode(
-      _selectedAppearance,
+    return profiles.forCombined(
+      _effectiveSelectedMode,
+      _selectedVisual,
     );
   }
 
-  // ===========================================================================
-  // HELPERS
-  // ===========================================================================
-
-  List<Color> _toColors(
-    List<int> values,
-  ) {
-    return values
-        .map(Color.new)
-        .toList(
-          growable: false,
-        );
+  List<Color> _toColors(List<int> values) {
+    return values.map(Color.new).toList(growable: false);
   }
-
-  // ===========================================================================
-  // BUILD
-  // ===========================================================================
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     if (_loading) {
       return const Center(
         child: Padding(
@@ -799,35 +741,40 @@ Future<void> _exportAppearance() async {
       );
     }
 
-    final AppearanceSettings settings =
-        ref.watch(
-      appearanceProfileProvider(
-        _selectedAppearance,
-      ),
+    final AppearanceSettings settings = ref.watch(
+      appearanceProfileCombinedProvider((
+        _effectiveSelectedMode,
+        _selectedVisual,
+      )),
     );
 
-    final AppearanceSectionBuilders builders =
-        AppearanceSectionBuilders(
+    final AppearanceSectionBuilders builders = AppearanceSectionBuilders(
       saving: _saving,
       error: _error,
-      activeMode: _activeMode,
-      selectedAppearance: _selectedAppearance,
+      activeMode: _safeActiveMode,
+      selectedAppearance: _effectiveSelectedMode,
+      selectedVisual: _selectedVisual,
       onPreset: _applyPreset,
       onThemeMode: _changeThemeMode,
+      onVisualStyle: _changeVisualStyle,
       onSelectAppearance: _selectAppearance,
       onPickColor: _pickColor,
       onUpdate: _update,
       onGlassStyle: _changeGlassStyle,
       onReset: _reset,
-
-      // Import / Export
       onImport: _importAppearance,
       onExport: _exportAppearance,
     );
 
-    return builders.build(
-      context,
-      settings,
+    return Builder(
+      builder: (BuildContext glassContext) {
+        _glassContext = glassContext;
+
+        return builders.build(
+          glassContext,
+          settings,
+        );
+      },
     );
   }
 }

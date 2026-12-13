@@ -1,14 +1,10 @@
-
 import 'package:flutter/material.dart';
 
 class NotchClipper extends CustomClipper<Path> {
   final double notchStart;
   final double notchWidth;
 
-  const NotchClipper({
-    required this.notchStart,
-    required this.notchWidth,
-  });
+  const NotchClipper({required this.notchStart, required this.notchWidth});
 
   @override
   Path getClip(Size size) {
@@ -23,21 +19,11 @@ class NotchClipper extends CustomClipper<Path> {
     // Aucune zone exclue du Path.
     // ==============================================================
 
-    return Path()
-      ..addRect(
-        Rect.fromLTWH(
-          0,
-          0,
-          size.width,
-          size.height,
-        ),
-      );
+    return Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
   }
 
   @override
-  bool shouldReclip(
-    covariant NotchClipper oldClipper,
-  ) {
+  bool shouldReclip(covariant NotchClipper oldClipper) {
     return oldClipper.notchStart != notchStart ||
         oldClipper.notchWidth != notchWidth;
   }

@@ -2,8 +2,11 @@
 import 'package:flutter/material.dart';
 import 'package:universal_glass/glass.dart';
 
+import 'package:universal_glass_example/previews/form/afir_button.dart';
+import 'package:universal_glass_example/previews/form/afir_text_field.dart';
+import 'package:universal_glass_example/utils/gradient_presets.dart';
 
-class GlassOperatorConfigPanel extends StatelessWidget {
+class GlassOperatorConfigPanel extends StatefulWidget {
   final PhoneCountry country;
   final PhoneInputController controller;
   final GlassColorPalette palette;
@@ -38,6 +41,28 @@ class GlassOperatorConfigPanel extends StatelessWidget {
     this.onChanged,
     this.onToast,
   });
+
+  @override
+  State<GlassOperatorConfigPanel> createState() =>
+      _GlassOperatorConfigPanelState();
+}
+
+class _GlassOperatorConfigPanelState extends State<GlassOperatorConfigPanel> {
+  bool _addingPrefix = false;
+  final Set<String> _removingPrefixes = <String>{};
+
+  // ===========================================================================
+  // GETTERS
+  // ===========================================================================
+
+  PhoneCountry get country => widget.country;
+  PhoneInputController get controller => widget.controller;
+  GlassColorPalette get palette => widget.palette;
+  PhoneOperator? get selectedOperator => widget.selectedOperator;
+  TextEditingController get prefixTextController =>
+      widget.prefixTextController;
+  FocusNode get prefixFocusNode => widget.prefixFocusNode;
+  bool get saving => widget.saving || _addingPrefix;
 
   // ===========================================================================
   // BUILD
@@ -80,10 +105,7 @@ class GlassOperatorConfigPanel extends StatelessWidget {
           const SizedBox(height: 20),
 
           if (currentOperator != null) ...[
-            _buildAddRow(
-              currentOperator,
-              currentCountry,
-            ),
+            _buildAddRow(currentOperator, currentCountry),
 
             const SizedBox(height: 20),
 
@@ -98,15 +120,10 @@ class GlassOperatorConfigPanel extends StatelessWidget {
 
             const SizedBox(height: 10),
 
-            _buildPrefixesChips(
-              currentOperator,
-              currentCountry,
-            ),
+            _buildPrefixesChips(currentOperator, currentCountry),
           ] else
             Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 20,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 20),
               child: Text(
                 'Aucun opérateur configuré pour ce territoire.',
                 style: TextStyle(
@@ -130,15 +147,11 @@ class GlassOperatorConfigPanel extends StatelessWidget {
       spacing: 8.0,
       runSpacing: 8.0,
       children: currentCountry.operatorsDetailed.map((op) {
-        final bool isSelected =
-            selectedOperator?.id == op.id;
+        final bool isSelected = selectedOperator?.id == op.id;
 
         return Padding(
           key: ValueKey('op_chip_${op.id}'),
-          padding: const EdgeInsets.only(
-            right: 8,
-            bottom: 4,
-          ),
+          padding: const EdgeInsets.only(right: 8, bottom: 4),
           child: GlassModeChip<PhoneOperator?>(
             label: op.name,
             icon: Icons.cell_tower_rounded,
@@ -152,76 +165,84 @@ class GlassOperatorConfigPanel extends StatelessWidget {
             glowRadius: 12,
             backgroundColor: palette.surface,
             backgroundOpacity: isSelected ? 0.15 : 0.05,
-            borderColor:
-                isSelected ? op.color : Colors.white,
-            borderOpacity:
-                isSelected ? 0.5 : 0.12,
+            borderColor: isSelected ? op.color : Colors.white,
+            borderOpacity: isSelected ? 0.5 : 0.12,
             textColor: palette.textPrimary,
-            onSelected: saving
-                ? (_) {}
-                : onOperatorSelected,
+            onSelected: saving ? (_) {} : widget.onOperatorSelected,
           ),
         );
       }).toList(),
     );
   }
 
-  // ===========================================================================
-  // ADD PREFIX
-  // ===========================================================================
+// ===========================================================================
+// ADD PREFIX
+// ===========================================================================
 
-  Widget _buildAddRow(
-    PhoneOperator currentOp,
-    PhoneCountry currentCountry,
-  ) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: UniversalGlassTextFieldOutlined(
-            controller: prefixTextController,
-            focusNode: prefixFocusNode,
-            style: inputStyle.copyWith(
-              fieldHeight: 48,
-              fontSize: 14,
-              enableBlur: false,
-              enabled: !saving,
-            ),
-            label: 'Nouveau préfixe',
-            hintText: 'Ex: 05, 77...',
-            keyboardType: TextInputType.number,
-            prefixIcon: Icons.add,
-            onSubmitted: saving
-                ? null
-                : (val) => _addPrefix(
-                      currentOp,
-                      currentCountry,
-                    ),
-          ),
+Widget _buildAddRow(PhoneOperator currentOp, PhoneCountry currentCountry) {
+  final bool enabled = !saving;
+
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      final bool compact = constraints.maxWidth < 420;
+
+      final Widget input = AfirTextField(
+        controller: prefixTextController,
+        focusNode: prefixFocusNode,
+        label: 'Nouveau préfixe',
+        hintText: 'Ex: 05, 77...',
+        keyboardType: TextInputType.number,
+        prefixIcon: Icons.add,
+        onSubmitted: enabled
+            ? (_) => _addPrefix(currentOp, currentCountry)
+            : null,
+      );
+
+      final Widget button = AfirButton(
+        label: _addingPrefix ? 'Ajout en cours...' : 'Ajouter',
+        leadingIcon: Icons.add_rounded,
+        onTap: () => _addPrefix(currentOp, currentCountry),
+        enabled: enabled,
+        height: 45,
+        style: GlassStyle.transparentAqua,
+        effects: GlassEffects(
+          bgGradient: GradientPresets.deepEmerald,
         ),
+        showGlow: false,
+        shape: GlassShapeType.squareRounded,
+        useIconBubble: false,
+        showTooltip: false,
+        showSpinner: _addingPrefix,
+        replaceIcon: true,
+        spinnerPosition: SpinnerPosition.left,
+        spinnerColor: Colors.white,
+      );
 
-        const SizedBox(width: 12),
+      if (compact) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            input,
+            const SizedBox(height: 10),
+            button,
+          ],
+        );
+      }
 
-        UniversalGlassButton(
-          buttonId: 'add_prefix_btn',
-          label: 'Ajouter',
-          icon: Icons.add_rounded,
-          style: GlassStyle.transparentAqua,
-          height: 48,
-          borderRadius: 12,
-          effects: GlassEffects.defaults(),
-          shape: GlassShapeType.squareRounded,
-          enabled: !saving,
-          futureOnTap: saving
-              ? null
-              : () async => _addPrefix(
-                    currentOp,
-                    currentCountry,
-                  ),
-        ),
-      ],
-    );
-  }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(child: input),
+          const SizedBox(width: 12),
+          button,
+        ],
+      );
+    },
+  );
+}
+
+
+
 
   // ===========================================================================
   // ADD PREFIX ACTION
@@ -231,10 +252,12 @@ class GlassOperatorConfigPanel extends StatelessWidget {
     PhoneOperator currentOp,
     PhoneCountry currentCountry,
   ) async {
+    if (saving) return;
+
     final prefix = prefixTextController.text.trim();
 
     if (prefix.isEmpty) {
-      onToast?.call(
+      widget.onToast?.call(
         title: 'Champ vide',
         message: 'Entrez un préfixe à ajouter',
         type: GlassToastType.warning,
@@ -244,15 +267,18 @@ class GlassOperatorConfigPanel extends StatelessWidget {
     }
 
     if (currentOp.prefixes.contains(prefix)) {
-      onToast?.call(
+      widget.onToast?.call(
         title: 'Doublon',
-        message:
-            'Le préfixe $prefix existe déjà pour ${currentOp.name}',
+        message: 'Le préfixe $prefix existe déjà pour ${currentOp.name}',
         type: GlassToastType.error,
         position: GlassToastPosition.topCenter,
       );
       return;
     }
+
+    setState(() {
+      _addingPrefix = true;
+    });
 
     try {
       await controller.addPrefixToOperator(
@@ -261,30 +287,36 @@ class GlassOperatorConfigPanel extends StatelessWidget {
         newPrefix: prefix,
       );
 
-      prefixTextController.clear();
+      if (!mounted) return;
 
+      prefixTextController.clear();
       prefixFocusNode.requestFocus();
 
-      onChanged?.call();
+      widget.onChanged?.call();
 
-      onToast?.call(
+      widget.onToast?.call(
         title: 'Ajouté',
-        message:
-            'Préfixe $prefix ajouté à ${currentOp.name}',
+        message: 'Préfixe $prefix ajouté à ${currentOp.name}',
         type: GlassToastType.success,
         position: GlassToastPosition.center,
         style: GlassStyle.solidAqua,
-        backgroundColor:
-            currentOp.color.withValues(alpha: 0.2),
+        backgroundColor: currentOp.color.withValues(alpha: 0.2),
       );
     } catch (e) {
-      onToast?.call(
+      if (!mounted) return;
+
+      widget.onToast?.call(
         title: 'Erreur',
-        message:
-            "Impossible d'ajouter le préfixe: $e",
+        message: "Impossible d'ajouter le préfixe: $e",
         type: GlassToastType.error,
         position: GlassToastPosition.topCenter,
       );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _addingPrefix = false;
+        });
+      }
     }
   }
 
@@ -296,8 +328,7 @@ class GlassOperatorConfigPanel extends StatelessWidget {
     PhoneOperator op,
     PhoneCountry currentCountry,
   ) {
-    final freshOp =
-        currentCountry.operatorsDetailed.firstWhere(
+    final freshOp = currentCountry.operatorsDetailed.firstWhere(
       (o) => o.id == op.id,
       orElse: () => op,
     );
@@ -316,14 +347,14 @@ class GlassOperatorConfigPanel extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: freshOp.prefixes.map((prefix) {
+        final String removalKey = '${op.id}_$prefix';
+
         return _PrefixDeleteChip(
-          key: ValueKey(
-            'prefix_chip_${op.id}_$prefix',
-          ),
+          key: ValueKey('prefix_chip_${op.id}_$prefix'),
           prefix: prefix,
           operator: op,
           palette: palette,
-          enabled: !saving,
+          enabled: !saving && !_removingPrefixes.contains(removalKey),
           onDelete: () => _removePrefix(
             op,
             currentCountry,
@@ -345,6 +376,14 @@ class GlassOperatorConfigPanel extends StatelessWidget {
   ) async {
     if (saving) return;
 
+    final String removalKey = '${op.id}_$prefix';
+
+    if (_removingPrefixes.contains(removalKey)) return;
+
+    setState(() {
+      _removingPrefixes.add(removalKey);
+    });
+
     try {
       await controller.removePrefixFromOperator(
         countryIso: currentCountry.isoCode,
@@ -352,23 +391,31 @@ class GlassOperatorConfigPanel extends StatelessWidget {
         prefixToRemove: prefix,
       );
 
-      onChanged?.call();
+      if (!mounted) return;
 
-      onToast?.call(
+      widget.onChanged?.call();
+
+      widget.onToast?.call(
         title: 'Supprimé',
-        message:
-            'Préfixe $prefix retiré de ${op.name}',
+        message: 'Préfixe $prefix retiré de ${op.name}',
         type: GlassToastType.success,
         position: GlassToastPosition.center,
       );
     } catch (e) {
-      onToast?.call(
+      if (!mounted) return;
+
+      widget.onToast?.call(
         title: 'Erreur',
-        message:
-            "Impossible de supprimer le préfixe $prefix: $e",
+        message: "Impossible de supprimer le préfixe $prefix: $e",
         type: GlassToastType.error,
         position: GlassToastPosition.topCenter,
       );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _removingPrefixes.remove(removalKey);
+        });
+      }
     }
   }
 }
@@ -405,18 +452,12 @@ class _PrefixDeleteChip extends StatelessWidget {
           opacity: enabled ? 1.0 : 0.45,
           child: Container(
             height: 38,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 8,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
-              color: palette.surface.withValues(
-                alpha: 0.04,
-              ),
+              color: palette.surface.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: operator.color.withValues(
-                  alpha: 0.25,
-                ),
+                color: operator.color.withValues(alpha: 0.25),
                 width: 1,
               ),
             ),
@@ -427,9 +468,7 @@ class _PrefixDeleteChip extends StatelessWidget {
                   width: 26,
                   height: 26,
                   decoration: BoxDecoration(
-                    color: Colors.redAccent.withValues(
-                      alpha: 0.12,
-                    ),
+                    color: Colors.redAccent.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -457,3 +496,4 @@ class _PrefixDeleteChip extends StatelessWidget {
     );
   }
 }
+

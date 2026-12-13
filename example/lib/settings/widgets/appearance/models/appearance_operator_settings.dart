@@ -89,39 +89,25 @@ class AppearanceOperatorSettings extends AppearanceComponentSettings {
       enableBlur: enableBlur ?? this.enableBlur,
       blur: blur ?? this.blur,
 
-      backgroundOpacity:
-          backgroundOpacity ?? this.backgroundOpacity,
+      backgroundOpacity: backgroundOpacity ?? this.backgroundOpacity,
 
-      enableBorder:
-          enableBorder ?? this.enableBorder,
-      borderOpacity:
-          borderOpacity ?? this.borderOpacity,
-      borderWidth:
-          borderWidth ?? this.borderWidth,
-      borderRadius:
-          borderRadius ?? this.borderRadius,
+      enableBorder: enableBorder ?? this.enableBorder,
+      borderOpacity: borderOpacity ?? this.borderOpacity,
+      borderWidth: borderWidth ?? this.borderWidth,
+      borderRadius: borderRadius ?? this.borderRadius,
 
-      enableShadow:
-          enableShadow ?? this.enableShadow,
-      shadowOpacity:
-          shadowOpacity ?? this.shadowOpacity,
-      shadowBlur:
-          shadowBlur ?? this.shadowBlur,
-      shadowOffsetY:
-          shadowOffsetY ?? this.shadowOffsetY,
+      enableShadow: enableShadow ?? this.enableShadow,
+      shadowOpacity: shadowOpacity ?? this.shadowOpacity,
+      shadowBlur: shadowBlur ?? this.shadowBlur,
+      shadowOffsetY: shadowOffsetY ?? this.shadowOffsetY,
 
-      enableHover:
-          enableHover ?? this.enableHover,
-      hoverLift:
-          hoverLift ?? this.hoverLift,
+      enableHover: enableHover ?? this.enableHover,
+      hoverLift: hoverLift ?? this.hoverLift,
 
-      horizontalPadding:
-          horizontalPadding ?? this.horizontalPadding,
-      verticalPadding:
-          verticalPadding ?? this.verticalPadding,
+      horizontalPadding: horizontalPadding ?? this.horizontalPadding,
+      verticalPadding: verticalPadding ?? this.verticalPadding,
 
-      prefixes:
-          prefixes ?? this.prefixes,
+      prefixes: prefixes ?? this.prefixes,
     );
   }
 
@@ -165,110 +151,41 @@ class AppearanceOperatorSettings extends AppearanceComponentSettings {
   // FROM JSON
   // ===========================================================================
 
-  factory AppearanceOperatorSettings.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory AppearanceOperatorSettings.fromJson(Map<String, dynamic> json) {
     return AppearanceOperatorSettings(
-      enabled: _readBool(
-        json,
-        'enabled',
-        true,
-      ),
+      enabled: _readBool(json, 'enabled', true),
 
-      enableBlur: _readBool(
-        json,
-        'enableBlur',
-        true,
-      ),
+      enableBlur: _readBool(json, 'enableBlur', true),
 
-      blur: _readDouble(
-        json,
-        'blur',
-        10.0,
-      ),
+      blur: _readDouble(json, 'blur', 10.0),
 
-      backgroundOpacity: _readDouble(
-        json,
-        'backgroundOpacity',
-        0.15,
-      ),
+      backgroundOpacity: _readDouble(json, 'backgroundOpacity', 0.15),
 
-      enableBorder: _readBool(
-        json,
-        'enableBorder',
-        true,
-      ),
+      enableBorder: _readBool(json, 'enableBorder', true),
 
-      borderOpacity: _readDouble(
-        json,
-        'borderOpacity',
-        0.2,
-      ),
+      borderOpacity: _readDouble(json, 'borderOpacity', 0.2),
 
-      borderWidth: _readDouble(
-        json,
-        'borderWidth',
-        1.0,
-      ),
+      borderWidth: _readDouble(json, 'borderWidth', 1.0),
 
-      borderRadius: _readDouble(
-        json,
-        'borderRadius',
-        16.0,
-      ),
+      borderRadius: _readDouble(json, 'borderRadius', 16.0),
 
-      enableShadow: _readBool(
-        json,
-        'enableShadow',
-        true,
-      ),
+      enableShadow: _readBool(json, 'enableShadow', true),
 
-      shadowOpacity: _readDouble(
-        json,
-        'shadowOpacity',
-        0.12,
-      ),
+      shadowOpacity: _readDouble(json, 'shadowOpacity', 0.12),
 
-      shadowBlur: _readDouble(
-        json,
-        'shadowBlur',
-        20.0,
-      ),
+      shadowBlur: _readDouble(json, 'shadowBlur', 20.0),
 
-      shadowOffsetY: _readDouble(
-        json,
-        'shadowOffsetY',
-        8.0,
-      ),
+      shadowOffsetY: _readDouble(json, 'shadowOffsetY', 8.0),
 
-      enableHover: _readBool(
-        json,
-        'enableHover',
-        true,
-      ),
+      enableHover: _readBool(json, 'enableHover', true),
 
-      hoverLift: _readDouble(
-        json,
-        'hoverLift',
-        4.0,
-      ),
+      hoverLift: _readDouble(json, 'hoverLift', 4.0),
 
-      horizontalPadding: _readDouble(
-        json,
-        'horizontalPadding',
-        16.0,
-      ),
+      horizontalPadding: _readDouble(json, 'horizontalPadding', 16.0),
 
-      verticalPadding: _readDouble(
-        json,
-        'verticalPadding',
-        12.0,
-      ),
+      verticalPadding: _readDouble(json, 'verticalPadding', 12.0),
 
-      prefixes: _readStringList(
-        json,
-        'prefixes',
-      ),
+      prefixes: _readStringList(json, 'prefixes'),
     );
   }
 
@@ -276,11 +193,7 @@ class AppearanceOperatorSettings extends AppearanceComponentSettings {
   // JSON HELPERS
   // ===========================================================================
 
-  static bool _readBool(
-    Map<String, dynamic> json,
-    String key,
-    bool fallback,
-  ) {
+  static bool _readBool(Map<String, dynamic> json, String key, bool fallback) {
     final dynamic value = json[key];
 
     if (value is bool) {
@@ -308,10 +221,7 @@ class AppearanceOperatorSettings extends AppearanceComponentSettings {
     return fallback;
   }
 
-  static List<String> _readStringList(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static List<String> _readStringList(Map<String, dynamic> json, String key) {
     final dynamic value = json[key];
 
     if (value is List) {

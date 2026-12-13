@@ -8,7 +8,6 @@ import 'package:universal_glass/utils/glass_layout_calibrator.dart';
 import '../../../enums/glass_enums.dart';
 import '../../../utils/glass_input_decoration.dart';
 
-
 class PhoneInputVisual extends StatelessWidget {
   final Widget countrySelector;
   final Widget textField;
@@ -81,11 +80,7 @@ class PhoneInputVisual extends StatelessWidget {
 
         const SizedBox(width: 12),
 
-        Expanded(
-          child: calibrator.translateTextVertically(
-            textField,
-          ),
-        ),
+        Expanded(child: calibrator.translateTextVertically(textField)),
       ],
     );
 
@@ -96,16 +91,13 @@ class PhoneInputVisual extends StatelessWidget {
     final Widget surface = GlassNotchShadowWrapper(
       clipper: notchClipper,
 
-      isShadowEnabled:
-          isFloating && enableShadow,
+      isShadowEnabled: isFloating && enableShadow,
 
       shadowOpacity: shadowOpacity,
 
       elevation: 6.0,
 
-      borderRadius: BorderRadius.circular(
-        decoration.borderRadius,
-      ),
+      borderRadius: BorderRadius.circular(decoration.borderRadius),
 
       child: GlassSurfaceContainer(
         decoration: decoration,
@@ -118,17 +110,13 @@ class PhoneInputVisual extends StatelessWidget {
 
         height: fieldHeight,
 
-        borderRadius: BorderRadius.circular(
-          decoration.borderRadius,
-        ),
+        borderRadius: BorderRadius.circular(decoration.borderRadius),
 
         // IMPORTANT :
         // La surface ne capture aucun tap.
         onTap: null,
 
-        padding: const EdgeInsets.symmetric(
-          horizontal: 14,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
 
         liftOnHover: !hasFocus,
 
@@ -152,60 +140,42 @@ class PhoneInputVisual extends StatelessWidget {
         // ===================================================================
         // LABEL
         // ===================================================================
-
         AnimatedPositioned(
-          duration: const Duration(
-            milliseconds: 180,
-          ),
+          duration: const Duration(milliseconds: 180),
 
           curve: Curves.easeInOutQuad,
 
-          top: isFloating
-              ? -8.5
-              : calibrator.labelTopAtRest,
+          top: isFloating ? -8.5 : calibrator.labelTopAtRest,
 
-          left: calibrator.getLabelLeft(
-            isFloating,
-          ),
+          left: calibrator.getLabelLeft(isFloating),
 
           child: IgnorePointer(
             child: AnimatedOpacity(
-              duration: const Duration(
-                milliseconds: 140,
-              ),
+              duration: const Duration(milliseconds: 140),
 
               opacity: isFloating ? 1.0 : 0.0,
 
               child: AnimatedDefaultTextStyle(
-                duration: const Duration(
-                  milliseconds: 180,
-                ),
+                duration: const Duration(milliseconds: 180),
 
                 style: TextStyle(
                   color: hasError
                       ? errorColor
                       : hasFocus
-                          ? focusColor
-                          : Colors.white.withValues(
-                              alpha: enabled
-                                  ? (isFloating ? 0.6 : 0.4)
-                                  : 0.20,
-                            ),
+                      ? focusColor
+                      : Colors.white.withValues(
+                          alpha: enabled ? (isFloating ? 0.6 : 0.4) : 0.20,
+                        ),
 
                   fontSize: isFloating
                       ? 10.5
-                      : (calibrator.isVeryCompact
-                          ? 14
-                          : decoration.fontSize),
+                      : (calibrator.isVeryCompact ? 14 : decoration.fontSize),
 
-                  fontWeight: isFloating
-                      ? FontWeight.w700
-                      : FontWeight.w500,
+                  fontWeight: isFloating ? FontWeight.w700 : FontWeight.w500,
 
                   letterSpacing: 0.2,
 
-                  backgroundColor:
-                      Colors.transparent,
+                  backgroundColor: Colors.transparent,
                 ),
 
                 child: Text(label),

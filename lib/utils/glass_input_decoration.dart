@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:universal_glass/theme/glass_color_palette.dart';
@@ -149,6 +148,14 @@ class GlassInputDecoration {
   final double horizontalPadding;
   final double verticalPadding;
 
+
+  // ==========================================================================
+  // TRANSFORM - AJOUTÉ
+  // ==========================================================================
+  final List<BoxShadow>? extraShadows;
+  final Border? extraBorder;
+  final Gradient? extraGradient;
+
   // ==========================================================================
   // CONSTRUCTEUR
   // ==========================================================================
@@ -157,7 +164,6 @@ class GlassInputDecoration {
     // ------------------------------------------------------------------------
     // COULEURS
     // ------------------------------------------------------------------------
-
     this.color = GlassColorPalette.blue,
     this.focusColor,
     this.errorColor = GlassColorPalette.red,
@@ -168,14 +174,12 @@ class GlassInputDecoration {
     // ------------------------------------------------------------------------
     // LABEL
     // ------------------------------------------------------------------------
-
     this.labelBackgroundColor,
     this.errorLabelBackgroundColor,
 
     // ------------------------------------------------------------------------
     // TYPOGRAPHIE
     // ------------------------------------------------------------------------
-
     this.fontSize = 16.0,
     this.fontWeight = FontWeight.w500,
     this.letterSpacing = 0.2,
@@ -183,7 +187,6 @@ class GlassInputDecoration {
     // ------------------------------------------------------------------------
     // OPACITÉS
     // ------------------------------------------------------------------------
-
     this.backgroundOpacity = 0.18,
     this.focusOpacity = 0.28,
     this.hoverOpacity = 0.22,
@@ -191,7 +194,6 @@ class GlassInputDecoration {
     // ------------------------------------------------------------------------
     // BORDURES
     // ------------------------------------------------------------------------
-
     this.borderWidth = 1.2,
     this.focusBorderWidth = 1.6,
     this.errorBorderWidth = 1.6,
@@ -203,7 +205,6 @@ class GlassInputDecoration {
     // ------------------------------------------------------------------------
     // GLASS
     // ------------------------------------------------------------------------
-
     this.blur = 5.0,
     this.showReflection = true,
     this.reflectionOpacity = 0.32,
@@ -211,9 +212,13 @@ class GlassInputDecoration {
     // ------------------------------------------------------------------------
     // ESPACEMENT
     // ------------------------------------------------------------------------
-
     this.horizontalPadding = 16.0,
     this.verticalPadding = 12.0,
+
+     // TRANSFORM
+    this.extraShadows,
+    this.extraBorder,
+    this.extraGradient,
   });
 
   // ==========================================================================
@@ -265,16 +270,13 @@ class GlassInputDecoration {
       // Le fond du label est volontairement suffisamment dense pour
       // masquer proprement la bordure située sous le texte flottant.
       //
-      labelBackgroundColor:
-          labelBackgroundColor ?? palette.aquaDark,
+      labelBackgroundColor: labelBackgroundColor ?? palette.aquaDark,
 
-      errorLabelBackgroundColor:
-          errorLabelBackgroundColor ?? palette.aquaDark,
+      errorLabelBackgroundColor: errorLabelBackgroundColor ?? palette.aquaDark,
 
       // ----------------------------------------------------------------------
       // TYPOGRAPHIE
       // ----------------------------------------------------------------------
-
       fontSize: fontSize,
       fontWeight: fontWeight,
       letterSpacing: letterSpacing,
@@ -282,7 +284,6 @@ class GlassInputDecoration {
       // ----------------------------------------------------------------------
       // OPACITÉS
       // ----------------------------------------------------------------------
-
       backgroundOpacity: backgroundOpacity,
       focusOpacity: focusOpacity,
       hoverOpacity: hoverOpacity,
@@ -290,27 +291,21 @@ class GlassInputDecoration {
       // ----------------------------------------------------------------------
       // BORDURES
       // ----------------------------------------------------------------------
-
       borderWidth: borderWidth,
       focusBorderWidth: focusBorderWidth,
       errorBorderWidth: errorBorderWidth,
       borderRadius: borderRadius,
 
-      borderColor:
-          borderColor ??
-          palette.border.withValues(alpha: 0.40),
+      borderColor: borderColor ?? palette.border.withValues(alpha: 0.40),
 
       focusBorderColor:
-          focusBorderColor ??
-          palette.aquaLight.withValues(alpha: 0.75),
+          focusBorderColor ?? palette.aquaLight.withValues(alpha: 0.75),
 
-      errorBorderColor:
-          errorBorderColor ?? palette.error,
+      errorBorderColor: errorBorderColor ?? palette.error,
 
       // ----------------------------------------------------------------------
       // GLASS
       // ----------------------------------------------------------------------
-
       blur: blur,
       showReflection: showReflection,
       reflectionOpacity: reflectionOpacity,
@@ -318,7 +313,6 @@ class GlassInputDecoration {
       // ----------------------------------------------------------------------
       // ESPACEMENT
       // ----------------------------------------------------------------------
-
       horizontalPadding: horizontalPadding,
       verticalPadding: verticalPadding,
     );
@@ -386,8 +380,7 @@ class GlassInputDecoration {
     double horizontalPadding = 16.0,
     double verticalPadding = 12.0,
   }) {
-    final GlassColorPalette palette =
-        GlassColorPalette.classicPreset();
+    final GlassColorPalette palette = GlassColorPalette.classicPreset();
 
     return GlassInputDecoration.fromPalette(
       palette: palette,
@@ -395,11 +388,9 @@ class GlassInputDecoration {
       color: palette.classic,
       focusColor: palette.classicLight,
 
-      labelBackgroundColor:
-          palette.classicDark,
+      labelBackgroundColor: palette.classicDark,
 
-      errorLabelBackgroundColor:
-          palette.classicDark,
+      errorLabelBackgroundColor: palette.classicDark,
 
       fontSize: fontSize,
       fontWeight: fontWeight,
@@ -419,7 +410,7 @@ class GlassInputDecoration {
     );
   }
 
-  // ==========================================================================
+    // ==========================================================================
   // COPY WITH
   // ==========================================================================
 
@@ -450,6 +441,10 @@ class GlassInputDecoration {
     double? reflectionOpacity,
     double? horizontalPadding,
     double? verticalPadding,
+    // ADD - pour GlassControlTransform
+    List<BoxShadow>? extraShadows,
+    Border? extraBorder,
+    Gradient? extraGradient,
   }) {
     return GlassInputDecoration(
       color: color ?? this.color,
@@ -458,65 +453,32 @@ class GlassInputDecoration {
       textColor: textColor ?? this.textColor,
       hintColor: hintColor ?? this.hintColor,
       iconColor: iconColor ?? this.iconColor,
-
-      labelBackgroundColor:
-          labelBackgroundColor ?? this.labelBackgroundColor,
-
-      errorLabelBackgroundColor:
-          errorLabelBackgroundColor ??
-          this.errorLabelBackgroundColor,
-
+      labelBackgroundColor: labelBackgroundColor ?? this.labelBackgroundColor,
+      errorLabelBackgroundColor: errorLabelBackgroundColor ?? this.errorLabelBackgroundColor,
       fontSize: fontSize ?? this.fontSize,
       fontWeight: fontWeight ?? this.fontWeight,
       letterSpacing: letterSpacing ?? this.letterSpacing,
-
-      backgroundOpacity:
-          backgroundOpacity ?? this.backgroundOpacity,
-
-      focusOpacity:
-          focusOpacity ?? this.focusOpacity,
-
-      hoverOpacity:
-          hoverOpacity ?? this.hoverOpacity,
-
-      borderWidth:
-          borderWidth ?? this.borderWidth,
-
-      focusBorderWidth:
-          focusBorderWidth ?? this.focusBorderWidth,
-
-      errorBorderWidth:
-          errorBorderWidth ?? this.errorBorderWidth,
-
-      borderRadius:
-          borderRadius ?? this.borderRadius,
-
-      borderColor:
-          borderColor ?? this.borderColor,
-
-      focusBorderColor:
-          focusBorderColor ?? this.focusBorderColor,
-
-      errorBorderColor:
-          errorBorderColor ?? this.errorBorderColor,
-
-      blur:
-          blur ?? this.blur,
-
-      showReflection:
-          showReflection ?? this.showReflection,
-
-      reflectionOpacity:
-          reflectionOpacity ?? this.reflectionOpacity,
-
-      horizontalPadding:
-          horizontalPadding ?? this.horizontalPadding,
-
-      verticalPadding:
-          verticalPadding ?? this.verticalPadding,
+      backgroundOpacity: backgroundOpacity ?? this.backgroundOpacity,
+      focusOpacity: focusOpacity ?? this.focusOpacity,
+      hoverOpacity: hoverOpacity ?? this.hoverOpacity,
+      borderWidth: borderWidth ?? this.borderWidth,
+      focusBorderWidth: focusBorderWidth ?? this.focusBorderWidth,
+      errorBorderWidth: errorBorderWidth ?? this.errorBorderWidth,
+      borderRadius: borderRadius ?? this.borderRadius,
+      borderColor: borderColor ?? this.borderColor,
+      focusBorderColor: focusBorderColor ?? this.focusBorderColor,
+      errorBorderColor: errorBorderColor ?? this.errorBorderColor,
+      blur: blur ?? this.blur,
+      showReflection: showReflection ?? this.showReflection,
+      reflectionOpacity: reflectionOpacity ?? this.reflectionOpacity,
+      horizontalPadding: horizontalPadding ?? this.horizontalPadding,
+      verticalPadding: verticalPadding ?? this.verticalPadding,
+      // ADD
+      extraShadows: extraShadows ?? this.extraShadows,
+      extraBorder: extraBorder ?? this.extraBorder,
+      extraGradient: extraGradient ?? this.extraGradient,
     );
   }
-
   // ==========================================================================
   // COULEURS EFFECTIVES
   // ==========================================================================
@@ -533,8 +495,7 @@ class GlassInputDecoration {
   /// Si aucune couleur spécifique n'est fournie, elle est dérivée du fond
   /// de focus avec une opacité de 75 %.
   Color get effectiveFocusBorderColor {
-    return focusBorderColor ??
-        effectiveFocusColor.withValues(alpha: 0.75);
+    return focusBorderColor ?? effectiveFocusColor.withValues(alpha: 0.75);
   }
 
   /// Couleur effective de la bordure en erreur.
@@ -559,8 +520,7 @@ class GlassInputDecoration {
 
   /// Couleur effective du fond du label flottant en erreur.
   Color get effectiveErrorLabelBackgroundColor {
-    return errorLabelBackgroundColor ??
-        effectiveLabelBackgroundColor;
+    return errorLabelBackgroundColor ?? effectiveLabelBackgroundColor;
   }
 
   /// Couleur effective du texte.

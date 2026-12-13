@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 /// ============================================================================
@@ -172,11 +171,9 @@ class RequestFollowUp {
 
   bool get isPropertyVisit => type == RequestFollowUpType.propertyVisit;
 
-  bool get isDocumentRequest =>
-      type == RequestFollowUpType.documentRequest;
+  bool get isDocumentRequest => type == RequestFollowUpType.documentRequest;
 
-  bool get isDocumentReceived =>
-      type == RequestFollowUpType.documentReceived;
+  bool get isDocumentReceived => type == RequestFollowUpType.documentReceived;
 
   bool get isNegotiation => type == RequestFollowUpType.negotiation;
 
@@ -208,8 +205,7 @@ class RequestFollowUp {
   // GETTERS — RELATIONS
   // ==========================================================================
 
-  bool get hasProperty =>
-      propertyId != null && propertyId!.trim().isNotEmpty;
+  bool get hasProperty => propertyId != null && propertyId!.trim().isNotEmpty;
 
   bool get hasAppointment =>
       appointmentId != null && appointmentId!.trim().isNotEmpty;
@@ -235,8 +231,7 @@ class RequestFollowUp {
       newStatus != null &&
       newStatus!.trim().isNotEmpty;
 
-  bool get hasCreatedBy =>
-      createdBy != null && createdBy!.trim().isNotEmpty;
+  bool get hasCreatedBy => createdBy != null && createdBy!.trim().isNotEmpty;
 
   bool get hasNotes => notes != null && notes!.trim().isNotEmpty;
 
@@ -276,9 +271,7 @@ class RequestFollowUp {
           : appointmentId as String?,
       type: type ?? this.type,
       result: result ?? this.result,
-      title: identical(title, _undefined)
-          ? this.title
-          : title as String?,
+      title: identical(title, _undefined) ? this.title : title as String?,
       description: identical(description, _undefined)
           ? this.description
           : description as String?,
@@ -298,9 +291,7 @@ class RequestFollowUp {
       createdBy: identical(createdBy, _undefined)
           ? this.createdBy
           : createdBy as String?,
-      notes: identical(notes, _undefined)
-          ? this.notes
-          : notes as String?,
+      notes: identical(notes, _undefined) ? this.notes : notes as String?,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

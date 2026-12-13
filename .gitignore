@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Android build artifacts
+/android/build/
+**/android/build/
+
+# Local migration and development scripts
+migrer_universal_glass_github*.bat
+create_glass_config.ps1
+create_glass_menus.ps1

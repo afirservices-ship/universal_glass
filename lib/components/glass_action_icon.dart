@@ -2,9 +2,66 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:universal_glass/glass.dart';
+import 'package:universal_glass/provider/glass_theme_provider.dart';
+import 'package:universal_glass/provider/glass_theme_state.dart';
+import 'package:universal_glass/theme/glass_color_palette.dart';
 
+/// ============================================================================
+/// GLASS ACTION ICON
+/// ============================================================================
+///
+/// Bulle d'action réutilisable par les composants Glass.
+///
+/// Responsabilités :
+///
+/// - afficher une icône ou un Widget enfant dans une bubble circulaire ;
+/// - gérer l'état actif / hover ;
+/// - gérer le glow ;
+/// - appliquer la palette Glass active ;
+/// - permettre la personnalisation indépendante du fond, de la bordure,
+///   de l'icône et du glow ;
+/// - gérer l'interaction souris / tactile.
+///
+/// DIMENSIONNEMENT
+///
+/// `size` représente toujours la taille de la BUBBLE.
+///
+///   bubble = size
+///   icon   = bubble × 0.66
+///
+/// MODE INPUT
+///
+/// Lorsque [isInputFieldStyle] est actif :
+///
+/// - seul [isActive] déclenche le glow ;
+/// - le hover ne modifie pas l'état visuel ;
+/// - aucun déplacement vertical n'est appliqué ;
+/// - l'icône utilise le même ratio que les Input.
+///
+/// MODE ACTION
+///
+/// Pour une action classique :
+///
+/// - hover OU active déclenche l'état visuel ;
+/// - un léger déplacement vertical peut être appliqué.
+///
+/// PRIORITÉ DES COULEURS
+///
+/// Les couleurs personnalisées sont prioritaires sur les couleurs calculées
+/// depuis la palette Glass.
+///
+/// - [color]                 : couleur de l'icône ;
+/// - [bubbleBackgroundColor] : couleur du fond ;
+/// - [bubbleBorderColor]     : couleur de la bordure ;
+/// - [glowColor]             : couleur du glow.
+///
+/// Une propriété non renseignée conserve le comportement automatique.
+///
 class GlassActionIcon extends ConsumerWidget {
+  // ==========================================================================
+  // PROPRIÉTÉS
+  // ==========================================================================
+
   final Widget? child;
   final IconData? icon;
 
@@ -15,15 +72,42 @@ class GlassActionIcon extends ConsumerWidget {
   final VoidCallback? onTap;
 
   final GlassColorPalette? palette;
+
   final bool useAquaStyle;
 
+  /// Taille réelle de la bubble.
   final double size;
 
+  /// Utilise la couleur d'accent de la palette pour l'icône.
   final bool useTintedIcon;
+
+  /// Active le comportement spécifique aux Input.
   final bool isInputFieldStyle;
 
+  /// Couleur de l'icône.
   final Color? color;
+
+  /// Couleur personnalisée du fond de la bubble.
+  ///
+  /// Lorsqu'elle est renseignée, elle remplace le fond calculé depuis
+  /// la palette Glass.
+  final Color? bubbleBackgroundColor;
+
+  /// Couleur personnalisée de la bordure.
+  ///
+  /// Lorsqu'elle est renseignée, elle remplace la couleur de bordure
+  /// calculée depuis la palette Glass.
+  final Color? bubbleBorderColor;
+
+  /// Épaisseur personnalisée de la bordure.
+  final double? bubbleBorderWidth;
+
+  /// Couleur du glow.
   final Color? glowColor;
+
+  // ==========================================================================
+  // CONSTRUCTEUR
+  // ==========================================================================
 
   const GlassActionIcon({
     super.key,
@@ -39,19 +123,21 @@ class GlassActionIcon extends ConsumerWidget {
     this.useTintedIcon = true,
     this.isInputFieldStyle = false,
     this.color,
+    this.bubbleBackgroundColor,
+    this.bubbleBorderColor,
+    this.bubbleBorderWidth,
     this.glowColor,
   });
 
-  @override
-  Widget build(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
-    final GlassThemeState theme =
-        ref.watch(glassThemeProvider);
+  // ==========================================================================
+  // BUILD
+  // ==========================================================================
 
-    final bool useAqua =
-        theme.useAquaStyle;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final GlassThemeState theme = ref.watch(glassThemeProvider);
+
+    final bool useAqua = theme.useAquaStyle;
 
     // -------------------------------------------------------------------------
     // PALETTE
@@ -59,70 +145,70 @@ class GlassActionIcon extends ConsumerWidget {
 
     final GlassColorPalette effectivePalette =
         palette ??
-        (
-          useAqua
-              ? GlassColorPalette.aquaPreset()
-              : GlassColorPalette.classicPreset()
-        );
+        (useAqua
+            ? GlassColorPalette.aquaPreset()
+            : GlassColorPalette.classicPreset());
 
-    final Color primary =
-        effectivePalette.primaryForStyle(useAqua);
-
-    final Color light =
-        effectivePalette.lightForStyle(useAqua);
-
-    final Color dark =
-        effectivePalette.darkForStyle(useAqua);
+    final Color primary = effectivePalette.primaryForStyle(useAqua);
+    final Color light = effectivePalette.lightForStyle(useAqua);
+    final Color dark = effectivePalette.darkForStyle(useAqua);
 
     // -------------------------------------------------------------------------
-    // ETAT ACTIF
-    //
-    // Pour un input :
-    //   - seul isActive contrôle le glow
-    //   - le hover ne modifie pas l'état
-    //
-    // Pour une action classique :
-    //   - hover OU active déclenche l'état visuel
+    // ÉTAT VISUEL
     // -------------------------------------------------------------------------
 
-    final bool shouldGlow =
-        isInputFieldStyle
-            ? isActive
-            : (isHovered || isActive);
+    final bool shouldGlow = isInputFieldStyle
+        ? isActive
+        : (isHovered || isActive);
 
     // -------------------------------------------------------------------------
-    // OPACITE DE SURFACE
+    // FOND DE LA BUBBLE
     // -------------------------------------------------------------------------
 
-    final double surfaceAlpha =
-        shouldGlow ? 0.34 : 0.20;
+    final double surfaceAlpha = shouldGlow ? 0.34 : 0.20;
+
+    final Color effectiveBubbleBackground =
+        bubbleBackgroundColor ??
+        primary.withValues(alpha: surfaceAlpha);
+
+    final Color gradientHighlight =
+        bubbleBackgroundColor == null
+            ? effectivePalette.white.withValues(alpha: surfaceAlpha)
+            : Color.lerp(
+                bubbleBackgroundColor!,
+                effectivePalette.white,
+                0.16,
+              )!;
+
+    final List<Color> backgroundColors = <Color>[
+      gradientHighlight,
+      effectiveBubbleBackground.withValues(
+        alpha: bubbleBackgroundColor?.a ?? surfaceAlpha * 0.65,
+      ),
+    ];
 
     // -------------------------------------------------------------------------
     // BORDURE
     // -------------------------------------------------------------------------
 
-    final Color borderColor =
-        shouldGlow
+    final Color effectiveBorderColor =
+        bubbleBorderColor ??
+        (shouldGlow
             ? light.withValues(alpha: 0.50)
-            : primary.withValues(alpha: 0.20);
+            : primary.withValues(alpha: 0.20));
 
-    final double borderWidth =
-        shouldGlow ? 0.95 : 0.72;
+    final double effectiveBorderWidth =
+        (bubbleBorderWidth ?? (shouldGlow ? 0.95 : 0.72))
+            .clamp(0.0, 10.0);
 
     // -------------------------------------------------------------------------
     // GLOW
-    //
-    // Un glow transparent doit réellement désactiver le glow.
-    // C'est important notamment pour les états où l'appelant transmet
-    // Colors.transparent.
     // -------------------------------------------------------------------------
 
-    final Color effectiveGlowColor =
-        glowColor ?? primary;
+    final Color effectiveGlowColor = glowColor ?? primary;
 
     final bool hasEffectiveGlow =
-        shouldGlow &&
-        effectiveGlowColor.a > 0.0;
+        shouldGlow && enabled && effectiveGlowColor.a > 0.0;
 
     // -------------------------------------------------------------------------
     // OMBRES
@@ -134,32 +220,22 @@ class GlassActionIcon extends ConsumerWidget {
       shadows = <BoxShadow>[
         BoxShadow(
           color: effectiveGlowColor.withValues(
-            alpha: isInputFieldStyle
-                ? 0.40
-                : (useAqua ? 0.30 : 0.36),
+            alpha: isInputFieldStyle ? 0.40 : (useAqua ? 0.30 : 0.36),
           ),
-          blurRadius:
-              isInputFieldStyle ? 22.0 : 20.0,
-          spreadRadius:
-              isInputFieldStyle ? 1.0 : 0.0,
+          blurRadius: isInputFieldStyle ? 22.0 : 20.0,
+          spreadRadius: isInputFieldStyle ? 1.0 : 0.0,
           offset: Offset.zero,
         ),
         BoxShadow(
           color: effectiveGlowColor.withValues(
-            alpha: isInputFieldStyle
-                ? 0.18
-                : (useAqua ? 0.12 : 0.16),
+            alpha: isInputFieldStyle ? 0.18 : (useAqua ? 0.12 : 0.16),
           ),
-          blurRadius:
-              isInputFieldStyle ? 10.0 : 8.0,
-          spreadRadius:
-              isInputFieldStyle ? 2.0 : 1.0,
+          blurRadius: isInputFieldStyle ? 10.0 : 8.0,
+          spreadRadius: isInputFieldStyle ? 2.0 : 1.0,
           offset: Offset.zero,
         ),
         BoxShadow(
-          color: dark.withValues(
-            alpha: 0.15,
-          ),
+          color: dark.withValues(alpha: 0.15),
           blurRadius: 14.0,
           spreadRadius: 0.0,
           offset: const Offset(0.0, 5.0),
@@ -168,9 +244,7 @@ class GlassActionIcon extends ConsumerWidget {
     } else {
       shadows = <BoxShadow>[
         BoxShadow(
-          color: effectivePalette.black.withValues(
-            alpha: 0.14,
-          ),
+          color: effectivePalette.black.withValues(alpha: 0.14),
           blurRadius: 12.0,
           spreadRadius: 0.0,
           offset: const Offset(0.0, 5.0),
@@ -179,65 +253,52 @@ class GlassActionIcon extends ConsumerWidget {
     }
 
     // -------------------------------------------------------------------------
-    // COULEUR DE L'ICONE
+    // COULEUR DE L'ICÔNE
     // -------------------------------------------------------------------------
 
-    final Color iconColor;
+    final Color effectiveIconColor;
 
     if (!enabled) {
-      iconColor =
-          effectivePalette.textPrimary.withValues(
-        alpha: 0.40,
-      );
+      effectiveIconColor =
+          effectivePalette.textPrimary.withValues(alpha: 0.40);
     } else if (color != null) {
-      iconColor = color!;
+      effectiveIconColor = color!;
     } else if (useTintedIcon) {
-      iconColor =
-          shouldGlow ? light : primary;
+      effectiveIconColor = shouldGlow ? light : primary;
     } else {
-      iconColor =
-          effectivePalette.textPrimary;
+      effectiveIconColor = effectivePalette.textPrimary;
     }
 
     // -------------------------------------------------------------------------
-    // DIMENSION
-    //
-    // Les inputs utilisent volontairement une dimension interne fixe.
-    // Cela évite que la taille de la bulle varie selon le composant parent.
+    // DIMENSIONS
     // -------------------------------------------------------------------------
 
-    final double effectiveSize =
-        isInputFieldStyle ? 36.0 : size;
+    final double effectiveSize = size.clamp(1.0, 200.0);
+    final double effectiveIconSize = effectiveSize * 0.66;
 
     // -------------------------------------------------------------------------
     // MOUVEMENT
-    //
-    // Aucun déplacement pour les inputs.
-    // Les boutons classiques peuvent légèrement monter lorsqu'ils sont actifs.
     // -------------------------------------------------------------------------
 
     final double verticalOffset =
-        shouldGlow && !isInputFieldStyle
-            ? -2.0
-            : 0.0;
+        shouldGlow && !isInputFieldStyle ? -2.0 : 0.0;
 
     // -------------------------------------------------------------------------
     // INTERACTION
     // -------------------------------------------------------------------------
 
-    final bool canTap =
-        enabled && onTap != null;
+    final bool canTap = enabled && onTap != null;
+
+    // -------------------------------------------------------------------------
+    // RENDU
+    // -------------------------------------------------------------------------
 
     return MouseRegion(
-      cursor: canTap
-          ? SystemMouseCursors.click
-          : SystemMouseCursors.basic,
+      cursor: canTap ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: GestureDetector(
         onTap: canTap ? onTap : null,
         child: AnimatedContainer(
-          duration: const Duration(
-            milliseconds: 180,
-          ),
+          duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
           width: effectiveSize,
           height: effectiveSize,
@@ -251,18 +312,11 @@ class GlassActionIcon extends ConsumerWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                effectivePalette.white.withValues(
-                  alpha: surfaceAlpha,
-                ),
-                primary.withValues(
-                  alpha: surfaceAlpha * 0.65,
-                ),
-              ],
+              colors: backgroundColors,
             ),
             border: Border.all(
-              color: borderColor,
-              width: borderWidth,
+              color: effectiveBorderColor,
+              width: effectiveBorderWidth,
             ),
             boxShadow: shadows,
           ),
@@ -270,12 +324,9 @@ class GlassActionIcon extends ConsumerWidget {
             child: child ??
                 Icon(
                   icon,
-                  size: effectiveSize * 0.60,
-                  color: iconColor,
-                  weight:
-                      isInputFieldStyle
-                          ? 150.0
-                          : null,
+                  size: effectiveIconSize,
+                  color: effectiveIconColor,
+                  weight: isInputFieldStyle ? 150.0 : null,
                 ),
           ),
         ),
@@ -283,3 +334,4 @@ class GlassActionIcon extends ConsumerWidget {
     );
   }
 }
+

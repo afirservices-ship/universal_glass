@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:universal_glass/enums/glass_enums.dart';
-
-import 'toggle_types.dart';
 import 'physical_toggles.dart';
 import 'glass_toggle.dart';
 
@@ -50,9 +48,7 @@ class PhysicalToggleFactory {
     // TOGGLE DÉSACTIVÉ
     // =========================================================================
     if (!enabled) {
-      return IgnorePointer(
-        child: Opacity(opacity: 0.45, child: toggle),
-      );
+      return IgnorePointer(child: Opacity(opacity: 0.45, child: toggle));
     }
 
     return toggle;
@@ -63,14 +59,14 @@ class PhysicalToggleFactory {
   /// ==========================================================================
   static GlassToggleSize _mapSize(double? width, double? height, double? size) {
     // Si size donné en priorité
-    if (size!= null) {
+    if (size != null) {
       if (size <= 30) return GlassToggleSize.small;
       if (size <= 40) return GlassToggleSize.medium;
       return GlassToggleSize.large;
     }
 
     // Sinon on déduit via width/height
-    final h = height?? width?? 35;
+    final h = height ?? width ?? 35;
     if (h <= 30) return GlassToggleSize.small;
     if (h <= 38) return GlassToggleSize.medium;
     return GlassToggleSize.large;
@@ -101,8 +97,8 @@ class PhysicalToggleFactory {
           value: value,
           onChanged: onChanged,
           orientation: orientation,
-          width: width?? 48,
-          height: height?? 72,
+          width: width ?? 48,
+          height: height ?? 72,
         );
 
       // ========================================================================
@@ -113,8 +109,8 @@ class PhysicalToggleFactory {
           value: value,
           onChanged: onChanged,
           orientation: orientation,
-          width: width?? 48,
-          height: height?? 68,
+          width: width ?? 48,
+          height: height ?? 68,
         );
 
       // ========================================================================
@@ -125,7 +121,7 @@ class PhysicalToggleFactory {
           value: value,
           onChanged: onChanged,
           orientation: orientation,
-          size: size?? 70,
+          size: size ?? 70,
         );
 
       // ========================================================================
@@ -136,8 +132,8 @@ class PhysicalToggleFactory {
           value: value,
           onChanged: onChanged,
           orientation: orientation,
-          width: width?? 58,
-          height: height?? 58,
+          width: width ?? 58,
+          height: height ?? 58,
         );
 
       // ========================================================================
@@ -148,8 +144,8 @@ class PhysicalToggleFactory {
           value: value,
           onChanged: onChanged,
           orientation: orientation,
-          width: width?? 52,
-          height: height?? 75,
+          width: width ?? 52,
+          height: height ?? 75,
         );
 
       // ========================================================================
@@ -160,8 +156,8 @@ class PhysicalToggleFactory {
           value: value,
           onChanged: onChanged,
           orientation: orientation,
-          width: width?? 80,
-          height: height?? 32,
+          width: width ?? 80,
+          height: height ?? 32,
         );
 
       // ========================================================================

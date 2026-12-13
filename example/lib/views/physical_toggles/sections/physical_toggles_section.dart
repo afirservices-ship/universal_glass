@@ -170,7 +170,8 @@ class _PhysicalTogglesSectionState extends State<PhysicalTogglesSection> {
   //
   // ==========================================================================
   void _synchronizeValuesWithRegistry() {
-    for (final PhysicalToggleDefinition definition in PhysicalToggleRegistry.definitions) {
+    for (final PhysicalToggleDefinition definition
+        in PhysicalToggleRegistry.definitions) {
       _values.putIfAbsent(definition.id, () => false);
     }
   }
@@ -193,7 +194,8 @@ class _PhysicalTogglesSectionState extends State<PhysicalTogglesSection> {
         // ====================================================================
         // REGISTRY
         // ====================================================================
-        final List<PhysicalToggleDefinition> definitions = PhysicalToggleRegistry.definitions;
+        final List<PhysicalToggleDefinition> definitions =
+            PhysicalToggleRegistry.definitions;
 
         // ====================================================================
         // CONTENU
@@ -207,7 +209,8 @@ class _PhysicalTogglesSectionState extends State<PhysicalTogglesSection> {
             ControlPanelSectionTitle(
               theme: widget.theme,
               title: 'PHYSICAL CONTROLS',
-              description: 'Testez les interrupteurs et contrôles physiques de l’interface.',
+              description:
+                  'Testez les interrupteurs et contrôles physiques de l’interface.',
             ),
             const SizedBox(height: 18),
             // ==================================================================
@@ -246,7 +249,7 @@ class _PhysicalTogglesSectionState extends State<PhysicalTogglesSection> {
     // ==========================================================================
     // VALEUR COURANTE
     // ==========================================================================
-    final bool value = _values[id]?? false;
+    final bool value = _values[id] ?? false;
 
     // ==========================================================================
     // CALLBACK
@@ -267,7 +270,10 @@ class _PhysicalTogglesSectionState extends State<PhysicalTogglesSection> {
     // Elle ne connaît pas l'état global.
     //
     // ==========================================================================
-    final Widget toggle = definition.buildToggle(value: value, onChanged: onChanged);
+    final Widget toggle = definition.buildToggle(
+      value: value,
+      onChanged: onChanged,
+    );
 
     // ==========================================================================
     // ITEM

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -40,8 +39,7 @@ class GlassColorProvider extends ChangeNotifier {
   // CLÉS DE STOCKAGE
   // ==========================================================================
 
-  static const String _prefix =
-      'universal_glass_color_';
+  static const String _prefix = 'universal_glass_color_';
 
   // ==========================================================================
   // PALETTE
@@ -55,19 +53,15 @@ class GlassColorProvider extends ChangeNotifier {
   // CONSTRUCTEUR
   // ==========================================================================
 
-  GlassColorProvider({
-    GlassColorPalette? initialPalette,
-  }) : _palette =
-            initialPalette ??
-            GlassColorPalette.defaults();
+  GlassColorProvider({GlassColorPalette? initialPalette})
+    : _palette = initialPalette ?? GlassColorPalette.defaults();
 
   // ==========================================================================
   // INITIALISATION
   // ==========================================================================
 
   Future<void> load() async {
-    final SharedPreferences prefs =
-        await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
 
     _palette = _readPalette(prefs);
 
@@ -78,9 +72,7 @@ class GlassColorProvider extends ChangeNotifier {
   // CHANGER TOUTE LA PALETTE
   // ==========================================================================
 
-  Future<void> setPalette(
-    GlassColorPalette palette,
-  ) async {
+  Future<void> setPalette(GlassColorPalette palette) async {
     _palette = palette;
 
     notifyListeners();
@@ -92,36 +84,24 @@ class GlassColorProvider extends ChangeNotifier {
   // AQUA
   // ==========================================================================
 
-  Future<void> setAqua(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      aqua: color,
-    );
+  Future<void> setAqua(Color color) async {
+    _palette = _palette.copyWith(aqua: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setAquaLight(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      aquaLight: color,
-    );
+  Future<void> setAquaLight(Color color) async {
+    _palette = _palette.copyWith(aquaLight: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setAquaDark(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      aquaDark: color,
-    );
+  Future<void> setAquaDark(Color color) async {
+    _palette = _palette.copyWith(aquaDark: color);
 
     notifyListeners();
 
@@ -132,36 +112,24 @@ class GlassColorProvider extends ChangeNotifier {
   // CLASSIC
   // ==========================================================================
 
-  Future<void> setClassic(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      classic: color,
-    );
+  Future<void> setClassic(Color color) async {
+    _palette = _palette.copyWith(classic: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setClassicLight(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      classicLight: color,
-    );
+  Future<void> setClassicLight(Color color) async {
+    _palette = _palette.copyWith(classicLight: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setClassicDark(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      classicDark: color,
-    );
+  Future<void> setClassicDark(Color color) async {
+    _palette = _palette.copyWith(classicDark: color);
 
     notifyListeners();
 
@@ -172,24 +140,16 @@ class GlassColorProvider extends ChangeNotifier {
   // SURFACES
   // ==========================================================================
 
-  Future<void> setSurface(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      surface: color,
-    );
+  Future<void> setSurface(Color color) async {
+    _palette = _palette.copyWith(surface: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setSurfaceSecondary(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      surfaceSecondary: color,
-    );
+  Future<void> setSurfaceSecondary(Color color) async {
+    _palette = _palette.copyWith(surfaceSecondary: color);
 
     notifyListeners();
 
@@ -200,48 +160,32 @@ class GlassColorProvider extends ChangeNotifier {
   // TEXTE
   // ==========================================================================
 
-  Future<void> setTextPrimary(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      textPrimary: color,
-    );
+  Future<void> setTextPrimary(Color color) async {
+    _palette = _palette.copyWith(textPrimary: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setTextSecondary(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      textSecondary: color,
-    );
+  Future<void> setTextSecondary(Color color) async {
+    _palette = _palette.copyWith(textSecondary: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setTextTertiary(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      textTertiary: color,
-    );
+  Future<void> setTextTertiary(Color color) async {
+    _palette = _palette.copyWith(textTertiary: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setTextDisabled(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      textDisabled: color,
-    );
+  Future<void> setTextDisabled(Color color) async {
+    _palette = _palette.copyWith(textDisabled: color);
 
     notifyListeners();
 
@@ -252,12 +196,8 @@ class GlassColorProvider extends ChangeNotifier {
   // BORDER
   // ==========================================================================
 
-  Future<void> setBorder(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      border: color,
-    );
+  Future<void> setBorder(Color color) async {
+    _palette = _palette.copyWith(border: color);
 
     notifyListeners();
 
@@ -268,48 +208,32 @@ class GlassColorProvider extends ChangeNotifier {
   // ÉTATS
   // ==========================================================================
 
-  Future<void> setSuccess(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      success: color,
-    );
+  Future<void> setSuccess(Color color) async {
+    _palette = _palette.copyWith(success: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setWarning(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      warning: color,
-    );
+  Future<void> setWarning(Color color) async {
+    _palette = _palette.copyWith(warning: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setError(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      error: color,
-    );
+  Future<void> setError(Color color) async {
+    _palette = _palette.copyWith(error: color);
 
     notifyListeners();
 
     await _savePalette();
   }
 
-  Future<void> setInfo(
-    Color color,
-  ) async {
-    _palette = _palette.copyWith(
-      info: color,
-    );
+  Future<void> setInfo(Color color) async {
+    _palette = _palette.copyWith(info: color);
 
     notifyListeners();
 
@@ -321,8 +245,7 @@ class GlassColorProvider extends ChangeNotifier {
   // ==========================================================================
 
   Future<void> applyAquaPreset() async {
-    _palette =
-        GlassColorPalette.aquaPreset();
+    _palette = GlassColorPalette.aquaPreset();
 
     notifyListeners();
 
@@ -334,8 +257,7 @@ class GlassColorProvider extends ChangeNotifier {
   // ==========================================================================
 
   Future<void> applyClassicPreset() async {
-    _palette =
-        GlassColorPalette.classicPreset();
+    _palette = GlassColorPalette.classicPreset();
 
     notifyListeners();
 
@@ -347,22 +269,16 @@ class GlassColorProvider extends ChangeNotifier {
   // ==========================================================================
 
   Future<void> reset() async {
-    _palette =
-        GlassColorPalette.defaults();
+    _palette = GlassColorPalette.defaults();
 
     notifyListeners();
 
-    final SharedPreferences prefs =
-        await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    final keys =
-        prefs
-            .getKeys()
-            .where(
-              (key) =>
-                  key.startsWith(_prefix),
-            )
-            .toList();
+    final keys = prefs
+        .getKeys()
+        .where((key) => key.startsWith(_prefix))
+        .toList();
 
     for (final key in keys) {
       await prefs.remove(key);
@@ -374,28 +290,15 @@ class GlassColorProvider extends ChangeNotifier {
   // ==========================================================================
 
   Future<void> _savePalette() async {
-    final SharedPreferences prefs =
-        await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    await prefs.setInt(
-      '${_prefix}aqua',
-      _palette.aqua.toARGB32(),
-    );
+    await prefs.setInt('${_prefix}aqua', _palette.aqua.toARGB32());
 
-    await prefs.setInt(
-      '${_prefix}aquaLight',
-      _palette.aquaLight.toARGB32(),
-    );
+    await prefs.setInt('${_prefix}aquaLight', _palette.aquaLight.toARGB32());
 
-    await prefs.setInt(
-      '${_prefix}aquaDark',
-      _palette.aquaDark.toARGB32(),
-    );
+    await prefs.setInt('${_prefix}aquaDark', _palette.aquaDark.toARGB32());
 
-    await prefs.setInt(
-      '${_prefix}classic',
-      _palette.classic.toARGB32(),
-    );
+    await prefs.setInt('${_prefix}classic', _palette.classic.toARGB32());
 
     await prefs.setInt(
       '${_prefix}classicLight',
@@ -407,10 +310,7 @@ class GlassColorProvider extends ChangeNotifier {
       _palette.classicDark.toARGB32(),
     );
 
-    await prefs.setInt(
-      '${_prefix}surface',
-      _palette.surface.toARGB32(),
-    );
+    await prefs.setInt('${_prefix}surface', _palette.surface.toARGB32());
 
     await prefs.setInt(
       '${_prefix}surfaceSecondary',
@@ -437,84 +337,38 @@ class GlassColorProvider extends ChangeNotifier {
       _palette.textDisabled.toARGB32(),
     );
 
-    await prefs.setInt(
-      '${_prefix}border',
-      _palette.border.toARGB32(),
-    );
+    await prefs.setInt('${_prefix}border', _palette.border.toARGB32());
 
-    await prefs.setInt(
-      '${_prefix}success',
-      _palette.success.toARGB32(),
-    );
+    await prefs.setInt('${_prefix}success', _palette.success.toARGB32());
 
-    await prefs.setInt(
-      '${_prefix}warning',
-      _palette.warning.toARGB32(),
-    );
+    await prefs.setInt('${_prefix}warning', _palette.warning.toARGB32());
 
-    await prefs.setInt(
-      '${_prefix}error',
-      _palette.error.toARGB32(),
-    );
+    await prefs.setInt('${_prefix}error', _palette.error.toARGB32());
 
-    await prefs.setInt(
-      '${_prefix}info',
-      _palette.info.toARGB32(),
-    );
+    await prefs.setInt('${_prefix}info', _palette.info.toARGB32());
   }
 
   // ==========================================================================
   // LECTURE
   // ==========================================================================
 
-  GlassColorPalette _readPalette(
-    SharedPreferences prefs,
-  ) {
-    final GlassColorPalette defaults =
-        GlassColorPalette.defaults();
+  GlassColorPalette _readPalette(SharedPreferences prefs) {
+    final GlassColorPalette defaults = GlassColorPalette.defaults();
 
     return defaults.copyWith(
-      aqua: _readColor(
-        prefs,
-        'aqua',
-        defaults.aqua,
-      ),
+      aqua: _readColor(prefs, 'aqua', defaults.aqua),
 
-      aquaLight: _readColor(
-        prefs,
-        'aquaLight',
-        defaults.aquaLight,
-      ),
+      aquaLight: _readColor(prefs, 'aquaLight', defaults.aquaLight),
 
-      aquaDark: _readColor(
-        prefs,
-        'aquaDark',
-        defaults.aquaDark,
-      ),
+      aquaDark: _readColor(prefs, 'aquaDark', defaults.aquaDark),
 
-      classic: _readColor(
-        prefs,
-        'classic',
-        defaults.classic,
-      ),
+      classic: _readColor(prefs, 'classic', defaults.classic),
 
-      classicLight: _readColor(
-        prefs,
-        'classicLight',
-        defaults.classicLight,
-      ),
+      classicLight: _readColor(prefs, 'classicLight', defaults.classicLight),
 
-      classicDark: _readColor(
-        prefs,
-        'classicDark',
-        defaults.classicDark,
-      ),
+      classicDark: _readColor(prefs, 'classicDark', defaults.classicDark),
 
-      surface: _readColor(
-        prefs,
-        'surface',
-        defaults.surface,
-      ),
+      surface: _readColor(prefs, 'surface', defaults.surface),
 
       surfaceSecondary: _readColor(
         prefs,
@@ -522,59 +376,23 @@ class GlassColorProvider extends ChangeNotifier {
         defaults.surfaceSecondary,
       ),
 
-      textPrimary: _readColor(
-        prefs,
-        'textPrimary',
-        defaults.textPrimary,
-      ),
+      textPrimary: _readColor(prefs, 'textPrimary', defaults.textPrimary),
 
-      textSecondary: _readColor(
-        prefs,
-        'textSecondary',
-        defaults.textSecondary,
-      ),
+      textSecondary: _readColor(prefs, 'textSecondary', defaults.textSecondary),
 
-      textTertiary: _readColor(
-        prefs,
-        'textTertiary',
-        defaults.textTertiary,
-      ),
+      textTertiary: _readColor(prefs, 'textTertiary', defaults.textTertiary),
 
-      textDisabled: _readColor(
-        prefs,
-        'textDisabled',
-        defaults.textDisabled,
-      ),
+      textDisabled: _readColor(prefs, 'textDisabled', defaults.textDisabled),
 
-      border: _readColor(
-        prefs,
-        'border',
-        defaults.border,
-      ),
+      border: _readColor(prefs, 'border', defaults.border),
 
-      success: _readColor(
-        prefs,
-        'success',
-        defaults.success,
-      ),
+      success: _readColor(prefs, 'success', defaults.success),
 
-      warning: _readColor(
-        prefs,
-        'warning',
-        defaults.warning,
-      ),
+      warning: _readColor(prefs, 'warning', defaults.warning),
 
-      error: _readColor(
-        prefs,
-        'error',
-        defaults.error,
-      ),
+      error: _readColor(prefs, 'error', defaults.error),
 
-      info: _readColor(
-        prefs,
-        'info',
-        defaults.info,
-      ),
+      info: _readColor(prefs, 'info', defaults.info),
     );
   }
 
@@ -582,15 +400,8 @@ class GlassColorProvider extends ChangeNotifier {
   // READ COLOR
   // ==========================================================================
 
-  Color _readColor(
-    SharedPreferences prefs,
-    String name,
-    Color fallback,
-  ) {
-    final int? value =
-        prefs.getInt(
-      '$_prefix$name',
-    );
+  Color _readColor(SharedPreferences prefs, String name, Color fallback) {
+    final int? value = prefs.getInt('$_prefix$name');
 
     if (value == null) {
       return fallback;

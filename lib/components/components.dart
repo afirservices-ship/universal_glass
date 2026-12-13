@@ -30,7 +30,6 @@ export 'forms/glass_form.dart';
 export 'forms/glass_form_actions.dart';
 export 'forms/glass_form_section.dart';
 
-
 // ============================================================================
 // INPUTS
 // ============================================================================
@@ -97,7 +96,7 @@ export 'panel_header.dart';
 //
 // ============================================================================
 
-export 'glass_breaker_switch.dart';
+export 'toggle/glass_breaker_switch.dart';
 
 // ============================================================================
 // TOGGLES PHYSIQUES

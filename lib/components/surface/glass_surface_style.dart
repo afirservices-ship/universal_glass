@@ -29,8 +29,7 @@ class GlassSurfaceStyle {
 
   /// Surface totalement ou fortement opaque.
   bool get isOpaque =>
-      style == GlassStyle.opaqueHeavy ||
-      style == GlassStyle.opaqueMat;
+      style == GlassStyle.opaqueHeavy || style == GlassStyle.opaqueMat;
 
   /// Surface opaque avec dégradé.
   bool get isGradientOpaque => style == GlassStyle.gradientOpaque;
@@ -52,9 +51,7 @@ class GlassSurfaceStyle {
   /// Indique si le style participe au système Glass.
   ///
   /// Classic SB reste exclu du vrai Glass.
-  bool get isGlass =>
-      isTransparentTinted ||
-      style == GlassStyle.custom;
+  bool get isGlass => isTransparentTinted || style == GlassStyle.custom;
 
   // ===========================================================================
   // ALPHA DE BASE
@@ -113,16 +110,19 @@ class GlassSurfaceStyle {
   ///
   /// Les éléments flottants et structurels sont volontairement
   /// plus denses que les cartes ordinaires.
+  ///
+  /// FIX FIELD/NOTCH: field doit être beaucoup plus dense pour que
+  /// le fond du label flottant (notch) soit opaque et masque la bordure.
   double getRoleAlphaMultiplier(GlassSurfaceRole role) {
     switch (role) {
       case GlassSurfaceRole.card:
         return 1.0;
 
       case GlassSurfaceRole.field:
-        return 1.10;
+        return 2.8; // FIX: 1.10 -> 2.8 pour notch opaque
 
       case GlassSurfaceRole.panel:
-        return 1.20;
+        return 2.80;
 
       case GlassSurfaceRole.header:
         return 1.25;
@@ -145,8 +145,8 @@ class GlassSurfaceStyle {
       case GlassSurfaceRole.menu:
         return 1.50;
 
-        case GlassSurfaceRole.appBar:
-         return 1.27;
+      case GlassSurfaceRole.appBar:
+        return 1.27;
     }
   }
 
@@ -157,11 +157,10 @@ class GlassSurfaceStyle {
   }) {
     final double roleMultiplier = getRoleAlphaMultiplier(role);
 
-    return (
-      baseAlpha *
-      roleMultiplier *
-      surfaceOpacity.clamp(0.0, 1.0)
-    ).clamp(0.0, 1.0);
+    return (baseAlpha * roleMultiplier * surfaceOpacity.clamp(0.0, 1.0)).clamp(
+      0.0,
+      1.0,
+    );
   }
 
   // ===========================================================================
@@ -178,7 +177,7 @@ class GlassSurfaceStyle {
         return 0.85;
 
       case GlassSurfaceRole.panel:
-        return 1.10;
+        return 2.10;
 
       case GlassSurfaceRole.header:
         return 1.15;
@@ -201,8 +200,8 @@ class GlassSurfaceStyle {
       case GlassSurfaceRole.menu:
         return 1.25;
 
-        case GlassSurfaceRole.appBar:
-         return 1.00;
+      case GlassSurfaceRole.appBar:
+        return 1.00;
     }
   }
 
@@ -224,19 +223,15 @@ class GlassSurfaceStyle {
       return 0.0;
     }
 
-    final double themeBlur =
-        theme.effectiveBlur.clamp(0.0, 100.0);
+    final double themeBlur = theme.effectiveBlur.clamp(0.0, 100.0);
 
     if (themeBlur <= 0.0) {
       return 0.0;
     }
 
-    final double multiplier =
-        getRoleBlurMultiplier(role);
+    final double multiplier = getRoleBlurMultiplier(role);
 
-    return (
-      themeBlur * multiplier
-    ).clamp(0.0, 100.0);
+    return (themeBlur * multiplier).clamp(0.0, 100.0);
   }
 
   // ===========================================================================
@@ -253,7 +248,7 @@ class GlassSurfaceStyle {
         return 0.75;
 
       case GlassSurfaceRole.panel:
-        return 1.0;
+        return 2.0;
 
       case GlassSurfaceRole.header:
         return 0.90;
@@ -276,8 +271,8 @@ class GlassSurfaceStyle {
       case GlassSurfaceRole.menu:
         return 0.75;
 
-        case GlassSurfaceRole.appBar:
-         return 0.53;
+      case GlassSurfaceRole.appBar:
+        return 0.53;
     }
   }
 
@@ -293,19 +288,15 @@ class GlassSurfaceStyle {
       return 0.0;
     }
 
-    final double themeNoise =
-        theme.effectiveNoise.clamp(0.0, 1.0);
+    final double themeNoise = theme.effectiveNoise.clamp(0.0, 1.0);
 
     if (themeNoise <= 0.0) {
       return 0.0;
     }
 
-    final double multiplier =
-        getRoleNoiseMultiplier(role);
+    final double multiplier = getRoleNoiseMultiplier(role);
 
-    return (
-      themeNoise * multiplier
-    ).clamp(0.0, 1.0);
+    return (themeNoise * multiplier).clamp(0.0, 1.0);
   }
 
   // ===========================================================================
@@ -328,7 +319,7 @@ class GlassSurfaceStyle {
         return 0.75;
 
       case GlassSurfaceRole.panel:
-        return 1.10;
+        return 2.10;
 
       case GlassSurfaceRole.header:
         return 1.10;
@@ -351,8 +342,8 @@ class GlassSurfaceStyle {
       case GlassSurfaceRole.menu:
         return 1.25;
 
-        case GlassSurfaceRole.appBar:
-         return 1.00;
+      case GlassSurfaceRole.appBar:
+        return 1.00;
     }
   }
 
@@ -396,8 +387,8 @@ class GlassSurfaceStyle {
       case GlassSurfaceRole.menu:
         return 1.25;
 
-        case GlassSurfaceRole.appBar:
-         return 1.00;
+      case GlassSurfaceRole.appBar:
+        return 1.00;
     }
   }
 
@@ -437,19 +428,13 @@ class GlassSurfaceStyle {
       return padding;
     }
 
-    final double screenWidth =
-        MediaQuery.sizeOf(context).width;
+    final double screenWidth = MediaQuery.sizeOf(context).width;
 
-    final bool isSmallMobile =
-        screenWidth < 375.0;
+    final bool isSmallMobile = screenWidth < 375.0;
 
     return EdgeInsets.symmetric(
-      horizontal: isSmallMobile
-          ? horizontalPadding * 0.6
-          : horizontalPadding,
-      vertical: isSmallMobile
-          ? verticalPadding * 0.6
-          : verticalPadding,
+      horizontal: isSmallMobile ? horizontalPadding * 0.6 : horizontalPadding,
+      vertical: isSmallMobile ? verticalPadding * 0.6 : verticalPadding,
     );
   }
 
@@ -463,20 +448,14 @@ class GlassSurfaceStyle {
   bool get hasAnimatedGradient => false;
 
   /// Indique si le hover peut être animé.
-  bool shouldAnimateHover({
-    required bool liftOnHover,
-    required bool enabled,
-  }) {
+  bool shouldAnimateHover({required bool liftOnHover, required bool enabled}) {
     if (!liftOnHover || !enabled) {
       return false;
     }
 
     // Les surfaces opaques et Classic SB ne participent
     // pas au comportement de hover du vrai Glass.
-    if (isOpaque ||
-        isGradientOpaque ||
-        isCustomGradient ||
-        isClassicSb) {
+    if (isOpaque || isGradientOpaque || isCustomGradient || isClassicSb) {
       return false;
     }
 

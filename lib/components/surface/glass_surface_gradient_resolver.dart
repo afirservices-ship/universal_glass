@@ -10,10 +10,7 @@ class GlassGradientResolution {
   final List<Color> colors;
   final List<double>? stops;
 
-  const GlassGradientResolution({
-    required this.colors,
-    this.stops,
-  });
+  const GlassGradientResolution({required this.colors, this.stops});
 }
 
 class GlassSurfaceGradientResolver {
@@ -38,8 +35,7 @@ class GlassSurfaceGradientResolver {
     required List<Color>? loadedGradient,
     required List<Color> Function() originalResolver,
   }) {
-    final List<Color> colors =
-        GlassSurfaceGradient.resolve(
+    final List<Color> colors = GlassSurfaceGradient.resolve(
       style: style,
       useAquaStyle: useAquaStyle,
       baseAlpha: baseAlpha,
@@ -62,8 +58,7 @@ class GlassSurfaceGradientResolver {
   static GlassGradientResolution resolveOriginal({
     required List<Color> Function() originalResolver,
   }) {
-    final List<Color> colors =
-        originalResolver();
+    final List<Color> colors = originalResolver();
 
     return GlassGradientResolution(
       colors: List<Color>.from(colors),

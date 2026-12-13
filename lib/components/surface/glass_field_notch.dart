@@ -1,82 +1,12 @@
-
 import 'package:flutter/material.dart';
 
-/// ============================================================================
-/// GLASS FIELD NOTCH
-/// ============================================================================
-///
-/// Composant visuel utilisé par les champs Universal Glass.
-///
-/// RESPONSABILITÉS
-///
-/// - dessiner visuellement l'encoche du label flottant ;
-/// - dessiner le fond situé sous le label ;
-/// - dessiner la bordure spécifique à l'encoche ;
-/// - rester totalement indépendant du hit-test ;
-/// - ne jamais clipper le TextField/TextFormField.
-///
-/// IMPORTANT
-///
-/// Ce composant ne constitue PAS une surface Glass.
-///
-/// La surface reste entièrement gérée par [GlassSurfaceContainer].
-///
-/// Le notch est simplement superposé à la surface lorsque le label flotte.
-///
-/// Architecture :
-///
-/// Stack(
-///   clipBehavior: Clip.none,
-///   children: [
-///     GlassSurfaceContainer(...),
-///
-///     if (isFloating)
-///       GlassFieldNotch(...),
-///
-///     if (isFloating)
-///       Positioned(
-///         ...,
-///         child: IgnorePointer(
-///           child: label,
-///         ),
-///       ),
-///   ],
-/// )
-///
-/// Le notch ne doit donc jamais être utilisé comme ClipPath autour
-/// du TextField.
-///
-/// ============================================================================
-
 class GlassFieldNotch extends StatelessWidget {
-  /// Position horizontale de début du notch.
   final double notchStart;
-
-  /// Largeur du notch.
   final double notchWidth;
-
-  /// Couleur de remplissage du notch.
-  ///
-  /// Cette couleur correspond au fond visuel situé directement sous
-  /// le label flottant.
   final Color color;
-
-  /// Couleur de la bordure du notch.
   final Color borderColor;
-
-  /// Épaisseur de la bordure du notch.
   final double borderWidth;
-
-  /// Rayon de la surface du champ.
-  ///
-  /// Conservé dans l'API afin que la géométrie du notch reste synchronisée
-  /// avec celle du champ et puisse évoluer ultérieurement.
-  ///
-  /// Le painter actuel n'en dépend pas directement car le notch est une
-  /// géométrie locale située au sommet du champ.
   final BorderRadius borderRadius;
-
-  /// Indique si le notch doit être affiché.
   final bool visible;
 
   const GlassFieldNotch({
@@ -92,13 +22,10 @@ class GlassFieldNotch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!visible) {
-      return const SizedBox.shrink();
-    }
+    if (!visible) return const SizedBox.shrink();
 
     return Positioned.fill(
       child: IgnorePointer(
-        ignoring: true,
         child: CustomPaint(
           painter: GlassFieldNotchPainter(
             notchStart: notchStart,
@@ -113,36 +40,6 @@ class GlassFieldNotch extends StatelessWidget {
     );
   }
 }
-
-/// ============================================================================
-/// GLASS FIELD NOTCH PAINTER
-/// ============================================================================
-///
-/// Painter purement visuel du notch.
-///
-/// Le painter :
-///
-/// - ne reçoit aucun controller ;
-/// - ne connaît aucun TextField ;
-/// - ne connaît aucun état de focus ;
-/// - ne connaît pas Riverpod ;
-/// - ne connaît pas GlassSurfaceRenderer.
-///
-/// Il reçoit uniquement les paramètres graphiques nécessaires.
-///
-/// Le notch est dessiné au-dessus de la surface existante.
-///
-/// Il ne découpe donc jamais la surface et n'interfère pas avec :
-///
-/// - le TextField ;
-/// - le TextFormField ;
-/// - le curseur ;
-/// - la sélection ;
-/// - le clavier ;
-/// - le premier clic ;
-/// - le hit-test.
-///
-/// ============================================================================
 
 class GlassFieldNotchPainter extends CustomPainter {
   final double notchStart;
@@ -161,299 +58,120 @@ class GlassFieldNotchPainter extends CustomPainter {
     required this.borderRadius,
   });
 
-  // --------------------------------------------------------------------------
-  // CONSTANTES DE GÉOMÉTRIE
-  // --------------------------------------------------------------------------
-
-  /// Profondeur verticale du notch.
-  static const double notchDepth = 6.0;
-
-  /// Rayon des extrémités du notch.
-  static const double notchRadius = 4.0;
-
-  /// Petit décalage permettant d'aligner le notch avec la bordure.
+  static const double notchDepth = 12.0;
+  static const double notchRadius = 6.0;
   static const double notchInset = 2.0;
 
-  // --------------------------------------------------------------------------
-  // GÉOMÉTRIE COMMUNE
-  // --------------------------------------------------------------------------
-  //
-  // Le calcul start/end est partagé par le remplissage et la bordure.
-  //
-  // Cela garantit que les deux chemins utilisent exactement la même
-  // géométrie.
-  // --------------------------------------------------------------------------
-
-  _NotchGeometry _getGeometry(Size size) {
-    if (size.width <= 0) {
-      return const _NotchGeometry(
-        start: 0,
-        end: 0,
-      );
-    }
-
-    final double minX = notchRadius;
-    final double maxX = size.width - notchRadius;
-
-    final double start = (notchStart + notchInset).clamp(
-      minX,
-      maxX,
-    );
-
-    final double safeWidth = notchWidth.clamp(
-      0.0,
-      size.width,
-    );
-
-    final double end = (start + safeWidth).clamp(
-      start + notchRadius,
-      maxX,
-    );
-
-    return _NotchGeometry(
-      start: start,
-      end: end,
-    );
+  // Augmente légèrement l'opacité de la couleur d'origine pour améliorer le contraste du fond
+  Color get _enhancedColor {
+    // ignore: deprecated_member_use
+    final double targetOpacity = (color.a + 0.15).clamp(0.0, 1.0).toDouble();
+    return color.withValues(alpha: targetOpacity);
   }
 
-  // --------------------------------------------------------------------------
-  // NOTCH PATH
-  // --------------------------------------------------------------------------
+  _NotchGeometry _getGeometry(Size size) {
+    if (size.width <= 0) return const _NotchGeometry(start: 0, end: 0);
+    final double minX = notchRadius;
+    final double maxX = size.width - notchRadius;
+    final double start = (notchStart + notchInset).clamp(minX, maxX);
+    final double safeWidth = notchWidth.clamp(0.0, size.width);
+    final double end = (start + safeWidth).clamp(start + notchRadius, maxX);
+    return _NotchGeometry(start: start, end: end);
+  }
 
-  Path _buildNotchPath(Size size) {
-    final _NotchGeometry geometry = _getGeometry(size);
+  // TRACÉ DE LA BORDURE (Ligne ouverte vers le haut)
+  Path _buildBorderPath(Size size) {
+    final geometry = _getGeometry(size);
+    final start = geometry.start;
+    final end = geometry.end;
 
-    final double start = geometry.start;
-    final double end = geometry.end;
+    final double effectiveDepth = notchDepth.clamp(0.0, double.infinity);
+    final double effectiveRadius = notchRadius.clamp(0.0, effectiveDepth);
 
-    final Path path = Path();
+    return Path()
+      ..moveTo(start - effectiveRadius, 0)
+      ..quadraticBezierTo(start, 0, start, -effectiveRadius)
+      ..lineTo(start, -effectiveDepth + effectiveRadius)
+      ..quadraticBezierTo(
+        start,
+        -effectiveDepth,
+        start + effectiveRadius,
+        -effectiveDepth,
+      )
+      ..lineTo(end - effectiveRadius, -effectiveDepth)
+      ..quadraticBezierTo(
+        end,
+        -effectiveDepth,
+        end,
+        -effectiveDepth + effectiveRadius,
+      )
+      ..lineTo(end, -effectiveRadius)
+      ..quadraticBezierTo(end, 0, end + effectiveRadius, 0);
+  }
 
-    // ------------------------------------------------------------------------
-    // DÉBUT DU NOTCH
-    // ------------------------------------------------------------------------
+  // TRACÉ DU FOND (Fermé au ras du haut du champ)
+  Path _buildBackgroundPath(Size size) {
+    final geometry = _getGeometry(size);
+    final path = _buildBorderPath(size);
 
-    path.moveTo(
-      start - notchRadius,
-      0,
-    );
+    // Le masque descend d'un pixel pour mordre proprement sur la ligne du dessous
+    const double cutDepth = 1.0;
 
-    path.quadraticBezierTo(
-      start,
-      0,
-      start,
-      notchRadius,
-    );
-
-    // ------------------------------------------------------------------------
-    // DESCENTE
-    // ------------------------------------------------------------------------
-
-    path.lineTo(
-      start,
-      notchDepth - notchRadius,
-    );
-
-    path.quadraticBezierTo(
-      start,
-      notchDepth,
-      start + notchRadius,
-      notchDepth,
-    );
-
-    // ------------------------------------------------------------------------
-    // FOND DU NOTCH
-    // ------------------------------------------------------------------------
-
-    path.lineTo(
-      end - notchRadius,
-      notchDepth,
-    );
-
-    // ------------------------------------------------------------------------
-    // REMONTÉE
-    // ------------------------------------------------------------------------
-
-    path.quadraticBezierTo(
-      end,
-      notchDepth,
-      end,
-      notchDepth - notchRadius,
-    );
-
-    path.lineTo(
-      end,
-      notchRadius,
-    );
-
-    // ------------------------------------------------------------------------
-    // FIN DU NOTCH
-    // ------------------------------------------------------------------------
-
-    path.quadraticBezierTo(
-      end,
-      0,
-      end + notchRadius,
-      0,
-    );
-
+    path.lineTo(geometry.end + notchRadius, cutDepth);
+    path.lineTo(geometry.start - notchRadius, cutDepth);
     path.close();
 
     return path;
   }
 
-  // --------------------------------------------------------------------------
-  // BORDER PATH
-  // --------------------------------------------------------------------------
-  //
-  // Même géométrie que le notch, mais sans fermeture.
-  //
-  // Le chemin commence et se termine sur la bordure supérieure du champ.
-  //
-  // --------------------------------------------------------------------------
-
-  Path _buildBorderPath(Size size) {
-    final _NotchGeometry geometry = _getGeometry(size);
-
-    final double start = geometry.start;
-    final double end = geometry.end;
-
-    final Path path = Path();
-
-    // ------------------------------------------------------------------------
-    // DÉBUT
-    // ------------------------------------------------------------------------
-
-    path.moveTo(
-      start - notchRadius,
-      0,
-    );
-
-    path.quadraticBezierTo(
-      start,
-      0,
-      start,
-      notchRadius,
-    );
-
-    // ------------------------------------------------------------------------
-    // DESCENTE
-    // ------------------------------------------------------------------------
-
-    path.lineTo(
-      start,
-      notchDepth - notchRadius,
-    );
-
-    path.quadraticBezierTo(
-      start,
-      notchDepth,
-      start + notchRadius,
-      notchDepth,
-    );
-
-    // ------------------------------------------------------------------------
-    // FOND
-    // ------------------------------------------------------------------------
-
-    path.lineTo(
-      end - notchRadius,
-      notchDepth,
-    );
-
-    // ------------------------------------------------------------------------
-    // REMONTÉE
-    // ------------------------------------------------------------------------
-
-    path.quadraticBezierTo(
-      end,
-      notchDepth,
-      end,
-      notchDepth - notchRadius,
-    );
-
-    path.lineTo(
-      end,
-      notchRadius,
-    );
-
-    // ------------------------------------------------------------------------
-    // FIN
-    // ------------------------------------------------------------------------
-
-    path.quadraticBezierTo(
-      end,
-      0,
-      end + notchRadius,
-      0,
-    );
-
-    return path;
-  }
-
-  // --------------------------------------------------------------------------
-  // PAINT
-  // --------------------------------------------------------------------------
-
   @override
-  void paint(
-    Canvas canvas,
-    Size size,
-  ) {
-    if (size.width <= 0 || size.height <= 0) {
-      return;
-    }
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
 
-    // ------------------------------------------------------------------------
-    // FOND
-    // ------------------------------------------------------------------------
+    final backgroundPath = _buildBackgroundPath(size);
 
-    final Path notchPath = _buildNotchPath(size);
+    // On isole le dessin dans un calque pour appliquer le masque d'effacement sans impacter le fond général
+    canvas.saveLayer(
+      Rect.fromLTWH(
+        0,
+        -notchDepth - 5,
+        size.width,
+        size.height + notchDepth + 5,
+      ),
+      Paint(),
+    );
 
-    final Paint backgroundPaint = Paint()
+    // ÉTAPE 1 : Effacer la ligne du champ de texte située juste en dessous
+    final eraserPaint = Paint()
       ..style = PaintingStyle.fill
-      ..color = color;
+      ..blendMode = BlendMode.clear;
+    canvas.drawPath(backgroundPath, eraserPaint);
 
-    canvas.drawPath(
-      notchPath,
-      backgroundPaint,
-    );
+    // ÉTAPE 2 : Dessiner le fond avec l'opacité légèrement augmentée
+    final backgroundPaint = Paint()
+      ..style = PaintingStyle.fill
+      ..color = _enhancedColor; // <- Utilise la couleur optimisée
+    canvas.drawPath(backgroundPath, backgroundPaint);
 
-    // ------------------------------------------------------------------------
-    // BORDURE
-    // ------------------------------------------------------------------------
+    canvas.restore();
 
-    final double safeBorderWidth = borderWidth.clamp(
-      0.0,
-      20.0,
-    );
+    // ÉTAPE 3 : DESSIN DE LA BORDURE DE L'ENCOCHE
+    final safeBorderWidth = borderWidth.clamp(0.0, 20.0);
+    if (safeBorderWidth <= 0.0) return;
 
-    if (safeBorderWidth <= 0.0) {
-      return;
-    }
-
-    final Path borderPath = _buildBorderPath(size);
-
-    final Paint borderPaint = Paint()
+    final borderPath = _buildBorderPath(size);
+    final borderPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = safeBorderWidth
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..color = borderColor;
 
-    canvas.drawPath(
-      borderPath,
-      borderPaint,
-    );
+    canvas.drawPath(borderPath, borderPaint);
   }
 
-  // --------------------------------------------------------------------------
-  // REPAINT
-  // --------------------------------------------------------------------------
-
   @override
-  bool shouldRepaint(
-    covariant GlassFieldNotchPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant GlassFieldNotchPainter oldDelegate) {
     return oldDelegate.notchStart != notchStart ||
         oldDelegate.notchWidth != notchWidth ||
         oldDelegate.color != color ||
@@ -461,35 +179,10 @@ class GlassFieldNotchPainter extends CustomPainter {
         oldDelegate.borderWidth != borderWidth ||
         oldDelegate.borderRadius != borderRadius;
   }
-
-  // --------------------------------------------------------------------------
-  // SEMANTICS
-  // --------------------------------------------------------------------------
-
-  @override
-  bool shouldRebuildSemantics(
-    covariant GlassFieldNotchPainter oldDelegate,
-  ) {
-    return false;
-  }
 }
-
-/// ============================================================================
-/// NOTCH GEOMETRY
-/// ============================================================================
-///
-/// Géométrie normalisée du notch.
-///
-/// Permet au chemin de remplissage et au chemin de bordure de partager
-/// exactement les mêmes coordonnées.
-/// ============================================================================
 
 class _NotchGeometry {
   final double start;
   final double end;
-
-  const _NotchGeometry({
-    required this.start,
-    required this.end,
-  });
+  const _NotchGeometry({required this.start, required this.end});
 }

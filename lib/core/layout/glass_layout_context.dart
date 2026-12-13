@@ -8,14 +8,6 @@ import 'package:universal_glass/theme/glass_effects.dart';
 import 'package:universal_glass/theme/glass_scale_engine.dart';
 import 'package:universal_glass/utils/glass_input_decoration.dart';
 
-enum GlassScreenSize {
-  smallMobile,
-  mobile,
-  tablet,
-  desktop,
-  largeDesktop,
-}
-
 @immutable
 class GlassLayoutContext {
   final GlassThemeState theme;
@@ -77,97 +69,86 @@ class GlassLayoutContext {
 
   /// Couleur de focus adaptée au style courant.
   Color get focusColor {
-    return theme.useAquaStyle
-        ? Colors.cyanAccent
-        : Colors.orangeAccent;
+    return theme.useAquaStyle ? Colors.cyanAccent : Colors.orangeAccent;
   }
 
-/// ==========================================================================
-/// INPUT DECORATION
-/// ==========================================================================
-///
-/// Résout la décoration visuelle commune aux champs Glass.
-///
-/// Le composant de champ reste responsable de son comportement
-/// (FocusNode, controller, validation, etc.).
-///
-/// Le contexte reste responsable de la résolution visuelle :
-///
-/// - couleur de focus ;
-/// - opacité ;
-/// - bordure ;
-/// - rayon ;
-/// - typographie.
-///
-/// Ainsi tous les champs utilisent la même source de vérité.
-/// ==========================================================================
+  /// ==========================================================================
+  /// INPUT DECORATION
+  /// ==========================================================================
+  ///
+  /// Résout la décoration visuelle commune aux champs Glass.
+  ///
+  /// Le composant de champ reste responsable de son comportement
+  /// (FocusNode, controller, validation, etc.).
+  ///
+  /// Le contexte reste responsable de la résolution visuelle :
+  ///
+  /// - couleur de focus ;
+  /// - opacité ;
+  /// - bordure ;
+  /// - rayon ;
+  /// - typographie.
+  ///
+  /// Ainsi tous les champs utilisent la même source de vérité.
+  /// ==========================================================================
 
-GlassInputDecoration inputDecoration({
-  bool hasError = false,
-  bool isFocused = false,
-}) {
-  // ------------------------------------------------------------------------
-  // COULEUR DE FOCUS
-  // ------------------------------------------------------------------------
+  GlassInputDecoration inputDecoration({
+    bool hasError = false,
+    bool isFocused = false,
+  }) {
+    // ------------------------------------------------------------------------
+    // COULEUR DE FOCUS
+    // ------------------------------------------------------------------------
 
-  final Color focus = focusColor;
+    final Color focus = focusColor;
 
-  // ------------------------------------------------------------------------
-  // OPACITÉ DE BASE
-  // ------------------------------------------------------------------------
+    // ------------------------------------------------------------------------
+    // OPACITÉ DE BASE
+    // ------------------------------------------------------------------------
 
-  final double baseOpacity =
-      theme.effectiveBlur > 25.0
-          ? 0.12
-          : 0.18;
+    final double baseOpacity = theme.effectiveBlur > 25.0 ? 0.12 : 0.18;
 
-  final double backgroundOpacity =
-      isFocused
-          ? (baseOpacity + 0.10).clamp(0.0, 1.0).toDouble()
-          : baseOpacity;
+    final double backgroundOpacity = isFocused
+        ? (baseOpacity + 0.10).clamp(0.0, 1.0).toDouble()
+        : baseOpacity;
 
-  // ------------------------------------------------------------------------
-  // BORDURE NORMALE / ERREUR
-  // ------------------------------------------------------------------------
+    // ------------------------------------------------------------------------
+    // BORDURE NORMALE / ERREUR
+    // ------------------------------------------------------------------------
 
-  final Color borderColor =
-      hasError
-          ? Colors.redAccent.withValues(alpha: 0.60)
-          : Colors.white.withValues(alpha: 0.12);
+    final Color borderColor = hasError
+        ? Colors.redAccent.withValues(alpha: 0.60)
+        : Colors.white.withValues(alpha: 0.12);
 
-  // ------------------------------------------------------------------------
-  // BORDURE FOCUS / ERREUR
-  // ------------------------------------------------------------------------
+    // ------------------------------------------------------------------------
+    // BORDURE FOCUS / ERREUR
+    // ------------------------------------------------------------------------
 
-  final Color focusBorderColor =
-      hasError
-          ? Colors.redAccent
-          : focus.withValues(alpha: 0.80);
+    final Color focusBorderColor = hasError
+        ? Colors.redAccent
+        : focus.withValues(alpha: 0.80);
 
-  // ------------------------------------------------------------------------
-  // DÉCORATION
-  // ------------------------------------------------------------------------
+    // ------------------------------------------------------------------------
+    // DÉCORATION
+    // ------------------------------------------------------------------------
 
-  return GlassInputDecoration(
-    color: theme.useAquaStyle
-        ? focus.withValues(alpha: 0.06)
-        : Colors.white.withValues(alpha: 0.04),
-    backgroundOpacity: backgroundOpacity,
-    focusOpacity:
-        (baseOpacity + 0.14).clamp(0.0, 1.0).toDouble(),
-    borderColor: borderColor,
-    focusBorderColor: focusBorderColor,
-    errorColor: Colors.redAccent,
-    borderWidth: 1.0,
-    focusBorderWidth: 1.3,
-    errorBorderWidth: 1.6,
-    borderRadius: isSmallMobile
-        ? 14.0
-        : 16.0,
-    fontSize: 15.0,
-    fontWeight: FontWeight.w600,
-  );
-}
+    return GlassInputDecoration(
+      color: theme.useAquaStyle
+          ? focus.withValues(alpha: 0.06)
+          : Colors.white.withValues(alpha: 0.04),
+      backgroundOpacity: backgroundOpacity,
+      focusOpacity: (baseOpacity + 0.14).clamp(0.0, 1.0).toDouble(),
+      borderColor: borderColor,
+      focusBorderColor: focusBorderColor,
+      errorColor: Colors.redAccent,
+      borderWidth: 1.0,
+      focusBorderWidth: 1.3,
+      errorBorderWidth: 1.6,
+      borderRadius: isSmallMobile ? 14.0 : 16.0,
+      fontSize: 15.0,
+      fontWeight: FontWeight.w600,
+    );
+  }
 
   // ===========================================================================
   // DENSITY
@@ -213,30 +194,22 @@ GlassInputDecoration inputDecoration({
 
   /// Espacement responsive + scaling.
   double spacing(double value) {
-    return scale.size(
-      value * display.spacingFactor,
-    );
+    return scale.size(value * display.spacingFactor);
   }
 
   /// Hauteur responsive d'un contrôle.
   double controlHeight(double value) {
-    return scale.size(
-      value * display.controlHeightFactor,
-    );
+    return scale.size(value * display.controlHeightFactor);
   }
 
   /// Rayon responsive.
   double radius(double value) {
-    return scale.radius(
-      value * display.borderRadiusFactor,
-    );
+    return scale.radius(value * display.borderRadiusFactor);
   }
 
   /// Taille de police responsive.
   double fontSize(double value) {
-    return scale.font(
-      value * display.fontSizeFactor,
-    );
+    return scale.font(value * display.fontSizeFactor);
   }
 
   // ===========================================================================
@@ -244,17 +217,10 @@ GlassInputDecoration inputDecoration({
   // ===========================================================================
 
   /// Padding horizontal + vertical adapté à la densité et au zoom.
-  EdgeInsets padding({
-    double horizontal = 0.0,
-    double vertical = 0.0,
-  }) {
+  EdgeInsets padding({double horizontal = 0.0, double vertical = 0.0}) {
     return EdgeInsets.symmetric(
-      horizontal: scale.size(
-        horizontal * display.spacingFactor,
-      ),
-      vertical: scale.size(
-        vertical * display.spacingFactor,
-      ),
+      horizontal: scale.size(horizontal * display.spacingFactor),
+      vertical: scale.size(vertical * display.spacingFactor),
     );
   }
 
@@ -266,41 +232,25 @@ GlassInputDecoration inputDecoration({
     double bottom = 0.0,
   }) {
     return EdgeInsets.only(
-      left: scale.size(
-        left * display.spacingFactor,
-      ),
-      top: scale.size(
-        top * display.spacingFactor,
-      ),
-      right: scale.size(
-        right * display.spacingFactor,
-      ),
-      bottom: scale.size(
-        bottom * display.spacingFactor,
-      ),
+      left: scale.size(left * display.spacingFactor),
+      top: scale.size(top * display.spacingFactor),
+      right: scale.size(right * display.spacingFactor),
+      bottom: scale.size(bottom * display.spacingFactor),
     );
   }
 
   /// Padding horizontal uniquement.
   EdgeInsets horizontalPadding(double value) {
-    final double scaled = scale.size(
-      value * display.spacingFactor,
-    );
+    final double scaled = scale.size(value * display.spacingFactor);
 
-    return EdgeInsets.symmetric(
-      horizontal: scaled,
-    );
+    return EdgeInsets.symmetric(horizontal: scaled);
   }
 
   /// Padding vertical uniquement.
   EdgeInsets verticalPadding(double value) {
-    final double scaled = scale.size(
-      value * display.spacingFactor,
-    );
+    final double scaled = scale.size(value * display.spacingFactor);
 
-    return EdgeInsets.symmetric(
-      vertical: scaled,
-    );
+    return EdgeInsets.symmetric(vertical: scaled);
   }
 
   // ===========================================================================
@@ -309,8 +259,7 @@ GlassInputDecoration inputDecoration({
 
   /// Largeur logique maximale du contenu.
   double get effectiveMaxWidth {
-    if (maxContentWidth <= 0 ||
-        maxContentWidth == double.infinity) {
+    if (maxContentWidth <= 0 || maxContentWidth == double.infinity) {
       return double.infinity;
     }
 
@@ -319,16 +268,12 @@ GlassInputDecoration inputDecoration({
 
   /// Largeur logique disponible correspondant à l'écran physique.
   double get logicalScreenWidth {
-    return scale.logicalWidth(
-      screenWidth,
-    );
+    return scale.logicalWidth(screenWidth);
   }
 
   /// Hauteur logique disponible correspondant à l'écran physique.
   double get logicalScreenHeight {
-    return scale.logicalHeight(
-      screenHeight,
-    );
+    return scale.logicalHeight(screenHeight);
   }
 
   // ===========================================================================
@@ -368,7 +313,6 @@ GlassInputDecoration inputDecoration({
     // -------------------------------------------------------------------------
     // OVERRIDES LOCAUX
     // -------------------------------------------------------------------------
-
     double? maxWidthOverride,
     double? desktopBreakpointOverride,
     double? tabletBreakpointOverride,
@@ -390,18 +334,14 @@ GlassInputDecoration inputDecoration({
     // DISPLAY
     // -------------------------------------------------------------------------
 
-    final GlassDisplaySettings display =
-        theme.display.normalized();
+    final GlassDisplaySettings display = theme.display.normalized();
 
     // -------------------------------------------------------------------------
     // SCALE
     // -------------------------------------------------------------------------
 
     final GlassScaleData effectiveScale =
-        scale ??
-        GlassScaleData(
-          scale: display.zoom,
-        );
+        scale ?? GlassScaleData(scale: display.zoom);
 
     // -------------------------------------------------------------------------
     // BREAKPOINTS
@@ -410,67 +350,47 @@ GlassInputDecoration inputDecoration({
     // -------------------------------------------------------------------------
 
     final double tabletBreakpoint =
-        (tabletBreakpointOverride ??
-                display.tabletBreakpoint)
-            .clamp(
-              400.0,
-              1200.0,
-            )
+        (tabletBreakpointOverride ?? display.tabletBreakpoint)
+            .clamp(400.0, 1200.0)
             .toDouble();
 
     double desktopBreakpoint =
-        (desktopBreakpointOverride ??
-                display.desktopBreakpoint)
-            .clamp(
-              800.0,
-              2000.0,
-            )
+        (desktopBreakpointOverride ?? display.desktopBreakpoint)
+            .clamp(800.0, 2000.0)
             .toDouble();
 
     // Le breakpoint desktop doit toujours être supérieur
     // au breakpoint tablette.
     if (desktopBreakpoint <= tabletBreakpoint) {
-      desktopBreakpoint =
-          tabletBreakpoint + 100.0;
+      desktopBreakpoint = tabletBreakpoint + 100.0;
     }
 
     // -------------------------------------------------------------------------
     // SCREEN SIZE
     // -------------------------------------------------------------------------
 
-    final bool smallMobile =
-        width < 375.0;
+    final bool smallMobile = width < 375.0;
 
-    final bool mobile =
-        width < tabletBreakpoint;
+    final bool mobile = width < tabletBreakpoint;
 
-    final bool tablet =
-        width >= tabletBreakpoint &&
-        width < desktopBreakpoint;
+    final bool tablet = width >= tabletBreakpoint && width < desktopBreakpoint;
 
-    final bool desktop =
-        width >= desktopBreakpoint;
+    final bool desktop = width >= desktopBreakpoint;
 
-    final bool largeDesktop =
-        width >= desktopBreakpoint + 500.0;
+    final bool largeDesktop = width >= desktopBreakpoint + 500.0;
 
     late final GlassScreenSize screenSize;
 
     if (smallMobile) {
-      screenSize =
-          GlassScreenSize.smallMobile;
+      screenSize = GlassScreenSize.smallMobile;
     } else if (mobile) {
-      screenSize =
-          GlassScreenSize.mobile;
+      screenSize = GlassScreenSize.mobile;
     } else if (tablet) {
-      screenSize =
-          GlassScreenSize.tablet;
+      screenSize = GlassScreenSize.tablet;
     } else if (largeDesktop) {
-      screenSize =
-          GlassScreenSize.largeDesktop;
+      screenSize = GlassScreenSize.largeDesktop;
     } else {
-      screenSize =
-          GlassScreenSize.desktop;
+      screenSize = GlassScreenSize.desktop;
     }
 
     // -------------------------------------------------------------------------
@@ -478,55 +398,35 @@ GlassInputDecoration inputDecoration({
     // -------------------------------------------------------------------------
 
     final double effectiveSmallMobilePadding =
-        (smallMobilePaddingOverride ??
-                display.smallMobilePadding)
-            .clamp(
-              0.0,
-              100.0,
-            )
+        (smallMobilePaddingOverride ?? display.smallMobilePadding)
+            .clamp(0.0, 100.0)
             .toDouble();
 
     final double effectiveMobilePadding =
-        (mobilePaddingOverride ??
-                display.mobilePadding)
-            .clamp(
-              0.0,
-              100.0,
-            )
+        (mobilePaddingOverride ?? display.mobilePadding)
+            .clamp(0.0, 100.0)
             .toDouble();
 
     final double effectiveTabletPadding =
-        (tabletPaddingOverride ??
-                display.tabletPadding)
-            .clamp(
-              0.0,
-              100.0,
-            )
+        (tabletPaddingOverride ?? display.tabletPadding)
+            .clamp(0.0, 100.0)
             .toDouble();
 
     final double effectiveDesktopPadding =
-        (desktopPaddingOverride ??
-                display.desktopPadding)
-            .clamp(
-              0.0,
-              100.0,
-            )
+        (desktopPaddingOverride ?? display.desktopPadding)
+            .clamp(0.0, 100.0)
             .toDouble();
 
     late final double horizontalPadding;
 
     if (smallMobile) {
-      horizontalPadding =
-          effectiveSmallMobilePadding;
+      horizontalPadding = effectiveSmallMobilePadding;
     } else if (mobile) {
-      horizontalPadding =
-          effectiveMobilePadding;
+      horizontalPadding = effectiveMobilePadding;
     } else if (tablet) {
-      horizontalPadding =
-          effectiveTabletPadding;
+      horizontalPadding = effectiveTabletPadding;
     } else {
-      horizontalPadding =
-          effectiveDesktopPadding;
+      horizontalPadding = effectiveDesktopPadding;
     }
 
     // -------------------------------------------------------------------------
@@ -535,17 +435,13 @@ GlassInputDecoration inputDecoration({
     // Une seule conversion vers l'espace logique.
     // -------------------------------------------------------------------------
 
-    final double scaledHorizontalPadding =
-        GlassScaleEngine.size(
-      horizontalPadding *
-          display.spacingFactor,
+    final double scaledHorizontalPadding = GlassScaleEngine.size(
+      horizontalPadding * display.spacingFactor,
       effectiveScale.value,
     );
 
-    final EdgeInsets dynamicPadding =
-        EdgeInsets.symmetric(
-      horizontal:
-          scaledHorizontalPadding,
+    final EdgeInsets dynamicPadding = EdgeInsets.symmetric(
+      horizontal: scaledHorizontalPadding,
     );
 
     // -------------------------------------------------------------------------
@@ -559,18 +455,14 @@ GlassInputDecoration inputDecoration({
     // La valeur finale est convertie une seule fois vers l'espace logique.
     // -------------------------------------------------------------------------
 
-    final double configuredMaxWidth =
-        maxWidthOverride ??
-            display.maxWidth;
+    final double configuredMaxWidth = maxWidthOverride ?? display.maxWidth;
 
     final double maxWidth;
 
     if (configuredMaxWidth <= 0) {
-      maxWidth =
-          double.infinity;
+      maxWidth = double.infinity;
     } else {
-      maxWidth =
-          GlassScaleEngine.logicalWidth(
+      maxWidth = GlassScaleEngine.logicalWidth(
         configuredMaxWidth,
         effectiveScale.value,
       );
@@ -580,8 +472,7 @@ GlassInputDecoration inputDecoration({
     // EFFECTS
     // -------------------------------------------------------------------------
 
-    final GlassEffects effects =
-        theme.effects;
+    final GlassEffects effects = theme.effects;
 
     // -------------------------------------------------------------------------
     // RESULT
@@ -603,8 +494,7 @@ GlassInputDecoration inputDecoration({
       isLargeDesktop: largeDesktop,
       maxContentWidth: maxWidth,
       scale: effectiveScale,
-      effectiveGlassStyle:
-          theme.effectiveGlassStyle,
+      effectiveGlassStyle: theme.effectiveGlassStyle,
     );
   }
 }

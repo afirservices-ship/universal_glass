@@ -1,57 +1,102 @@
 import 'package:flutter/foundation.dart';
 import 'package:universal_glass/glass.dart';
 
-/// Réglages spécifiques aux champs de saisie Glass.
-/// Utilisé notamment pour :
-/// - UniversalGlassTextField
-/// - UniversalGlassPhoneInput
-/// - autres champs de formulaire
-/// Cette classe ne contient aucune logique d'application.
-/// Elle représente uniquement la configuration visuelle et spatiale
-/// d'un champ de saisie.
+/// ============================================================================
+/// APPEARANCE INPUT SETTINGS
+/// ============================================================================
+///
+/// Réglages d'apparence pour les inputs glass.
+/// Stocke les valeurs brutes + expose les `effective*` qui tiennent compte
+/// de `enabled` et des toggles.
+///
+/// Utilisé avec `AppearanceInputToGlassStyle.toGlassStyle()` pour produire
+/// un [GlassInputStyle].
 @immutable
 class AppearanceInputSettings {
-  // ===========================================================================
-  // ENABLED
-  // ===========================================================================
+  // --------------------------------------------------------------------------
+  // GLOBAL
+  // --------------------------------------------------------------------------
+  /// Si l'input est activé.
   final bool enabled;
-  // ===========================================================================
-  // BLUR
-  // ===========================================================================
+
+  // --------------------------------------------------------------------------
+  // SURFACE GLASS
+  // --------------------------------------------------------------------------
+  /// Active le flou verre.
   final bool enableBlur;
+
+  /// Intensité du flou.
   final double blur;
-  // ===========================================================================
-  // BACKGROUND
-  // ===========================================================================
+
+  /// Opacité du fond verre.
   final double backgroundOpacity;
-  // ===========================================================================
-  // BORDER
-  // ===========================================================================
+
+  // --------------------------------------------------------------------------
+  // BORDURE
+  // --------------------------------------------------------------------------
+  /// Active la bordure verre.
   final bool enableBorder;
+
+  /// Opacité de la bordure.
   final double borderOpacity;
+
+  /// Épaisseur de la bordure.
   final double borderWidth;
+
+  /// Rayon des coins.
   final double borderRadius;
-  // ===========================================================================
-  // SHADOW
-  // ===========================================================================
+
+  // --------------------------------------------------------------------------
+  // OMBRE
+  // --------------------------------------------------------------------------
+  /// Active l'ombre portée.
   final bool enableShadow;
+
+  /// Opacité de l'ombre.
   final double shadowOpacity;
+
+  /// Flou de l'ombre.
   final double shadowBlur;
+
+  /// Décalage vertical de l'ombre.
   final double shadowOffsetY;
-  // ===========================================================================
-  // HOVER
-  // ===========================================================================
+
+  // --------------------------------------------------------------------------
+  // INTERACTION
+  // --------------------------------------------------------------------------
+  /// Active l'effet hover / lift.
   final bool enableHover;
+
+  /// Élévation au hover.
   final double hoverLift;
-  // ===========================================================================
-  // FIELD SIZE
-  // ===========================================================================
+
+  // --------------------------------------------------------------------------
+  // LAYOUT
+  // --------------------------------------------------------------------------
+  /// Hauteur totale du champ.
   final double fieldHeight;
+
+  /// Padding horizontal interne.
   final double horizontalPadding;
+
+  /// Padding vertical interne.
   final double verticalPadding;
-  // ===========================================================================
-  // CONSTRUCTOR
-  // ===========================================================================
+
+  /// Taille de la police du texte saisi.
+  final double fontSize;
+
+  // --------------------------------------------------------------------------
+  // OFFSETS - EXPOSÉS
+  // --------------------------------------------------------------------------
+  /// Décalage vertical fin du texte (corrige le centrage optique).
+  final double textOffsetY;
+
+  /// Décalage vertical fin du hint / placeholder.
+  final double hintOffsetY;
+
+  /// Décalage horizontal fin du texte et du hint.
+  final double textOffsetX;
+
   const AppearanceInputSettings({
     this.enabled = AppConstants.inputDefaultEnabled,
     this.enableBlur = AppConstants.inputDefaultEnableBlur,
@@ -70,10 +115,13 @@ class AppearanceInputSettings {
     this.fieldHeight = AppConstants.inputDefaultFieldHeight,
     this.horizontalPadding = AppConstants.inputDefaultHorizontalPadding,
     this.verticalPadding = AppConstants.inputDefaultVerticalPadding,
+    this.fontSize = AppConstants.inputDefaultFontSize,
+    this.textOffsetY = AppConstants.inputDefaultTextOffsetY,
+    this.hintOffsetY = AppConstants.inputDefaultHintOffsetY,
+    this.textOffsetX = AppConstants.inputDefaultTextOffsetX,
   });
-  // ===========================================================================
-  // COPY WITH
-  // ===========================================================================
+
+  /// Crée une copie avec les champs modifiés
   AppearanceInputSettings copyWith({
     bool? enabled,
     bool? enableBlur,
@@ -92,6 +140,10 @@ class AppearanceInputSettings {
     double? fieldHeight,
     double? horizontalPadding,
     double? verticalPadding,
+    double? fontSize,
+    double? textOffsetY,
+    double? hintOffsetY,
+    double? textOffsetX,
   }) {
     return AppearanceInputSettings(
       enabled: enabled ?? this.enabled,
@@ -111,57 +163,47 @@ class AppearanceInputSettings {
       fieldHeight: fieldHeight ?? this.fieldHeight,
       horizontalPadding: horizontalPadding ?? this.horizontalPadding,
       verticalPadding: verticalPadding ?? this.verticalPadding,
+      fontSize: fontSize ?? this.fontSize,
+      textOffsetY: textOffsetY ?? this.textOffsetY,
+      hintOffsetY: hintOffsetY ?? this.hintOffsetY,
+      textOffsetX: textOffsetX ?? this.textOffsetX,
     );
   }
 
   // ===========================================================================
-  // EFFECTIVE VALUES
+  // EFFECTIVE
   // ===========================================================================
-  /// Blur effectivement appliqué au champ.
   double get effectiveBlur => !enabled || !enableBlur ? 0.0 : blur;
-
-  /// Opacité du background effectivement appliquée.
   double get effectiveBackgroundOpacity => !enabled ? 0.0 : backgroundOpacity;
-
-  /// Opacité de la bordure effectivement appliquée.
   double get effectiveBorderOpacity =>
       !enabled || !enableBorder ? 0.0 : borderOpacity;
-
-  /// Épaisseur de la bordure effectivement appliquée.
   double get effectiveBorderWidth =>
       !enabled || !enableBorder ? 0.0 : borderWidth;
-
-  /// Rayon effectivement appliqué au champ.
   double get effectiveBorderRadius => !enabled ? 0.0 : borderRadius;
-
-  /// Opacité de l'ombre effectivement appliquée.
   double get effectiveShadowOpacity =>
       !enabled || !enableShadow ? 0.0 : shadowOpacity;
-
-  /// Blur de l'ombre effectivement appliqué.
   double get effectiveShadowBlur =>
       !enabled || !enableShadow ? 0.0 : shadowBlur;
-
-  /// Décalage vertical de l'ombre effectivement appliqué.
   double get effectiveShadowOffsetY =>
       !enabled || !enableShadow ? 0.0 : shadowOffsetY;
-
-  /// Élévation au survol effectivement appliquée.
   double get effectiveHoverLift => !enabled || !enableHover ? 0.0 : hoverLift;
-
-  /// Hauteur effectivement appliquée au champ.
-  /// Une hauteur minimale est conservée lorsque le champ est désactivé
-  /// afin d'éviter de produire une hauteur nulle ou invalide.
   double get effectiveFieldHeight =>
       !enabled ? AppConstants.minFieldHeight : fieldHeight;
-
-  /// Padding horizontal effectivement appliqué.
   double get effectiveHorizontalPadding => !enabled ? 0.0 : horizontalPadding;
-
-  /// Padding vertical effectivement appliqué.
   double get effectiveVerticalPadding => !enabled ? 0.0 : verticalPadding;
+  double get effectiveFontSize => !enabled ? 0.0 : fontSize;
+
+  /// Décalage vertical effectif du texte.
+  double get effectiveTextOffsetY => !enabled ? 0.0 : textOffsetY;
+
+  /// Décalage vertical effectif du hint.
+  double get effectiveHintOffsetY => !enabled ? 0.0 : hintOffsetY;
+
+  /// Décalage horizontal effectif du texte/hint.
+  double get effectiveTextOffsetX => !enabled ? 0.0 : textOffsetX;
+
   // ===========================================================================
-  // JSON
+  // SERIALIZATION
   // ===========================================================================
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
@@ -182,6 +224,10 @@ class AppearanceInputSettings {
       'fieldHeight': fieldHeight,
       'horizontalPadding': horizontalPadding,
       'verticalPadding': verticalPadding,
+      'fontSize': fontSize,
+      'textOffsetY': textOffsetY,
+      'hintOffsetY': hintOffsetY,
+      'textOffsetX': textOffsetX,
     };
   }
 
@@ -264,11 +310,29 @@ class AppearanceInputSettings {
         'verticalPadding',
         AppConstants.inputDefaultVerticalPadding,
       ),
+      fontSize: _readDouble(
+        json,
+        'fontSize',
+        AppConstants.inputDefaultFontSize,
+      ),
+      textOffsetY: _readDouble(
+        json,
+        'textOffsetY',
+        AppConstants.inputDefaultTextOffsetY,
+      ),
+      hintOffsetY: _readDouble(
+        json,
+        'hintOffsetY',
+        AppConstants.inputDefaultHintOffsetY,
+      ),
+      textOffsetX: _readDouble(
+        json,
+        'textOffsetX',
+        AppConstants.inputDefaultTextOffsetX,
+      ),
     );
   }
-  // ===========================================================================
-  // JSON HELPERS
-  // ===========================================================================
+
   static bool _readBool(Map<String, dynamic> json, String key, bool fallback) {
     final dynamic value = json[key];
     return value is bool ? value : fallback;

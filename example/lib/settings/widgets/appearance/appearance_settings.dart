@@ -1,8 +1,10 @@
+
 import 'package:flutter/foundation.dart';
 import 'package:universal_glass/glass.dart';
 import 'package:universal_glass_example/settings/widgets/appearance/models/appearance_operator_settings.dart';
 
 import 'models/appearance_app_bar_settings.dart';
+import 'models/appearance_button_settings.dart';
 import 'models/appearance_component_settings.dart';
 import 'models/appearance_form_settings.dart';
 import 'models/appearance_input_settings.dart';
@@ -10,418 +12,234 @@ import 'models/appearance_toast_settings.dart';
 import 'models/appearance_tooltip_settings.dart';
 
 export 'models/appearance_app_bar_settings.dart';
+export 'models/appearance_button_settings.dart';
 export 'models/appearance_component_settings.dart';
 export 'models/appearance_form_settings.dart';
 export 'models/appearance_input_settings.dart';
 export 'models/appearance_toast_settings.dart';
 export 'models/appearance_tooltip_settings.dart';
 
-/// Configuration complète de l'apparence de l'application.
-///
-/// Cette classe est le conteneur central de tous les réglages Appearance.
-///
-/// Elle distingue :
-///
-/// - les réglages globaux de Glass ;
-/// - les réglages spécifiques à l'AppBar ;
-/// - les réglages communs aux composants ;
-/// - les réglages spécifiques aux champs ;
-/// - les réglages des formulaires ;
-/// - les réglages des Toast ;
-/// - les réglages des Tooltip ;
-/// - les réglages spécifiques aux opérateurs.
-///
-/// La classe est immutable.
-///
-/// Aucune logique Riverpod, stockage ou application de thème ne doit être
-/// placée ici. Ces responsabilités appartiennent à [AppearanceController].
 @immutable
 class AppearanceSettings {
-  // ===========================================================================
-  // GLOBAL — THEME
-  // ===========================================================================
-
   final String themeMode;
+  final String visualStyle;
   final String glassStyle;
-
-  // ===========================================================================
-  // GLOBAL — COLORS
-  // ===========================================================================
 
   final List<int> aquaColors;
   final List<int> classicColors;
 
-  // ===========================================================================
-  // GLOBAL — BLUR
-  // ===========================================================================
-
   final bool enableBlur;
   final double blur;
-
-  // ===========================================================================
-  // GLOBAL — NOISE
-  // ===========================================================================
-
   final bool enableNoise;
   final double noise;
-
-  // ===========================================================================
-  // GLOBAL — GRADIENT
-  // ===========================================================================
-
   final bool enableGradient;
   final double gradientOpacity;
   final double gradientDensity;
-
-  // ===========================================================================
-  // GLOBAL — SURFACE
-  // ===========================================================================
-
   final double surfaceOpacity;
   final double borderRadius;
-
-  // ===========================================================================
-  // GLOBAL — BORDER
-  // ===========================================================================
-
   final bool enableBorder;
   final double borderOpacity;
   final double borderWidth;
-
-  // ===========================================================================
-  // GLOBAL — GLOW
-  // ===========================================================================
-
   final bool enableGlow;
   final double glowOpacity;
   final double glowBlur;
-
-  // ===========================================================================
-  // GLOBAL — HOVER
-  // ===========================================================================
-
   final bool enableHover;
   final double hoverLift;
-
-  // ===========================================================================
-  // GLOBAL — SHADOW
-  // ===========================================================================
-
   final bool enableShadow;
   final double shadowOpacity;
   final double shadowBlur;
   final double shadowOffsetY;
 
-  // ===========================================================================
-  // SPECIALIZED SETTINGS
-  // ===========================================================================
-
-  /// Réglages visuels spécifiques de l'AppBar.
-  ///
-  /// Les propriétés contextuelles comme title, tabs, showBackButton, etc.
-  /// restent dans UniversalAppBar.
   final AppearanceAppBarSettings appBar;
-
-  /// Réglages visuels communs aux composants.
+  final AppearanceButtonSettings button;
   final AppearanceComponentSettings component;
-
-  /// Réglages visuels spécifiques aux champs et contrôles d'entrée.
   final AppearanceInputSettings input;
-
-  /// Réglages visuels et structurels des formulaires.
   final AppearanceFormSettings form;
-
-  /// Réglages visuels des Toast.
   final AppearanceToastSettings toast;
-
-  /// Réglages visuels des Tooltip.
   final AppearanceTooltipSettings tooltip;
-
-  /// Réglages spécifiques aux composants opérateurs.
   final AppearanceOperatorSettings operator;
 
-  // ===========================================================================
-  // CONSTRUCTOR
-  // ===========================================================================
+  final GlassControlTransform transform;
+
+  // PLUS DE AppConstants ici, valeurs en dur sans orange
+  static const _darkColors = [
+    0xFF2C2C2E,
+    0xFF3A3A3C,
+    0xFF48484A,
+  ];
+
+  static const _blueColors = [
+    0xFF007AFF,
+    0xFF5AC8FA,
+  ];
 
   const AppearanceSettings({
-    this.themeMode = AppConstants.defaultThemeMode,
-    this.glassStyle = AppConstants.defaultGlassStyle,
-
-    this.aquaColors = AppConstants.defaultAquaColors,
-    this.classicColors = AppConstants.defaultClassicColors,
-
-    this.enableBlur = AppConstants.defaultEnableBlur,
-    this.blur = AppConstants.defaultBlur,
-
-    this.enableNoise = AppConstants.defaultEnableNoise,
-    this.noise = AppConstants.defaultNoise,
-
-    this.enableGradient = AppConstants.defaultEnableGradient,
-    this.gradientOpacity = AppConstants.defaultGradientOpacity,
-    this.gradientDensity = AppConstants.defaultGradientDensity,
-
-    this.surfaceOpacity = AppConstants.defaultSurfaceOpacity,
-    this.borderRadius = AppConstants.defaultBorderRadius,
-
-    this.enableBorder = AppConstants.defaultEnableBorder,
-    this.borderOpacity = AppConstants.defaultBorderOpacity,
-    this.borderWidth = AppConstants.defaultBorderWidth,
-
-    this.enableGlow = AppConstants.defaultEnableGlow,
-    this.glowOpacity = AppConstants.defaultGlowOpacity,
-    this.glowBlur = AppConstants.defaultGlowBlur,
-
-    this.enableHover = AppConstants.defaultEnableHover,
-    this.hoverLift = AppConstants.defaultHoverLift,
-
-    this.enableShadow = AppConstants.defaultEnableShadow,
-    this.shadowOpacity = AppConstants.defaultShadowOpacity,
-    this.shadowBlur = AppConstants.defaultShadowBlur,
-    this.shadowOffsetY = AppConstants.defaultShadowOffsetY,
-
+    this.themeMode = 'dark',
+    this.visualStyle = 'classic',
+    this.glassStyle = 'solidClassic',
+    this.aquaColors = _blueColors,
+    this.classicColors = _darkColors,
+    this.enableBlur = true,
+    this.blur = 20,
+    this.enableNoise = false,
+    this.noise = 0,
+    this.enableGradient = true,
+    this.gradientOpacity = 1,
+    this.gradientDensity = 3,
+    this.surfaceOpacity = 0.85,
+    this.borderRadius = 16,
+    this.enableBorder = true,
+    this.borderOpacity = 0.15,
+    this.borderWidth = 1,
+    this.enableGlow = false,
+    this.glowOpacity = 0,
+    this.glowBlur = 0,
+    this.enableHover = true,
+    this.hoverLift = 2,
+    this.enableShadow = true,
+    this.shadowOpacity = 0.2,
+    this.shadowBlur = 16,
+    this.shadowOffsetY = 8,
     this.appBar = const AppearanceAppBarSettings(),
+    this.button = const AppearanceButtonSettings(),
     this.component = const AppearanceComponentSettings(),
     this.input = const AppearanceInputSettings(),
     this.form = const AppearanceFormSettings(),
     this.toast = const AppearanceToastSettings(),
     this.tooltip = const AppearanceTooltipSettings(),
     this.operator = const AppearanceOperatorSettings(),
+    this.transform = const GlassControlTransform.flat(),
   });
-
-  // ===========================================================================
-  // COPY WITH
-  // ===========================================================================
 
   AppearanceSettings copyWith({
     String? themeMode,
+    String? visualStyle,
     String? glassStyle,
-
     List<int>? aquaColors,
     List<int>? classicColors,
-
     bool? enableBlur,
     double? blur,
-
     bool? enableNoise,
     double? noise,
-
     bool? enableGradient,
     double? gradientOpacity,
     double? gradientDensity,
-
     double? surfaceOpacity,
     double? borderRadius,
-
     bool? enableBorder,
     double? borderOpacity,
     double? borderWidth,
-
     bool? enableGlow,
     double? glowOpacity,
     double? glowBlur,
-
     bool? enableHover,
     double? hoverLift,
-
     bool? enableShadow,
     double? shadowOpacity,
     double? shadowBlur,
     double? shadowOffsetY,
-
     AppearanceAppBarSettings? appBar,
+    AppearanceButtonSettings? button,
     AppearanceComponentSettings? component,
     AppearanceInputSettings? input,
     AppearanceFormSettings? form,
     AppearanceToastSettings? toast,
     AppearanceTooltipSettings? tooltip,
     AppearanceOperatorSettings? operator,
+    GlassControlTransform? transform,
   }) {
     return AppearanceSettings(
       themeMode: themeMode ?? this.themeMode,
+      visualStyle: visualStyle ?? this.visualStyle,
       glassStyle: glassStyle ?? this.glassStyle,
-
       aquaColors: aquaColors ?? this.aquaColors,
       classicColors: classicColors ?? this.classicColors,
-
       enableBlur: enableBlur ?? this.enableBlur,
       blur: blur ?? this.blur,
-
       enableNoise: enableNoise ?? this.enableNoise,
       noise: noise ?? this.noise,
-
       enableGradient: enableGradient ?? this.enableGradient,
       gradientOpacity: gradientOpacity ?? this.gradientOpacity,
       gradientDensity: gradientDensity ?? this.gradientDensity,
-
       surfaceOpacity: surfaceOpacity ?? this.surfaceOpacity,
       borderRadius: borderRadius ?? this.borderRadius,
-
       enableBorder: enableBorder ?? this.enableBorder,
       borderOpacity: borderOpacity ?? this.borderOpacity,
       borderWidth: borderWidth ?? this.borderWidth,
-
       enableGlow: enableGlow ?? this.enableGlow,
       glowOpacity: glowOpacity ?? this.glowOpacity,
       glowBlur: glowBlur ?? this.glowBlur,
-
       enableHover: enableHover ?? this.enableHover,
       hoverLift: hoverLift ?? this.hoverLift,
-
       enableShadow: enableShadow ?? this.enableShadow,
       shadowOpacity: shadowOpacity ?? this.shadowOpacity,
       shadowBlur: shadowBlur ?? this.shadowBlur,
       shadowOffsetY: shadowOffsetY ?? this.shadowOffsetY,
-
       appBar: appBar ?? this.appBar,
+      button: button ?? this.button,
       component: component ?? this.component,
       input: input ?? this.input,
       form: form ?? this.form,
       toast: toast ?? this.toast,
       tooltip: tooltip ?? this.tooltip,
       operator: operator ?? this.operator,
+      transform: transform ?? this.transform,
     );
   }
 
-  // ===========================================================================
-  // EFFECTIVE GLOBAL VALUES
-  // ===========================================================================
+  // ==========================================================================
+  // EFFECTIVE
+  // ==========================================================================
 
-  /// Blur global effectif.
-  double get effectiveBlur {
-    if (!enableBlur) {
-      return 0.0;
-    }
+  double get effectiveBlur => !enableBlur ? 0.0 : blur;
 
-    return blur;
-  }
+  double get effectiveNoise => !enableNoise ? 0.0 : noise;
 
-  /// Noise global effectif.
-  double get effectiveNoise {
-    if (!enableNoise) {
-      return 0.0;
-    }
+  double get effectiveGradientOpacity =>
+      !enableGradient ? 0.0 : gradientOpacity;
 
-    return noise;
-  }
+  double get effectiveGradientDensity =>
+      !enableGradient ? 0.0 : gradientDensity;
 
-  /// Opacité du gradient effective.
-  double get effectiveGradientOpacity {
-    if (!enableGradient) {
-      return 0.0;
-    }
+  double get effectiveSurfaceOpacity => surfaceOpacity;
 
-    return gradientOpacity;
-  }
+  double get effectiveBorderRadius => borderRadius;
 
-  /// Densité du gradient effective.
-  double get effectiveGradientDensity {
-    if (!enableGradient) {
-      return 0.0;
-    }
+  double get effectiveBorderOpacity =>
+      !enableBorder ? 0.0 : borderOpacity;
 
-    return gradientDensity;
-  }
+  double get effectiveBorderWidth =>
+      !enableBorder ? 0.0 : borderWidth;
 
-  /// Opacité globale de la surface.
-  double get effectiveSurfaceOpacity {
-    return surfaceOpacity;
-  }
+  double get effectiveGlowOpacity =>
+      !enableGlow ? 0.0 : glowOpacity;
 
-  /// Rayon global des surfaces.
-  double get effectiveBorderRadius {
-    return borderRadius;
-  }
+  double get effectiveGlowBlur =>
+      !enableGlow ? 0.0 : glowBlur;
 
-  /// Opacité globale de la bordure.
-  double get effectiveBorderOpacity {
-    if (!enableBorder) {
-      return 0.0;
-    }
+  double get effectiveHoverLift =>
+      !enableHover ? 0.0 : hoverLift;
 
-    return borderOpacity;
-  }
+  double get effectiveShadowOpacity =>
+      !enableShadow ? 0.0 : shadowOpacity;
 
-  /// Épaisseur globale de la bordure.
-  double get effectiveBorderWidth {
-    if (!enableBorder) {
-      return 0.0;
-    }
+  double get effectiveShadowBlur =>
+      !enableShadow ? 0.0 : shadowBlur;
 
-    return borderWidth;
-  }
+  double get effectiveShadowOffsetY =>
+      !enableShadow ? 0.0 : shadowOffsetY;
 
-  /// Opacité globale du glow.
-  double get effectiveGlowOpacity {
-    if (!enableGlow) {
-      return 0.0;
-    }
+  AppearanceComponentSettings get effectiveComponent => component;
 
-    return glowOpacity;
-  }
-
-  /// Blur global du glow.
-  double get effectiveGlowBlur {
-    if (!enableGlow) {
-      return 0.0;
-    }
-
-    return glowBlur;
-  }
-
-  /// Élévation/lift global du hover.
-  double get effectiveHoverLift {
-    if (!enableHover) {
-      return 0.0;
-    }
-
-    return hoverLift;
-  }
-
-  /// Opacité globale de l'ombre.
-  double get effectiveShadowOpacity {
-    if (!enableShadow) {
-      return 0.0;
-    }
-
-    return shadowOpacity;
-  }
-
-  /// Blur global de l'ombre.
-  double get effectiveShadowBlur {
-    if (!enableShadow) {
-      return 0.0;
-    }
-
-    return shadowBlur;
-  }
-
-  /// Décalage vertical global de l'ombre.
-  double get effectiveShadowOffsetY {
-    if (!enableShadow) {
-      return 0.0;
-    }
-
-    return shadowOffsetY;
-  }
-
-  // ===========================================================================
-  // EFFECTIVE COMPONENT
-  // ===========================================================================
-
-  AppearanceComponentSettings get effectiveComponent {
-    return component;
-  }
-
-  // ===========================================================================
-  // ACTIVE COLORS
-  // ===========================================================================
-
-  /// Retourne la palette correspondant au style actuel.
-  ///
-  /// Les styles explicitement Classic utilisent [classicColors].
-  /// Les autres styles utilisent [aquaColors].
   List<int> get activeColors {
+    if (visualStyle.toLowerCase() == 'classic')
+      // ignore: curly_braces_in_flow_control_structures
+      return List<int>.unmodifiable(_filterOrange(classicColors));
+
+    if (visualStyle.toLowerCase() == 'aqua')
+      // ignore: curly_braces_in_flow_control_structures
+      return List<int>.unmodifiable(_filterOrange(aquaColors));
+
     switch (glassStyle.toLowerCase()) {
       case 'solidclassic':
       case 'classic':
@@ -429,76 +247,72 @@ class AppearanceSettings {
       case 'opaqueheavy':
       case 'gradientopaque':
       case 'classicsb':
-        return List<int>.unmodifiable(classicColors);
+        return List<int>.unmodifiable(_filterOrange(classicColors));
 
-      case 'transparentaqua':
-      case 'solidaqua':
-      case 'customgradient':
-      case 'transparentred':
-      case 'transparentgreen':
-      case 'custom':
       default:
-        return List<int>.unmodifiable(aquaColors);
+        return List<int>.unmodifiable(_filterOrange(aquaColors));
     }
   }
 
-  // ===========================================================================
-  // JSON
-  // ===========================================================================
+  static List<int> _filterOrange(List<int> input) {
+    final filtered = input
+        .where(
+          (c) =>
+              c != 0xFFFF9800 &&
+              c != 0xFFFFAB40 &&
+              c != 0xFFFF6D00 &&
+              c != 0xFFFFA500,
+        )
+        .toList();
+
+    return filtered.isEmpty
+        ? List<int>.from(_darkColors)
+        : filtered;
+  }
+
+  // ==========================================================================
+  // SERIALIZATION
+  // ==========================================================================
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
-      'themeMode': themeMode,
+      'themeMode': themeMode == 'system' ? 'dark' : themeMode,
+      'visualStyle': visualStyle,
       'glassStyle': glassStyle,
-
-      'aquaColors': List<int>.from(aquaColors),
-      'classicColors': List<int>.from(classicColors),
-
+      'aquaColors': List<int>.from(_filterOrange(aquaColors)),
+      'classicColors': List<int>.from(_filterOrange(classicColors)),
       'enableBlur': enableBlur,
       'blur': blur,
-
       'enableNoise': enableNoise,
       'noise': noise,
-
       'enableGradient': enableGradient,
       'gradientOpacity': gradientOpacity,
       'gradientDensity': gradientDensity,
-
       'surfaceOpacity': surfaceOpacity,
       'borderRadius': borderRadius,
-
       'enableBorder': enableBorder,
       'borderOpacity': borderOpacity,
       'borderWidth': borderWidth,
-
       'enableGlow': enableGlow,
       'glowOpacity': glowOpacity,
       'glowBlur': glowBlur,
-
       'enableHover': enableHover,
       'hoverLift': hoverLift,
-
       'enableShadow': enableShadow,
       'shadowOpacity': shadowOpacity,
       'shadowBlur': shadowBlur,
       'shadowOffsetY': shadowOffsetY,
-
-      // Specialized settings.
       'appBar': appBar.toJson(),
+      'button': button.toJson(),
       'component': component.toJson(),
       'input': input.toJson(),
       'form': form.toJson(),
       'toast': toast.toJson(),
       'tooltip': tooltip.toJson(),
-
-      // Operator settings.
       'operator': operator.toJson(),
+      'transform': transform.toJson(),
     };
   }
-
-  // ===========================================================================
-  // FROM JSON
-  // ===========================================================================
 
   factory AppearanceSettings.fromJson(
     Map<String, dynamic> json,
@@ -507,192 +321,170 @@ class AppearanceSettings {
       themeMode: _readString(
         json,
         'themeMode',
-        AppConstants.defaultThemeMode,
+        'dark',
       ),
-
+      visualStyle: _readString(
+        json,
+        'visualStyle',
+        'classic',
+      ),
       glassStyle: _readString(
         json,
         'glassStyle',
-        AppConstants.defaultGlassStyle,
+        'solidClassic',
       ),
-
       aquaColors: _readIntList(
         json,
         'aquaColors',
-        AppConstants.defaultAquaColors,
+        _blueColors,
       ),
-
       classicColors: _readIntList(
         json,
         'classicColors',
-        AppConstants.defaultClassicColors,
+        _darkColors,
       ),
-
       enableBlur: _readBool(
         json,
         'enableBlur',
-        AppConstants.defaultEnableBlur,
+        true,
       ),
-
       blur: _readDouble(
         json,
         'blur',
-        AppConstants.defaultBlur,
+        20,
       ),
-
       enableNoise: _readBool(
         json,
         'enableNoise',
-        AppConstants.defaultEnableNoise,
+        false,
       ),
-
       noise: _readDouble(
         json,
         'noise',
-        AppConstants.defaultNoise,
+        0,
       ),
-
       enableGradient: _readBool(
         json,
         'enableGradient',
-        AppConstants.defaultEnableGradient,
+        true,
       ),
-
       gradientOpacity: _readDouble(
         json,
         'gradientOpacity',
-        AppConstants.defaultGradientOpacity,
+        1,
       ),
-
       gradientDensity: _readDouble(
         json,
         'gradientDensity',
-        AppConstants.defaultGradientDensity,
+        3,
       ),
-
       surfaceOpacity: _readDouble(
         json,
         'surfaceOpacity',
-        AppConstants.defaultSurfaceOpacity,
+        0.85,
       ),
-
       borderRadius: _readDouble(
         json,
         'borderRadius',
-        AppConstants.defaultBorderRadius,
+        16,
       ),
-
       enableBorder: _readBool(
         json,
         'enableBorder',
-        AppConstants.defaultEnableBorder,
+        true,
       ),
-
       borderOpacity: _readDouble(
         json,
         'borderOpacity',
-        AppConstants.defaultBorderOpacity,
+        0.15,
       ),
-
       borderWidth: _readDouble(
         json,
         'borderWidth',
-        AppConstants.defaultBorderWidth,
+        1,
       ),
-
       enableGlow: _readBool(
         json,
         'enableGlow',
-        AppConstants.defaultEnableGlow,
+        false,
       ),
-
       glowOpacity: _readDouble(
         json,
         'glowOpacity',
-        AppConstants.defaultGlowOpacity,
+        0,
       ),
-
       glowBlur: _readDouble(
         json,
         'glowBlur',
-        AppConstants.defaultGlowBlur,
+        0,
       ),
-
       enableHover: _readBool(
         json,
         'enableHover',
-        AppConstants.defaultEnableHover,
+        true,
       ),
-
       hoverLift: _readDouble(
         json,
         'hoverLift',
-        AppConstants.defaultHoverLift,
+        2,
       ),
-
       enableShadow: _readBool(
         json,
         'enableShadow',
-        AppConstants.defaultEnableShadow,
+        true,
       ),
-
       shadowOpacity: _readDouble(
         json,
         'shadowOpacity',
-        AppConstants.defaultShadowOpacity,
+        0.2,
       ),
-
       shadowBlur: _readDouble(
         json,
         'shadowBlur',
-        AppConstants.defaultShadowBlur,
+        16,
       ),
-
       shadowOffsetY: _readDouble(
         json,
         'shadowOffsetY',
-        AppConstants.defaultShadowOffsetY,
+        8,
       ),
-
-      // Specialized settings.
       appBar: AppearanceAppBarSettings.fromJson(
         _readMap(json, 'appBar'),
       ),
-
+      button: AppearanceButtonSettings.fromJson(
+        _readMap(json, 'button'),
+      ),
       component: AppearanceComponentSettings.fromJson(
         _readMap(json, 'component'),
       ),
-
       input: AppearanceInputSettings.fromJson(
         _readMap(json, 'input'),
       ),
-
       form: AppearanceFormSettings.fromJson(
         _readMap(json, 'form'),
       ),
-
       toast: AppearanceToastSettings.fromJson(
         _readMap(json, 'toast'),
       ),
-
       tooltip: AppearanceTooltipSettings.fromJson(
         _readMap(json, 'tooltip'),
       ),
-
-      // Operator settings.
-      //
-      // Si la clé n'existe pas dans une ancienne configuration,
-      // _readMap() retourne une Map vide et AppearanceOperatorSettings
-      // utilise alors ses valeurs par défaut.
       operator: AppearanceOperatorSettings.fromJson(
         _readMap(json, 'operator'),
       ),
+      transform: json['transform'] != null
+          ? GlassControlTransform.fromJson(
+              Map<String, dynamic>.from(
+                json['transform'],
+              ),
+            )
+          : const GlassControlTransform.flat(),
     );
   }
 
-  // ===========================================================================
+  // ==========================================================================
   // JSON HELPERS
-  // ===========================================================================
+  // ==========================================================================
 
   static String _readString(
     Map<String, dynamic> json,
@@ -702,6 +494,10 @@ class AppearanceSettings {
     final dynamic value = json[key];
 
     if (value is String && value.isNotEmpty) {
+      if (value.toLowerCase() == 'system') {
+        return 'dark';
+      }
+
       return value;
     }
 
@@ -752,9 +548,25 @@ class AppearanceSettings {
 
       for (final dynamic item in value) {
         if (item is int) {
+          if (item == 0xFFFF9800 ||
+              item == 0xFFFFAB40 ||
+              item == 0xFFFF6D00 ||
+              item == 0xFFFFA500)
+            // ignore: curly_braces_in_flow_control_structures
+            continue;
+
           result.add(item);
         } else if (item is num) {
-          result.add(item.toInt());
+          final v = item.toInt();
+
+          if (v == 0xFFFF9800 ||
+              v == 0xFFFFAB40 ||
+              v == 0xFFFF6D00 ||
+              v == 0xFFFFA500)
+            // ignore: curly_braces_in_flow_control_structures
+            continue;
+
+          result.add(v);
         }
       }
 
@@ -763,7 +575,9 @@ class AppearanceSettings {
       }
     }
 
-    return List<int>.unmodifiable(fallback);
+    return List<int>.unmodifiable(
+      _filterOrange(fallback),
+    );
   }
 
   static Map<String, dynamic> _readMap(
@@ -779,3 +593,4 @@ class AppearanceSettings {
     return <String, dynamic>{};
   }
 }
+

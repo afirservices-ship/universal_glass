@@ -53,14 +53,17 @@ class UniversalGlassUsernameInput extends StatefulWidget {
   });
 
   @override
-  State<UniversalGlassUsernameInput> createState() => _UniversalGlassUsernameInputState();
+  State<UniversalGlassUsernameInput> createState() =>
+      _UniversalGlassUsernameInputState();
 }
 
-class _UniversalGlassUsernameInputState extends State<UniversalGlassUsernameInput> {
+class _UniversalGlassUsernameInputState
+    extends State<UniversalGlassUsernameInput> {
   late final TextEditingController _internalController;
   late final FocusNode _internalFocusNode;
-  TextEditingController get _controller => widget.controller?? _internalController;
-  FocusNode get _focusNode => widget.focusNode?? _internalFocusNode;
+  TextEditingController get _controller =>
+      widget.controller ?? _internalController;
+  FocusNode get _focusNode => widget.focusNode ?? _internalFocusNode;
   bool _hasFocus = false;
   String? _errorText;
 
@@ -71,14 +74,17 @@ class _UniversalGlassUsernameInputState extends State<UniversalGlassUsernameInpu
     _internalFocusNode = FocusNode();
     _focusNode.addListener(_handleFocusChanged);
     if (widget.autofocus) {
-      WidgetsBinding.instance.addPostFrameCallback((_) { if (!mounted) return; _focusNode.requestFocus(); });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _focusNode.requestFocus();
+      });
     }
   }
 
   @override
   void didUpdateWidget(covariant UniversalGlassUsernameInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.focusNode!= widget.focusNode) {
+    if (oldWidget.focusNode != widget.focusNode) {
       oldWidget.focusNode?.removeListener(_handleFocusChanged);
       _focusNode.addListener(_handleFocusChanged);
       _hasFocus = _focusNode.hasFocus;
@@ -95,7 +101,8 @@ class _UniversalGlassUsernameInputState extends State<UniversalGlassUsernameInpu
   void _handleChanged(String value) {
     if (widget.autovalidateMode == AutovalidateMode.always) {
       _validate(value);
-    } else if (widget.autovalidateMode == AutovalidateMode.onUserInteraction && _errorText!= null) {
+    } else if (widget.autovalidateMode == AutovalidateMode.onUserInteraction &&
+        _errorText != null) {
       _validate(value);
     }
     widget.onChanged?.call(value);
@@ -135,7 +142,7 @@ class _UniversalGlassUsernameInputState extends State<UniversalGlassUsernameInpu
   @override
   Widget build(BuildContext context) {
     final GlassInputDecoration decoration = widget.decoration;
-    final bool hasError = _errorText!= null && _errorText!.trim().isNotEmpty;
+    final bool hasError = _errorText != null && _errorText!.trim().isNotEmpty;
 
     // ========================================================================
     // TEXT FIELD
@@ -148,13 +155,31 @@ class _UniversalGlassUsernameInputState extends State<UniversalGlassUsernameInpu
       keyboardType: TextInputType.text,
       textInputAction: widget.textInputAction,
       textCapitalization: TextCapitalization.none,
-      style: TextStyle(color: decoration.effectiveTextColor, fontSize: decoration.fontSize, fontWeight: decoration.fontWeight, letterSpacing: decoration.letterSpacing),
-      cursorColor: hasError? decoration.errorColor : decoration.effectiveFocusColor,
+      style: TextStyle(
+        color: decoration.effectiveTextColor,
+        fontSize: decoration.fontSize,
+        fontWeight: decoration.fontWeight,
+        letterSpacing: decoration.letterSpacing,
+      ),
+      cursorColor: hasError
+          ? decoration.errorColor
+          : decoration.effectiveFocusColor,
       decoration: InputDecoration(
-        isDense: true, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none,
-        disabledBorder: InputBorder.none, errorBorder: InputBorder.none, focusedErrorBorder: InputBorder.none, contentPadding: EdgeInsets.zero,
-        hintText: widget.hintText?? 'Nom d’utilisateur',
-        hintStyle: TextStyle(color: decoration.effectiveHintColor, fontSize: decoration.fontSize, fontWeight: FontWeight.w400, letterSpacing: decoration.letterSpacing),
+        isDense: true,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        errorBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
+        contentPadding: EdgeInsets.zero,
+        hintText: widget.hintText ?? 'Nom d’utilisateur',
+        hintStyle: TextStyle(
+          color: decoration.effectiveHintColor,
+          fontSize: decoration.fontSize,
+          fontWeight: FontWeight.w400,
+          letterSpacing: decoration.letterSpacing,
+        ),
         counterText: '',
       ),
       onChanged: _handleChanged,
@@ -167,13 +192,26 @@ class _UniversalGlassUsernameInputState extends State<UniversalGlassUsernameInpu
     // Support du Text('@') custom
     // ========================================================================
     final Widget leadingBubble = GlassActionIcon(
-      icon: widget.leadingChild == null? Icons.alternate_email_rounded : null, // fallback si pas de child
+      icon: widget.leadingChild == null
+          ? Icons.alternate_email_rounded
+          : null, // fallback si pas de child
       // ignore: sort_child_properties_last
-      child: widget.leadingChild ?? const Text('@', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700, height: 1.0)),
+      child:
+          widget.leadingChild ??
+          const Text(
+            '@',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 21,
+              fontWeight: FontWeight.w700,
+              height: 1.0,
+            ),
+          ),
       enabled: widget.enabled,
       size: 46,
       isActive: _hasFocus || hasError, // rouge si erreur
-      onTap: widget.enabled && !widget.readOnly? _handleLeadingTap : null,
+      onTap: widget.enabled && !widget.readOnly ? _handleLeadingTap : null,
       useTintedIcon: false, // false pour garder la couleur du Text('@')
     );
 
@@ -208,12 +246,25 @@ class _UniversalGlassUsernameInputState extends State<UniversalGlassUsernameInpu
           height: widget.height,
           onTap: _handleContainerTap,
           borderRadius: BorderRadius.circular(decoration.safeBorderRadius),
-          padding: EdgeInsets.symmetric(horizontal: decoration.safeHorizontalPadding, vertical: decoration.safeVerticalPadding),
+          padding: EdgeInsets.symmetric(
+            horizontal: decoration.safeHorizontalPadding,
+            vertical: decoration.safeVerticalPadding,
+          ),
           liftOnHover: true,
           child: content,
         ),
         if (hasError)
-          Padding(padding: const EdgeInsets.only(top: 6, left: 12), child: Text(_errorText!, style: TextStyle(color: decoration.errorColor, fontSize: 12, fontWeight: FontWeight.w500))),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 12),
+            child: Text(
+              _errorText!,
+              style: TextStyle(
+                color: decoration.errorColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
       ],
     );
   }

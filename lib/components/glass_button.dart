@@ -1,49 +1,45 @@
-import 'dart:math' as math;
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../enums/glass_enums.dart';
 import '../theme/glass_effects.dart';
+import '../utils/glass_button_style.dart';
+import '../utils/glass_control_transform.dart';
+import 'glass_button_state.dart';
 
-import 'glass_icon.dart';
-import 'glass_painter.dart';
-
-class GlassButton extends StatefulWidget {
-  final Widget? child;
-  final GlassEffects effects;
-  final GlassShapeType shape;
-  final GlassStyle style;
-  final VoidCallback onTap;
-  final double? width;
-  final double? height;
-  final String? label;
-  final IconData? leadingIcon;
-  final Color? leadingIconColor;
-  final double leadingIconScale;
-  final bool leadingIconIsActive;
-  final VoidCallback? onLeadingIconTap;
-  final double? fontSize;
-  final bool showSpinner;
-  final bool replaceIcon;
-  final SpinnerPosition spinnerPosition;
-  final double borderRadius;
-
-  // ==========================================================================
-  // TEXTE EN DESSOUS
-  // ==========================================================================
-  final String? subLabel;
-  final TextStyle? subLabelStyle;
-  final double subLabelSpacing;
-
+/// ============================================================================
+/// GLASS BUTTON
+/// ============================================================================
+///
+/// Bouton générique du package Universal Glass.
+///
+/// Caractéristiques :
+/// - preset Midnight appliqué par défaut ;
+/// - effets personnalisables ;
+/// - couleur de fond personnalisable ;
+/// - icône principale et secondaire ;
+/// - bulle d'icône facultative ;
+/// - indicateur de chargement ;
+/// - sous-libellé ;
+/// - infobulle facultative ;
+/// - transformations Glass ;
+/// - gestion des interactions et de l'état désactivé ;
+/// - dimensions minimales et maximales personnalisables.
+///
+/// Les effets Midnight sont utilisés uniquement lorsqu'aucun effet
+/// personnalisé n'est fourni.
+class GlassButton extends ConsumerStatefulWidget {
   const GlassButton({
     super.key,
+    this.buttonStyle,
     this.child,
-    required this.effects,
-    required this.shape,
+    this.effects,
+    this.shape = GlassShapeType.pill,
     required this.onTap,
     this.width,
-    this.height = 60.0,
+    this.minWidth,
+    this.maxWidth,
+    this.height = 50.0,
     this.style = GlassStyle.transparentAqua,
     this.borderRadius = 35.0,
     this.label,
@@ -52,6 +48,10 @@ class GlassButton extends StatefulWidget {
     this.leadingIconScale = 60.0,
     this.leadingIconIsActive = false,
     this.onLeadingIconTap,
+    this.trailingIcon,
+    this.trailingIconColor,
+    this.trailingIconTurns = 0.0,
+    this.trailingIconAnimationDuration = const Duration(milliseconds: 180),
     this.fontSize,
     this.showSpinner = false,
     this.replaceIcon = false,
@@ -59,235 +59,214 @@ class GlassButton extends StatefulWidget {
     this.subLabel,
     this.subLabelStyle,
     this.subLabelSpacing = 6.0,
+    this.textColor,
+    this.textStyle,
+    this.spinnerColor,
+    this.enabled = true,
+    this.onlyIcon = false,
+    this.useIconBubble = false,
+    this.iconPosition = GlassButtonIconPosition.left,
+    this.bubbleRatio = 0.60,
+    this.iconRatio = 0.66,
+    this.showGlow = true,
+    this.glowColor,
+    this.useTintedIcon = true,
+    this.backgroundColor,
+    this.tooltipTitle,
+    this.tooltipBody,
+    this.tooltipIconType = GlassTooltipIcon.info,
+    this.tooltipPosition = GlassTooltipPosition.top,
+    this.showTooltip = true,
+    this.transform,
   });
 
-  @override
-  State<GlassButton> createState() => _GlassButtonState();
-}
+  // ===========================================================================
+  // STYLE
+  // ===========================================================================
 
-class _GlassButtonState extends State<GlassButton> {
-  bool _isPressed = false;
+  /// Style personnalisé du bouton.
+  final GlassButtonStyle? buttonStyle;
 
-  double _getContentHorizontalPadding() {
-    switch (widget.shape) {
-      case GlassShapeType.circle:
-      case GlassShapeType.capsuleVertical:
-        return 0.0;
-      case GlassShapeType.squareRounded:
-      case GlassShapeType.pillHorizontal:
-      case GlassShapeType.pill:
-      case GlassShapeType.stadium:
-        return 12.0; // réduit pour éviter overflow
-    }
-  }
+  /// Contenu personnalisé.
+  ///
+  /// Lorsqu'il est renseigné, remplace le contenu dynamique du bouton.
+  final Widget? child;
 
-  double _getIconReferenceDimension(double width, double height) {
-    switch (widget.shape) {
-      case GlassShapeType.circle:
-        return math.min(width, height);
-      case GlassShapeType.capsuleVertical:
-        return width;
-      case GlassShapeType.pillHorizontal:
-      case GlassShapeType.pill:
-      case GlassShapeType.stadium:
-        return height;
-      case GlassShapeType.squareRounded:
-        return math.min(width, height);
-    }
-  }
+  /// Effets visuels personnalisés.
+  ///
+  /// Si cette propriété est null, le preset Midnight est utilisé.
+  final GlassEffects? effects;
 
-  double _getRealIconSize(double width, double height) {
-    final double reference = _getIconReferenceDimension(width, height);
-    final double scale = widget.leadingIconScale.clamp(0.0, 100.0);
-    final double calculated = reference * scale / 100.0;
-    const double safetyMargin = 4.0;
-    final double maxAllowed = math.max(1.0, math.min(width, height) - safetyMargin);
-    return calculated.clamp(1.0, maxAllowed);
-  }
-
-  double _getAvailableContentWidth(double width) {
-    final double horizontalPadding = _getContentHorizontalPadding();
-    return math.max(1.0, width - (horizontalPadding * 2));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final double finalWidth = widget.width ?? (constraints.hasBoundedWidth ? constraints.maxWidth : 200.0);
-        final double finalHeight = widget.height ?? 60.0;
-        final double realIconSize = _getRealIconSize(finalWidth, finalHeight);
-        final _GlassWidgetClipper clipper = _GlassWidgetClipper(shape: widget.shape, radius: widget.borderRadius);
-        final double horizontalPadding = _getContentHorizontalPadding();
-        final double availableContentWidth = _getAvailableContentWidth(finalWidth);
-
-        return MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (_) { if (mounted) setState(() => _isPressed = true); },
-            onTapUp: (_) { if (mounted) setState(() => _isPressed = false); },
-            onTapCancel: () { if (mounted) setState(() => _isPressed = false); },
-            onTap: widget.onTap,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedScale(
-                  scale: _isPressed ? 0.94 : 1.0,
-                  duration: const Duration(milliseconds: 100),
-                  curve: Curves.easeOut,
-                  child: SizedBox(
-                    width: finalWidth,
-                    height: finalHeight,
-                    child: ClipPath(
-                      clipper: clipper,
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: widget.effects.blur, sigmaY: widget.effects.blur),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          alignment: Alignment.center,
-                          children: [
-                            IgnorePointer(
-                              child: CustomPaint(
-                                painter: GlassPainter(
-                                  effects: widget.effects,
-                                  shapeType: widget.shape,
-                                  useAquaReflect: widget.style == GlassStyle.transparentAqua,
-                                  customRadius: widget.borderRadius,
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(maxWidth: availableContentWidth, maxHeight: finalHeight),
-                                child: widget.child ?? _buildDynamicContent(finalHeight, realIconSize, availableContentWidth),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                if (widget.subLabel != null) ...[
-                  SizedBox(height: widget.subLabelSpacing),
-                  Text(
-                    widget.subLabel!,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: widget.subLabelStyle ?? const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white70, letterSpacing: 0.5, shadows: [Shadow(color: Colors.black26, blurRadius: 2, offset: Offset(0, 1))]),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildDynamicContent(double calculatedHeight, double realIconSize, double availableWidth) {
-    final bool isIconOnly = (widget.shape == GlassShapeType.circle || widget.shape == GlassShapeType.capsuleVertical) &&
-        widget.leadingIcon != null &&
-        widget.label == null &&
-        !widget.showSpinner;
-
-    if (isIconOnly) {
-      return Center(child: _buildGlassIcon(math.min(realIconSize, availableWidth)));
-    }
-
-    final double spinnerSize = (calculatedHeight * 0.40).clamp(16.0, 28.0);
-    final Widget spinner = SizedBox(width: spinnerSize, height: spinnerSize, child: const CircularProgressIndicator(strokeWidth: 2.2, valueColor: AlwaysStoppedAnimation<Color>(Colors.white)));
-
-    final List<Widget> items = [];
-
-    if (widget.showSpinner && widget.spinnerPosition == SpinnerPosition.left) {
-      items.add(spinner);
-      if (!widget.replaceIcon && widget.leadingIcon != null) items.add(const SizedBox(width: 8));
-    }
-
-    if (widget.leadingIcon != null) {
-      if (!(widget.showSpinner && widget.replaceIcon)) {
-        items.add(Flexible(fit: FlexFit.loose, child: _buildGlassIcon(math.min(realIconSize, availableWidth))));
-      }
-    }
-
-    if (items.isNotEmpty && widget.label != null) items.add(const SizedBox(width: 8));
-
-    if (widget.label != null) {
-      items.add(
-        Expanded( // <-- FIX OVERFLOW: Flexible -> Expanded
-          child: Text(
-            widget.label!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis, // <-- coupe avec ...
-            style: TextStyle(fontWeight: FontWeight.w900, color: Colors.white, fontSize: widget.fontSize ?? (calculatedHeight * 0.24), letterSpacing: 0.2), // <-- 0.8 -> 0.2
-          ),
-        ),
-      );
-    }
-
-    if (widget.showSpinner && widget.spinnerPosition == SpinnerPosition.right) {
-      if (widget.label != null || widget.leadingIcon != null) items.add(const SizedBox(width: 8));
-      items.add(spinner);
-    }
-
-    if (items.isEmpty) return const SizedBox.shrink();
-
-    return SizedBox(
-      width: availableWidth,
-      child: Row(mainAxisSize: MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: items), // <-- max au lieu de min
-    );
-  }
-
-  Widget _buildGlassIcon(double realIconSize) {
-    return Center(child: GlassIcon(icon: widget.leadingIcon!, baseColor: widget.leadingIconColor ?? Colors.white, size: realIconSize, isActive: widget.leadingIconIsActive, onTap: widget.onLeadingIconTap ?? widget.onTap));
-  }
-}
-
-class _GlassWidgetClipper extends CustomClipper<Path> {
+  /// Forme du bouton.
   final GlassShapeType shape;
-  final double radius;
 
-  const _GlassWidgetClipper({required this.shape, required this.radius});
+  /// Style Glass utilisé pour le rendu.
+  final GlassStyle style;
+
+  /// Rayon des angles.
+  final double borderRadius;
+
+  /// Transformation visuelle personnalisée.
+  final GlassControlTransform? transform;
+
+  // ===========================================================================
+  // DIMENSIONS
+  // ===========================================================================
+
+  /// Largeur explicite du bouton.
+  ///
+  /// Lorsqu'elle est renseignée, cette valeur définit sa largeur.
+  final double? width;
+
+  /// Largeur minimale du bouton.
+  ///
+  /// Permet notamment d'éviter qu'un bouton soit trop étroit.
+  final double? minWidth;
+
+  /// Largeur maximale du bouton.
+  ///
+  /// Permet de limiter son extension dans son parent.
+  final double? maxWidth;
+
+  /// Hauteur du bouton.
+  final double? height;
+
+  // ===========================================================================
+  // CONTENU
+  // ===========================================================================
+
+  /// Contenu textuel du bouton.
+  final String? label;
+
+  /// Icône principale.
+  final IconData? leadingIcon;
+
+  /// Couleur de l'icône principale.
+  final Color? leadingIconColor;
+
+  /// Échelle de l'icône principale en pourcentage.
+  final double leadingIconScale;
+
+  /// Indique si l'icône principale est active.
+  final bool leadingIconIsActive;
+
+  /// Action indépendante de l'icône principale.
+  final VoidCallback? onLeadingIconTap;
+
+  /// Icône secondaire.
+  final IconData? trailingIcon;
+
+  /// Couleur de l'icône secondaire.
+  final Color? trailingIconColor;
+
+  /// Rotation de l'icône secondaire.
+  final double trailingIconTurns;
+
+  /// Durée de rotation de l'icône secondaire.
+  final Duration trailingIconAnimationDuration;
+
+  /// Taille du texte.
+  final double? fontSize;
+
+  /// Couleur du texte.
+  final Color? textColor;
+
+  /// Style du texte.
+  final TextStyle? textStyle;
+
+  // ===========================================================================
+  // CHARGEMENT
+  // ===========================================================================
+
+  /// Affiche un indicateur de chargement.
+  final bool showSpinner;
+
+  /// Remplace l'icône principale par le chargement.
+  final bool replaceIcon;
+
+  /// Position de l'indicateur de chargement.
+  final SpinnerPosition spinnerPosition;
+
+  /// Couleur de l'indicateur de chargement.
+  final Color? spinnerColor;
+
+  // ===========================================================================
+  // SOUS-LIBELLÉ
+  // ===========================================================================
+
+  /// Texte complémentaire sous le bouton.
+  final String? subLabel;
+
+  /// Style du sous-libellé.
+  final TextStyle? subLabelStyle;
+
+  /// Espacement entre le bouton et le sous-libellé.
+  final double subLabelSpacing;
+
+  // ===========================================================================
+  // ICÔNE ET BULLE
+  // ===========================================================================
+
+  /// Affiche uniquement l'icône.
+  final bool onlyIcon;
+
+  /// Utilise une bulle Glass autour de l'icône.
+  final bool useIconBubble;
+
+  /// Position de l'icône principale.
+  final GlassButtonIconPosition iconPosition;
+
+  /// Rapport entre la hauteur et la taille de la bulle.
+  final double bubbleRatio;
+
+  /// Rapport entre la bulle et la taille de son icône.
+  final double iconRatio;
+
+  /// Active l'effet lumineux.
+  final bool showGlow;
+
+  /// Couleur personnalisée de l'effet lumineux.
+  final Color? glowColor;
+
+  /// Utilise le rendu teinté de l'icône.
+  final bool useTintedIcon;
+
+  // ===========================================================================
+  // COULEURS
+  // ===========================================================================
+
+  /// Couleur de fond personnalisée.
+  final Color? backgroundColor;
+
+  // ===========================================================================
+  // INTERACTIONS
+  // ===========================================================================
+
+  /// Action principale du bouton.
+  final VoidCallback onTap;
+
+  /// Active ou désactive le bouton.
+  final bool enabled;
+
+  // ===========================================================================
+  // INFOBULLE
+  // ===========================================================================
+
+  /// Titre de l'infobulle.
+  final String? tooltipTitle;
+
+  /// Description de l'infobulle.
+  final String? tooltipBody;
+
+  /// Type d'icône de l'infobulle.
+  final GlassTooltipIcon tooltipIconType;
+
+  /// Position de l'infobulle.
+  final GlassTooltipPosition tooltipPosition;
+
+  /// Autorise l'affichage de l'infobulle.
+  final bool showTooltip;
 
   @override
-  Path getClip(Size size) {
-    final Path path = Path();
-    final Rect rect = Offset.zero & size;
-
-    switch (shape) {
-      case GlassShapeType.circle:
-        final double diameter = math.min(size.width, size.height);
-        final double left = (size.width - diameter) / 2;
-        final double top = (size.height - diameter) / 2;
-        path.addOval(Rect.fromLTWH(left, top, diameter, diameter));
-        break;
-
-      case GlassShapeType.squareRounded:
-        final double maxRadius = math.min(size.width, size.height) / 2;
-        final double safeRadius = radius.clamp(0.0, maxRadius);
-        path.addRRect(RRect.fromRectAndRadius(rect, Radius.circular(safeRadius)));
-        break;
-
-      case GlassShapeType.capsuleVertical:
-        final double capsuleRadius = size.width / 2; // basé sur largeur
-        path.addRRect(RRect.fromRectAndRadius(rect, Radius.circular(capsuleRadius)));
-        break;
-
-      case GlassShapeType.pillHorizontal:
-      case GlassShapeType.pill:
-      case GlassShapeType.stadium:
-        final double pillRadius = size.height / 2; // basé sur hauteur
-        path.addRRect(RRect.fromRectAndRadius(rect, Radius.circular(pillRadius)));
-        break;
-    }
-
-    return path;
-  }
-
-  @override
-  bool shouldReclip(covariant _GlassWidgetClipper oldClipper) => oldClipper.shape != shape || oldClipper.radius != radius;
+  ConsumerState<GlassButton> createState() => GlassButtonState();
 }

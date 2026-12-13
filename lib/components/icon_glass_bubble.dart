@@ -1,4 +1,3 @@
-
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -117,21 +116,19 @@ class IconGlassBubble extends StatefulWidget {
 
     this.size = 42,
   }) : assert(
-          icon != null || child != null,
-          'IconGlassBubble nécessite soit icon, soit child.',
-        );
+         icon != null || child != null,
+         'IconGlassBubble nécessite soit icon, soit child.',
+       );
 
   @override
-  State<IconGlassBubble> createState() =>
-      _IconGlassBubbleState();
+  State<IconGlassBubble> createState() => _IconGlassBubbleState();
 }
 
 // ============================================================================
 // STATE
 // ============================================================================
 
-class _IconGlassBubbleState
-    extends State<IconGlassBubble> {
+class _IconGlassBubbleState extends State<IconGlassBubble> {
   bool _isPressed = false;
 
   bool _isHovered = false;
@@ -146,171 +143,91 @@ class _IconGlassBubbleState
     // TAILLE
     // =========================================================================
 
-    final double bubbleSize =
-        widget.size.clamp(
-      24.0,
-      100.0,
-    );
+    final double bubbleSize = widget.size.clamp(24.0, 100.0);
 
     // =========================================================================
     // TAILLE ICÔNE
     // =========================================================================
 
-    final double iconSize =
-        (bubbleSize * 0.56).clamp(
-      13.0,
-      36.0,
-    );
+    final double iconSize = (bubbleSize * 0.56).clamp(13.0, 36.0);
 
     // =========================================================================
     // TAILLE CONTENU PERSONNALISÉ
     // =========================================================================
 
-    final double contentSize =
-        (bubbleSize * 0.58).clamp(
-      14.0,
-      58.0,
-    );
+    final double contentSize = (bubbleSize * 0.58).clamp(14.0, 58.0);
 
     // =========================================================================
     // BORDURE
     // =========================================================================
 
-    final double borderWidth =
-        (bubbleSize * 0.035).clamp(
-      1.0,
-      2.2,
-    );
+    final double borderWidth = (bubbleSize * 0.035).clamp(1.0, 2.2);
 
     // =========================================================================
     // REFLET
     // =========================================================================
 
-    final double reflectionTop =
-        bubbleSize * 0.09;
+    final double reflectionTop = bubbleSize * 0.09;
 
-    final double reflectionHorizontal =
-        bubbleSize * 0.22;
+    final double reflectionHorizontal = bubbleSize * 0.22;
 
-    final double reflectionHeight =
-        bubbleSize * 0.13;
+    final double reflectionHeight = bubbleSize * 0.13;
 
     // =========================================================================
     // COULEUR
     // =========================================================================
 
-    final Color color =
-        widget.baseColor;
+    final Color color = widget.baseColor;
 
     // =========================================================================
     // GLOW
     // =========================================================================
 
-    final List<BoxShadow> glowShadow =
-        widget.isActive
-            ? [
-                BoxShadow(
-                  color: color.withValues(
-                    alpha:
-                        _isHovered
-                            ? 0.52
-                            : 0.38,
-                  ),
-                  blurRadius:
-                      bubbleSize *
-                          (_isHovered
-                              ? 0.25
-                              : 0.20),
-                  spreadRadius:
-                      _isHovered
-                          ? 1.0
-                          : 0.0,
-                ),
+    final List<BoxShadow> glowShadow = widget.isActive
+        ? [
+            BoxShadow(
+              color: color.withValues(alpha: _isHovered ? 0.52 : 0.38),
+              blurRadius: bubbleSize * (_isHovered ? 0.25 : 0.20),
+              spreadRadius: _isHovered ? 1.0 : 0.0,
+            ),
 
-                BoxShadow(
-                  color:
-                      Colors.black.withValues(
-                    alpha: 0.18,
-                  ),
-                  blurRadius:
-                      bubbleSize * 0.08,
-                  offset: Offset(
-                    0,
-                    bubbleSize * 0.055,
-                  ),
-                ),
-              ]
-            : _isHovered
-                ? [
-                    BoxShadow(
-                      color:
-                          color.withValues(
-                        alpha: 0.28,
-                      ),
-                      blurRadius:
-                          bubbleSize * 0.18,
-                      spreadRadius: -1,
-                    ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.18),
+              blurRadius: bubbleSize * 0.08,
+              offset: Offset(0, bubbleSize * 0.055),
+            ),
+          ]
+        : _isHovered
+        ? [
+            BoxShadow(
+              color: color.withValues(alpha: 0.28),
+              blurRadius: bubbleSize * 0.18,
+              spreadRadius: -1,
+            ),
 
-                    BoxShadow(
-                      color:
-                          Colors.black.withValues(
-                        alpha: 0.14,
-                      ),
-                      blurRadius:
-                          bubbleSize * 0.08,
-                      offset: Offset(
-                        0,
-                        bubbleSize * 0.045,
-                      ),
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color:
-                          Colors.black.withValues(
-                        alpha: 0.12,
-                      ),
-                      blurRadius:
-                          bubbleSize * 0.08,
-                      offset: Offset(
-                        0,
-                        bubbleSize * 0.045,
-                      ),
-                    ),
-                  ];
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.14),
+              blurRadius: bubbleSize * 0.08,
+              offset: Offset(0, bubbleSize * 0.045),
+            ),
+          ]
+        : [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.12),
+              blurRadius: bubbleSize * 0.08,
+              offset: Offset(0, bubbleSize * 0.045),
+            ),
+          ];
 
     // =========================================================================
     // GRADIENT
     // =========================================================================
 
-    final List<Color> gradientColors =
-        widget.isActive
-            ? [
-                color.withValues(
-                  alpha: 0.92,
-                ),
-                color.withValues(
-                  alpha: 0.52,
-                ),
-              ]
-            : _isHovered
-                ? [
-                    color.withValues(
-                      alpha: 0.48,
-                    ),
-                    color.withValues(
-                      alpha: 0.16,
-                    ),
-                  ]
-                : [
-                    color.withValues(
-                      alpha: 0.38,
-                    ),
-                    color.withValues(
-                      alpha: 0.10,
-                    ),
-                  ];
+    final List<Color> gradientColors = widget.isActive
+        ? [color.withValues(alpha: 0.92), color.withValues(alpha: 0.52)]
+        : _isHovered
+        ? [color.withValues(alpha: 0.48), color.withValues(alpha: 0.16)]
+        : [color.withValues(alpha: 0.38), color.withValues(alpha: 0.10)];
 
     // =========================================================================
     // SCALE
@@ -318,20 +235,18 @@ class _IconGlassBubbleState
     // PRESS > HOVER > NORMAL
     // =========================================================================
 
-    final double scale =
-        _isPressed
-            ? 0.90
-            : _isHovered
-                ? 1.045
-                : 1.0;
+    final double scale = _isPressed
+        ? 0.90
+        : _isHovered
+        ? 1.045
+        : 1.0;
 
     // =========================================================================
     // BOUTON
     // =========================================================================
 
     return MouseRegion(
-      cursor:
-          SystemMouseCursors.click,
+      cursor: SystemMouseCursors.click,
 
       onEnter: (_) {
         if (!mounted) {
@@ -355,13 +270,11 @@ class _IconGlassBubbleState
       },
 
       child: GestureDetector(
-        behavior:
-            HitTestBehavior.opaque,
+        behavior: HitTestBehavior.opaque,
 
         // =====================================================================
         // PRESSION
         // =====================================================================
-
         onTapDown: (_) {
           if (!mounted) {
             return;
@@ -375,7 +288,6 @@ class _IconGlassBubbleState
         // =====================================================================
         // RELÂCHEMENT
         // =====================================================================
-
         onTapUp: (_) {
           if (!mounted) {
             return;
@@ -389,7 +301,6 @@ class _IconGlassBubbleState
         // =====================================================================
         // ANNULATION
         // =====================================================================
-
         onTapCancel: () {
           if (!mounted) {
             return;
@@ -403,53 +314,37 @@ class _IconGlassBubbleState
         // =====================================================================
         // CLIC
         // =====================================================================
-
-        onTap:
-            widget.onTap,
+        onTap: widget.onTap,
 
         // =====================================================================
         // SCALE
         // =====================================================================
-
         child: AnimatedScale(
           scale: scale,
 
-          duration:
-              const Duration(
-            milliseconds: 140,
-          ),
+          duration: const Duration(milliseconds: 140),
 
-          curve:
-              Curves.easeOutCubic,
+          curve: Curves.easeOutCubic,
 
           child: SizedBox(
             width: bubbleSize,
             height: bubbleSize,
 
             child: Stack(
-              alignment:
-                  Alignment.center,
+              alignment: Alignment.center,
 
-              clipBehavior:
-                  Clip.hardEdge,
+              clipBehavior: Clip.hardEdge,
 
               children: [
                 // =============================================================
                 // 1. VERRE DÉPOLI
                 // =============================================================
-
                 Positioned.fill(
                   child: ClipOval(
-                    child:
-                        BackdropFilter(
-                      filter:
-                          ImageFilter.blur(
-                        sigmaX: 5.0,
-                        sigmaY: 5.0,
-                      ),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
 
-                      child:
-                          const SizedBox.expand(),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                 ),
@@ -457,65 +352,38 @@ class _IconGlassBubbleState
                 // =============================================================
                 // 2. CORPS
                 // =============================================================
-
                 Positioned.fill(
-                  child:
-                      AnimatedContainer(
-                    duration:
-                        const Duration(
-                      milliseconds: 200,
-                    ),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
 
-                    curve:
-                        Curves.easeOut,
+                    curve: Curves.easeOut,
 
-                    decoration:
-                        BoxDecoration(
-                      shape:
-                          BoxShape.circle,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
 
-                      gradient:
-                          LinearGradient(
-                        begin:
-                            Alignment.topLeft,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
 
-                        end:
-                            Alignment.bottomRight,
+                        end: Alignment.bottomRight,
 
-                        colors:
-                            gradientColors,
+                        colors: gradientColors,
                       ),
 
-                      border:
-                          Border.all(
-                        color:
-                            widget.isActive
-                                ? Colors.white
-                                    .withValues(
-                                    alpha: 0.82,
-                                  )
-                                : _isHovered
-                                    ? Colors.white
-                                        .withValues(
-                                        alpha: 0.58,
-                                      )
-                                    : Colors.white
-                                        .withValues(
-                                        alpha: 0.38,
-                                      ),
+                      border: Border.all(
+                        color: widget.isActive
+                            ? Colors.white.withValues(alpha: 0.82)
+                            : _isHovered
+                            ? Colors.white.withValues(alpha: 0.58)
+                            : Colors.white.withValues(alpha: 0.38),
 
-                        width:
-                            widget.isActive
-                                ? borderWidth *
-                                    1.25
-                                : _isHovered
-                                    ? borderWidth *
-                                        1.15
-                                    : borderWidth,
+                        width: widget.isActive
+                            ? borderWidth * 1.25
+                            : _isHovered
+                            ? borderWidth * 1.15
+                            : borderWidth,
                       ),
 
-                      boxShadow:
-                          glowShadow,
+                      boxShadow: glowShadow,
                     ),
                   ),
                 ),
@@ -523,52 +391,31 @@ class _IconGlassBubbleState
                 // =============================================================
                 // 3. REFLET SUPÉRIEUR
                 // =============================================================
-
                 Positioned(
-                  top:
-                      reflectionTop,
+                  top: reflectionTop,
 
-                  left:
-                      reflectionHorizontal,
+                  left: reflectionHorizontal,
 
-                  right:
-                      reflectionHorizontal,
+                  right: reflectionHorizontal,
 
-                  child:
-                      IgnorePointer(
-                    child:
-                        Container(
-                      height:
-                          reflectionHeight,
+                  child: IgnorePointer(
+                    child: Container(
+                      height: reflectionHeight,
 
-                      decoration:
-                          BoxDecoration(
-                        borderRadius:
-                            BorderRadius.circular(
-                          bubbleSize,
-                        ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(bubbleSize),
 
-                        gradient:
-                            LinearGradient(
-                          begin:
-                              Alignment.topCenter,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
 
-                          end:
-                              Alignment.bottomCenter,
+                          end: Alignment.bottomCenter,
 
                           colors: [
-                            Colors.white
-                                .withValues(
-                              alpha:
-                                  _isHovered
-                                      ? 0.58
-                                      : 0.48,
+                            Colors.white.withValues(
+                              alpha: _isHovered ? 0.58 : 0.48,
                             ),
 
-                            Colors.white
-                                .withValues(
-                              alpha: 0.08,
-                            ),
+                            Colors.white.withValues(alpha: 0.08),
 
                             Colors.transparent,
                           ],
@@ -581,38 +428,22 @@ class _IconGlassBubbleState
                 // =============================================================
                 // 4. PETIT REFLET CENTRAL
                 // =============================================================
-
                 Positioned(
-                  top:
-                      bubbleSize * 0.16,
+                  top: bubbleSize * 0.16,
 
-                  left:
-                      bubbleSize * 0.28,
+                  left: bubbleSize * 0.28,
 
-                  child:
-                      IgnorePointer(
-                    child:
-                        Container(
-                      width:
-                          bubbleSize * 0.10,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: bubbleSize * 0.10,
 
-                      height:
-                          bubbleSize * 0.06,
+                      height: bubbleSize * 0.06,
 
-                      decoration:
-                          BoxDecoration(
-                        borderRadius:
-                            BorderRadius.circular(
-                          bubbleSize,
-                        ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(bubbleSize),
 
-                        color:
-                            Colors.white
-                                .withValues(
-                          alpha:
-                              _isHovered
-                                  ? 0.28
-                                  : 0.20,
+                        color: Colors.white.withValues(
+                          alpha: _isHovered ? 0.28 : 0.20,
                         ),
                       ),
                     ),
@@ -628,64 +459,38 @@ class _IconGlassBubbleState
                 // Sinon :
                 //     → icône classique
                 // =============================================================
-
                 Center(
-                  child:
-                      widget.child != null
-                          ? SizedBox(
-                              width:
-                                  contentSize,
+                  child: widget.child != null
+                      ? SizedBox(
+                          width: contentSize,
 
-                              height:
-                                  contentSize,
+                          height: contentSize,
 
-                              child:
-                                  Center(
-                                child:
-                                    widget.child!,
-                              ),
-                            )
-                          : AnimatedRotation(
-                              turns:
-                                  widget.isActive
-                                      ? 0.25
-                                      : 0.0,
+                          child: Center(child: widget.child!),
+                        )
+                      : AnimatedRotation(
+                          turns: widget.isActive ? 0.25 : 0.0,
 
-                              duration:
-                                  const Duration(
-                                milliseconds: 250,
-                              ),
+                          duration: const Duration(milliseconds: 250),
 
-                              curve:
-                                  Curves.easeInOut,
+                          curve: Curves.easeInOut,
 
-                              child:
-                                  AnimatedScale(
-                                scale:
-                                    _isHovered
-                                        ? 1.06
-                                        : 1.0,
+                          child: AnimatedScale(
+                            scale: _isHovered ? 1.06 : 1.0,
 
-                                duration:
-                                    const Duration(
-                                  milliseconds: 140,
-                                ),
+                            duration: const Duration(milliseconds: 140),
 
-                                curve:
-                                    Curves.easeOut,
+                            curve: Curves.easeOut,
 
-                                child:
-                                    Icon(
-                                  widget.icon,
+                            child: Icon(
+                              widget.icon,
 
-                                  color:
-                                      Colors.white,
+                              color: Colors.white,
 
-                                  size:
-                                      iconSize,
-                                ),
-                              ),
+                              size: iconSize,
                             ),
+                          ),
+                        ),
                 ),
               ],
             ),
@@ -695,4 +500,3 @@ class _IconGlassBubbleState
     );
   }
 }
-

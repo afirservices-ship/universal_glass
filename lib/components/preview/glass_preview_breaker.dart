@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:universal_glass/components/glass_breaker_switch.dart';
+import 'package:universal_glass/components/toggle/glass_breaker_switch.dart';
 import 'package:universal_glass/components/surface/glass_surface_container.dart';
 import 'package:universal_glass/enums/glass_enums.dart';
 import 'package:universal_glass/core/layout/glass_layout_context.dart';

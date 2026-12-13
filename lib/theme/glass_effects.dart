@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:universal_glass/theme/glass_color_palette.dart';
@@ -88,31 +87,25 @@ class GlassEffects {
   /// Ils doivent rester à 0 et ne jamais être remplacés par les valeurs
   /// par défaut du constructeur principal.
   const GlassEffects.empty()
-      : bgGradient = const [
-          Colors.transparent,
-          Colors.transparent,
-        ],
-        borderGradient = const [
-          Colors.transparent,
-          Colors.transparent,
-        ],
-        blur = 0.0,
-        noise = 0.0,
-        bgBlur = 0.0,
-        bgNoise = 0.0,
-        surfaceOpacity = 0.0,
-        borderRadius = 0.0,
-        enableBorder = false,
-        borderOpacity = 0.0,
-        borderWidth = 0.0,
-        enableGlow = false,
-        glowOpacity = 0.0,
-        glowBlur = 0.0,
-        enableShadow = false,
-        shadowOpacity = 0.0,
-        shadowBlur = 0.0,
-        shadowOffsetY = 0.0,
-        tintColor = null;
+    : bgGradient = const [Colors.transparent, Colors.transparent],
+      borderGradient = const [Colors.transparent, Colors.transparent],
+      blur = 0.0,
+      noise = 0.0,
+      bgBlur = 0.0,
+      bgNoise = 0.0,
+      surfaceOpacity = 0.0,
+      borderRadius = 0.0,
+      enableBorder = false,
+      borderOpacity = 0.0,
+      borderWidth = 0.0,
+      enableGlow = false,
+      glowOpacity = 0.0,
+      glowBlur = 0.0,
+      enableShadow = false,
+      shadowOpacity = 0.0,
+      shadowBlur = 0.0,
+      shadowOffsetY = 0.0,
+      tintColor = null;
 
   // ==========================================================================
   // DEFAULTS
@@ -124,10 +117,7 @@ class GlassEffects {
   /// séparément par le style actif.
   factory GlassEffects.defaults() {
     return const GlassEffects(
-      bgGradient: [
-        Colors.transparent,
-        Colors.transparent,
-      ],
+      bgGradient: [Colors.transparent, Colors.transparent],
     );
   }
 
@@ -240,14 +230,8 @@ class GlassEffects {
     double? shadowOffsetY,
   }) {
     return GlassEffects(
-      bgGradient: [
-        colors.surfaceSecondary,
-        colors.surface,
-      ],
-      borderGradient: [
-        colors.border,
-        colors.border,
-      ],
+      bgGradient: [colors.surfaceSecondary, colors.surface],
+      borderGradient: [colors.border, colors.border],
 
       blur: blur ?? 12.0,
       noise: noise ?? 0.0,
@@ -277,9 +261,7 @@ class GlassEffects {
   // LIQUID AQUA
   // ==========================================================================
 
-  factory GlassEffects.liquidAqua(
-    GlassColorPalette colors,
-  ) {
+  factory GlassEffects.liquidAqua(GlassColorPalette colors) {
     return GlassEffects(
       bgGradient: [
         colors.aqua.withValues(alpha: 0.18),
@@ -303,9 +285,7 @@ class GlassEffects {
   // LIQUID CLASSIC
   // ==========================================================================
 
-  factory GlassEffects.liquidClassic(
-    GlassColorPalette colors,
-  ) {
+  factory GlassEffects.liquidClassic(GlassColorPalette colors) {
     return GlassEffects(
       bgGradient: [
         colors.classic.withValues(alpha: 0.15),
@@ -328,14 +308,9 @@ class GlassEffects {
   // CLASSIC SB
   // ==========================================================================
 
-  factory GlassEffects.presetClassicSb(
-    GlassColorPalette colors,
-  ) {
+  factory GlassEffects.presetClassicSb(GlassColorPalette colors) {
     return GlassEffects(
-      bgGradient: const [
-        Color(0xFF1A1A1A),
-        Color(0xFF121212),
-      ],
+      bgGradient: const [Color(0xFF1A1A1A), Color(0xFF121212)],
       borderGradient: [
         const Color(0xFFD4AF37).withValues(alpha: 0.3),
         const Color(0xFFD4AF37).withValues(alpha: 0.15),
@@ -367,9 +342,7 @@ class GlassEffects {
   // LIQUID BLUE
   // ==========================================================================
 
-  factory GlassEffects.liquidBlue(
-    GlassColorPalette colors,
-  ) {
+  factory GlassEffects.liquidBlue(GlassColorPalette colors) {
     return GlassEffects(
       bgGradient: [
         colors.info.withValues(alpha: 0.16),
@@ -393,9 +366,7 @@ class GlassEffects {
   // LIQUID RED
   // ==========================================================================
 
-  factory GlassEffects.liquidRed(
-    GlassColorPalette colors,
-  ) {
+  factory GlassEffects.liquidRed(GlassColorPalette colors) {
     return GlassEffects(
       bgGradient: [
         colors.error.withValues(alpha: 0.16),
@@ -419,9 +390,7 @@ class GlassEffects {
   // LIQUID GREEN
   // ==========================================================================
 
-  factory GlassEffects.liquidGreen(
-    GlassColorPalette colors,
-  ) {
+  factory GlassEffects.liquidGreen(GlassColorPalette colors) {
     return GlassEffects(
       bgGradient: [
         colors.success.withValues(alpha: 0.15),
@@ -445,9 +414,7 @@ class GlassEffects {
   // LIQUID AMBER
   // ==========================================================================
 
-  factory GlassEffects.liquidAmber(
-    GlassColorPalette colors,
-  ) {
+  factory GlassEffects.liquidAmber(GlassColorPalette colors) {
     return GlassEffects(
       bgGradient: [
         colors.warning.withValues(alpha: 0.15),
@@ -471,9 +438,7 @@ class GlassEffects {
   // LIQUID DARK
   // ==========================================================================
 
-  factory GlassEffects.liquidDark(
-    GlassColorPalette colors,
-  ) {
+  factory GlassEffects.liquidDark(GlassColorPalette colors) {
     return GlassEffects(
       bgGradient: [
         colors.surfaceSecondary.withValues(alpha: 0.55),
@@ -498,9 +463,7 @@ class GlassEffects {
   // LIQUID WHITE
   // ==========================================================================
 
-  factory GlassEffects.liquidWhite(
-    GlassColorPalette colors,
-  ) {
+  factory GlassEffects.liquidWhite(GlassColorPalette colors) {
     return GlassEffects(
       bgGradient: [
         colors.white.withValues(alpha: 0.12),
@@ -528,64 +491,55 @@ class GlassEffects {
   }
 
   static GlassEffects get classic {
-    final GlassColorPalette colors =
-        GlassColorPalette.defaults();
+    final GlassColorPalette colors = GlassColorPalette.defaults();
 
     return GlassEffects.liquidClassic(colors);
   }
 
   static GlassEffects get aqua {
-    final GlassColorPalette colors =
-        GlassColorPalette.defaults();
+    final GlassColorPalette colors = GlassColorPalette.defaults();
 
     return GlassEffects.liquidAqua(colors);
   }
 
   static GlassEffects get classicSubtle {
-    final GlassColorPalette colors =
-        GlassColorPalette.defaults();
+    final GlassColorPalette colors = GlassColorPalette.defaults();
 
     return GlassEffects.presetClassicSb(colors);
   }
 
   static GlassEffects get blue {
-    final GlassColorPalette colors =
-        GlassColorPalette.defaults();
+    final GlassColorPalette colors = GlassColorPalette.defaults();
 
     return GlassEffects.liquidBlue(colors);
   }
 
   static GlassEffects get red {
-    final GlassColorPalette colors =
-        GlassColorPalette.defaults();
+    final GlassColorPalette colors = GlassColorPalette.defaults();
 
     return GlassEffects.liquidRed(colors);
   }
 
   static GlassEffects get green {
-    final GlassColorPalette colors =
-        GlassColorPalette.defaults();
+    final GlassColorPalette colors = GlassColorPalette.defaults();
 
     return GlassEffects.liquidGreen(colors);
   }
 
   static GlassEffects get amber {
-    final GlassColorPalette colors =
-        GlassColorPalette.defaults();
+    final GlassColorPalette colors = GlassColorPalette.defaults();
 
     return GlassEffects.liquidAmber(colors);
   }
 
   static GlassEffects get dark {
-    final GlassColorPalette colors =
-        GlassColorPalette.defaults();
+    final GlassColorPalette colors = GlassColorPalette.defaults();
 
     return GlassEffects.liquidDark(colors);
   }
 
   static GlassEffects get white {
-    final GlassColorPalette colors =
-        GlassColorPalette.defaults();
+    final GlassColorPalette colors = GlassColorPalette.defaults();
 
     return GlassEffects.liquidWhite(colors);
   }
@@ -600,14 +554,8 @@ class GlassEffects {
       return true;
     }
 
-    return listEquals(
-          other.bgGradient,
-          bgGradient,
-        ) &&
-        listEquals(
-          other.borderGradient,
-          borderGradient,
-        ) &&
+    return listEquals(other.bgGradient, bgGradient) &&
+        listEquals(other.borderGradient, borderGradient) &&
         other.blur == blur &&
         other.noise == noise &&
         other.bgBlur == bgBlur &&

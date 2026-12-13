@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:universal_glass/utils/glass_input_decoration.dart';
@@ -43,10 +42,7 @@ class GlassContentStyle extends StatelessWidget {
         letterSpacing: decoration.letterSpacing,
       ),
       child: IconTheme(
-        data: IconThemeData(
-          color: contentColor,
-          size: fontSize * 1.2,
-        ),
+        data: IconThemeData(color: contentColor, size: fontSize * 1.2),
         child: child,
       ),
     );

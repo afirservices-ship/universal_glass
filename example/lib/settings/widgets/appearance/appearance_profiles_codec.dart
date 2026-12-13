@@ -5,77 +5,73 @@ import 'package:universal_glass/glass.dart';
 import 'appearance_profiles.dart';
 import 'appearance_settings.dart';
 
-/// ============================================================================
-/// APPEARANCE PROFILES DOCUMENT
-/// ============================================================================
-///
-/// Représente le fichier d'import/export des quatre profils globaux.
-///
-/// Le mode actif est volontairement stocké dans le document mais reste
-/// indépendant de [AppearanceProfiles].
 class AppearanceProfilesDocument {
-  final AppearanceProfiles profiles;
-  final AppThemeMode activeMode;
-
   const AppearanceProfilesDocument({
     required this.profiles,
     required this.activeMode,
+    required this.activeVisual,
   });
+
+  final AppearanceProfiles profiles;
+  final AppThemeMode activeMode;
+  final GlassVisualStyle activeVisual;
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'activeMode': activeMode.name,
+      'activeVisual': activeVisual.name,
+      'profiles': profiles.toJson(),
+    };
+  }
 }
 
-/// ============================================================================
-/// APPEARANCE PROFILES CODEC
-/// ============================================================================
-///
-/// Codec dédié à l'import/export des profils d'apparence globaux.
-///
-/// IMPORTANT :
-/// - Ne dépend que du dossier example.
-/// - N'est jamais utilisé par le package Universal Glass.
-/// - N'exporte PAS les réglages spécifiques aux composants.
-///
 class AppearanceProfilesCodec {
   AppearanceProfilesCodec._();
 
   static const String type =
       'universal_glass_appearance_profiles';
 
-  static const int version = 1;
+  /// Version actuelle du format d'export.
+  ///
+  /// Version 3 :
+  /// - invalide les anciennes configurations concernées par les anciennes
+  ///   couleurs orange ;
+  /// - conserve les quatre profils Aqua / Classic / Light / Dark.
+  static const int version = 3;
 
-  // ==========================================================================
+  // ===========================================================================
   // ENCODE
-  // ==========================================================================
+  // ===========================================================================
 
   static String encode({
     required AppearanceProfiles profiles,
     required AppThemeMode activeMode,
+    required GlassVisualStyle activeVisual,
     bool pretty = true,
   }) {
-    final Map<String, dynamic> document = toMap(
+    final Map<String, dynamic> map = toMap(
       profiles: profiles,
       activeMode: activeMode,
+      activeVisual: activeVisual,
     );
 
     if (pretty) {
-      const JsonEncoder encoder = JsonEncoder.withIndent('  ');
-      return encoder.convert(document);
+      return const JsonEncoder.withIndent('  ').convert(map);
     }
 
-    return jsonEncode(document);
+    return jsonEncode(map);
   }
-
-  // ==========================================================================
-  // TO MAP
-  // ==========================================================================
 
   static Map<String, dynamic> toMap({
     required AppearanceProfiles profiles,
     required AppThemeMode activeMode,
+    required GlassVisualStyle activeVisual,
   }) {
     return <String, dynamic>{
       'type': type,
       'version': version,
-      'activeMode': activeMode.name,
+      'activeMode': _encodeActiveMode(activeMode),
+      'activeVisual': activeVisual.name,
       'profiles': <String, dynamic>{
         'aqua': _settingsToMap(profiles.aqua),
         'classic': _settingsToMap(profiles.classic),
@@ -85,53 +81,49 @@ class AppearanceProfilesCodec {
     };
   }
 
-  // ==========================================================================
+  // ===========================================================================
   // DECODE
-  // ==========================================================================
+  // ===========================================================================
 
   static AppearanceProfilesDocument decode({
     required String source,
     required AppearanceProfiles fallback,
-    AppThemeMode fallbackActiveMode = AppThemeMode.aqua,
+    AppThemeMode fallbackActiveMode = AppThemeMode.system,
+    GlassVisualStyle fallbackActiveVisual = GlassVisualStyle.aqua,
   }) {
-    try {
-      final dynamic decoded = jsonDecode(source);
-
-      if (decoded is! Map) {
-        return AppearanceProfilesDocument(
-          profiles: fallback,
-          activeMode: fallbackActiveMode,
-        );
-      }
-
-      return fromMap(
-        Map<String, dynamic>.from(decoded),
-        fallback: fallback,
-        fallbackActiveMode: fallbackActiveMode,
-      );
-    } catch (_) {
-      return AppearanceProfilesDocument(
-        profiles: fallback,
-        activeMode: fallbackActiveMode,
+    if (source.trim().isEmpty) {
+      throw const FormatException(
+        'Le fichier d’apparence est vide.',
       );
     }
-  }
 
-  // ==========================================================================
-  // FROM MAP
-  // ==========================================================================
+    final dynamic decoded = jsonDecode(source);
+
+    if (decoded is! Map) {
+      throw const FormatException(
+        'Le fichier d’apparence est invalide.',
+      );
+    }
+
+    return fromMap(
+      Map<String, dynamic>.from(decoded),
+      fallback: fallback,
+      fallbackActiveMode: fallbackActiveMode,
+      fallbackActiveVisual: fallbackActiveVisual,
+    );
+  }
 
   static AppearanceProfilesDocument fromMap(
     Map<String, dynamic> json, {
     required AppearanceProfiles fallback,
-    AppThemeMode fallbackActiveMode = AppThemeMode.aqua,
+    AppThemeMode fallbackActiveMode = AppThemeMode.system,
+    GlassVisualStyle fallbackActiveVisual = GlassVisualStyle.aqua,
   }) {
-    final dynamic profilesValue = json['profiles'];
+    final dynamic profilesValue = json['profiles'] ?? json;
 
     if (profilesValue is! Map) {
-      return AppearanceProfilesDocument(
-        profiles: fallback,
-        activeMode: fallbackActiveMode,
+      throw const FormatException(
+        'La section "profiles" est absente ou invalide.',
       );
     }
 
@@ -142,22 +134,26 @@ class AppearanceProfilesCodec {
       aqua: _readProfile(
         profilesJson['aqua'],
         fallback.aqua,
-        AppThemeMode.aqua,
+        AppThemeMode.light,
+        GlassVisualStyle.aqua,
       ),
       classic: _readProfile(
         profilesJson['classic'],
         fallback.classic,
-        AppThemeMode.classic,
+        AppThemeMode.dark,
+        GlassVisualStyle.classic,
       ),
       light: _readProfile(
         profilesJson['light'],
         fallback.light,
         AppThemeMode.light,
+        GlassVisualStyle.aqua,
       ),
       dark: _readProfile(
         profilesJson['dark'],
         fallback.dark,
         AppThemeMode.dark,
+        GlassVisualStyle.classic,
       ),
     );
 
@@ -166,70 +162,53 @@ class AppearanceProfilesCodec {
       fallbackActiveMode,
     );
 
+    final GlassVisualStyle activeVisual = _readActiveVisual(
+      json['activeVisual'],
+      fallbackActiveVisual,
+    );
+
     return AppearanceProfilesDocument(
       profiles: profiles,
       activeMode: activeMode,
+      activeVisual: activeVisual,
     );
   }
 
-  // ==========================================================================
-  // PROFILE → MAP
-  // ==========================================================================
+  // ===========================================================================
+  // SETTINGS
+  // ===========================================================================
 
-  /// Sérialise uniquement les paramètres globaux.
-  ///
-  /// Les paramètres spécifiques :
-  /// - appBar
-  /// - component
-  /// - input
-  /// - form
-  /// - toast
-  /// - tooltip
-  ///
-  /// sont volontairement exclus.
   static Map<String, dynamic> _settingsToMap(
     AppearanceSettings settings,
   ) {
     return <String, dynamic>{
-      'themeMode': settings.themeMode,
+      'themeMode':
+          settings.themeMode == 'system'
+              ? 'dark'
+              : settings.themeMode,
+      'visualStyle': settings.visualStyle,
       'glassStyle': settings.glassStyle,
-
-      // COLORS
       'aquaColors': List<int>.from(settings.aquaColors),
-      'classicColors': List<int>.from(settings.classicColors),
-
-      // BLUR
+      'classicColors': List<int>.from(
+        _filterOrange(settings.classicColors),
+      ),
       'enableBlur': settings.enableBlur,
       'blur': settings.blur,
-
-      // NOISE
       'enableNoise': settings.enableNoise,
       'noise': settings.noise,
-
-      // GRADIENT
       'enableGradient': settings.enableGradient,
       'gradientOpacity': settings.gradientOpacity,
       'gradientDensity': settings.gradientDensity,
-
-      // SURFACE
       'surfaceOpacity': settings.surfaceOpacity,
       'borderRadius': settings.borderRadius,
-
-      // BORDER
       'enableBorder': settings.enableBorder,
       'borderOpacity': settings.borderOpacity,
       'borderWidth': settings.borderWidth,
-
-      // GLOW
       'enableGlow': settings.enableGlow,
       'glowOpacity': settings.glowOpacity,
       'glowBlur': settings.glowBlur,
-
-      // HOVER
       'enableHover': settings.enableHover,
       'hoverLift': settings.hoverLift,
-
-      // SHADOW
       'enableShadow': settings.enableShadow,
       'shadowOpacity': settings.shadowOpacity,
       'shadowBlur': settings.shadowBlur,
@@ -237,14 +216,86 @@ class AppearanceProfilesCodec {
     };
   }
 
-  // ==========================================================================
-  // MAP → PROFILE
-  // ==========================================================================
+  // ===========================================================================
+  // MODE
+  // ===========================================================================
+
+  static String _encodeActiveMode(AppThemeMode mode) {
+    if (mode == AppThemeMode.system) {
+      return AppThemeMode.dark.name;
+    }
+
+    return mode.name;
+  }
+
+  static AppThemeMode _safeMode(AppThemeMode mode) {
+    return mode == AppThemeMode.system
+        ? AppThemeMode.dark
+        : mode;
+  }
+
+  static AppThemeMode _readActiveMode(
+    dynamic value,
+    AppThemeMode fallback,
+  ) {
+    if (value is! String) {
+      return _safeMode(fallback);
+    }
+
+    switch (value.toLowerCase().trim()) {
+      case 'light':
+        return AppThemeMode.light;
+
+      case 'dark':
+        return AppThemeMode.dark;
+
+      case 'system':
+        return AppThemeMode.dark;
+
+      case 'aqua':
+        return AppThemeMode.light;
+
+      case 'classic':
+        return AppThemeMode.dark;
+
+      default:
+        return _safeMode(fallback);
+    }
+  }
+
+  // ===========================================================================
+  // VISUAL STYLE
+  // ===========================================================================
+
+  static GlassVisualStyle _readActiveVisual(
+    dynamic value,
+    GlassVisualStyle fallback,
+  ) {
+    if (value is! String) {
+      return fallback;
+    }
+
+    switch (value.toLowerCase().trim()) {
+      case 'aqua':
+        return GlassVisualStyle.aqua;
+
+      case 'classic':
+        return GlassVisualStyle.classic;
+
+      default:
+        return fallback;
+    }
+  }
+
+  // ===========================================================================
+  // PROFILE
+  // ===========================================================================
 
   static AppearanceSettings _readProfile(
     dynamic value,
     AppearanceSettings fallback,
     AppThemeMode expectedMode,
+    GlassVisualStyle expectedVisual,
   ) {
     if (value is! Map) {
       return fallback;
@@ -257,47 +308,40 @@ class AppearanceProfilesCodec {
       final AppearanceSettings decoded =
           AppearanceSettings.fromJson(json);
 
-      // Le mode du profil est déterminé par sa position dans le document.
-      //
-      // Cela évite qu'un JSON mal formé puisse, par exemple, transformer
-      // le profil "dark" en profil "aqua".
+      if (_containsLegacyOrange(decoded.classicColors)) {
+        return fallback;
+      }
+
       return decoded.copyWith(
         themeMode: expectedMode.name,
+        visualStyle: expectedVisual.name,
       );
     } catch (_) {
       return fallback;
     }
   }
 
-  // ==========================================================================
-  // ACTIVE MODE
-  // ==========================================================================
+  // ===========================================================================
+  // LEGACY COLOR CLEANUP
+  // ===========================================================================
 
-  static AppThemeMode _readActiveMode(
-    dynamic value,
-    AppThemeMode fallback,
-  ) {
-    if (value is! String) {
-      return fallback;
-    }
+  static List<int> _filterOrange(List<int> input) {
+    return input
+        .where(
+          (int color) =>
+              color != 0xFFFF9800 &&
+              color != 0xFFFFAB40 &&
+              color != 0xFFFF6D00,
+        )
+        .toList();
+  }
 
-    switch (value.toLowerCase()) {
-      case 'aqua':
-        return AppThemeMode.aqua;
-
-      case 'classic':
-        return AppThemeMode.classic;
-
-      case 'light':
-        return AppThemeMode.light;
-
-      case 'dark':
-        return AppThemeMode.dark;
-
-      // SYSTEM n'a pas de profil propre.
-      case 'system':
-      default:
-        return fallback;
-    }
+  static bool _containsLegacyOrange(List<int> colors) {
+    return colors.any(
+      (int color) =>
+          color == 0xFFFF9800 ||
+          color == 0xFFFFAB40 ||
+          color == 0xFFFF6D00,
+    );
   }
 }

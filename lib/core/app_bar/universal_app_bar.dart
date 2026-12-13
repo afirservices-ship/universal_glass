@@ -1,133 +1,133 @@
-
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:universal_glass/components/surface/glass_surface_container.dart';
 import 'package:universal_glass/constants/app_constants.dart';
+import 'package:universal_glass/core/app_bar/glass_app_bar_menu_action.dart';
 
 import 'package:universal_glass/core/app_bar/universal_app_bar_content.dart';
 import 'package:universal_glass/core/app_bar/universal_app_bar_decorator.dart';
 import 'package:universal_glass/core/app_bar/universal_tab_item.dart';
 import 'package:universal_glass/core/layout/glass_layout_extensions.dart';
+import 'package:universal_glass/enums/glass_enums.dart';
 import 'package:universal_glass/provider/glass_theme_provider.dart';
-import 'package:universal_glass/provider/glass_theme_state.dart';
 
 /// ============================================================================
 /// UNIVERSAL APP BAR
 /// ============================================================================
 ///
-/// Construit uniquement le contenu de l'AppBar.
-///
-/// IMPORTANT :
-///
-/// UniversalAppBar NE crée PAS de GlassSurfaceContainer.
-///
-/// La surface visible de l'AppBar est créée par GlassScaffold.
+/// AppBar principal de Universal Glass.
 ///
 /// Architecture :
 ///
 /// GlassScaffold
-///      │
-///      └── GlassSurfaceContainer
-///                │
-///                └── UniversalAppBar
-///                          │
-///                          └── UniversalAppBarDecorator
-///                                    │
-///                                    └── UniversalAppBarContent
+///   └── GlassSurfaceContainer (style = effectiveGlassStyle)
+///        └── UniversalAppBar (contenu uniquement)
 ///
-/// Cela garantit qu'il n'y a qu'une seule surface Glass pour l'AppBar.
+/// En mode preview (selfContained = true) :
 ///
-/// Les paramètres visuels de l'AppBar restent génériques et optionnels.
-/// Ils permettent notamment à une application de connecter ses propres
-/// réglages d'apparence sans imposer de modèle de settings au package.
+/// GlassSurfaceContainer (style local)
+///   └── UniversalAppBar
 ///
-class UniversalAppBar extends ConsumerWidget
-    implements PreferredSizeWidget {
+/// Le style visuel est toujours résolu par GlassSurfaceContainer.
+///
+/// UniversalAppBar ne choisit jamais de gradient lui-même.
+/// Il construit uniquement le contenu : logo, titre, actions, tabs.
+///
+
+
+
+class UniversalAppBar extends ConsumerWidget implements PreferredSizeWidget {
   // ==========================================================================
-  // OPTIONS GÉNÉRALES
+  // CONTENU
   // ==========================================================================
 
   final bool showLogo;
-
   final String? title;
-
   final String? subtitle;
 
   final bool showBackButton;
-
   final VoidCallback? onBack;
 
+  /// Actions individuelles affichées sur les écrans suffisamment larges.
   final List<Widget>? actions;
 
   final List<UniversalTabItem>? tabs;
-
   final bool hideNavigation;
-
-  /// Conservé pour compatibilité avec l'API existante.
-  ///
-  /// La gestion réelle du fond est effectuée par GlassScaffold.
+  final bool showNavigationButton;
+    /// Callback exécuté lorsque l'utilisateur demande l'ouverture
+/// ou la fermeture du menu de navigation.
+  final VoidCallback? onNavigationPressed;
   final bool useGradientBackground;
-
   final bool compactMode;
-
-  // ==========================================================================
-  // HAUTEUR EXTERNE
-  // ==========================================================================
-
-  /// Lorsque GlassScaffold fournit cette valeur, UniversalAppBar utilise
-  /// exactement cette hauteur.
-  ///
-  /// Cela évite que GlassScaffold et UniversalAppBar calculent chacun une
-  /// hauteur différente.
   final double? height;
 
   // ==========================================================================
-  // STYLE DES BOUTONS D'ACTION
+  // MENU MOBILE
   // ==========================================================================
 
-  /// Opacité du fond blanc des boutons d'action.
-  ///
-  /// Si null, utilise [AppConstants.appBarDefaultActionBackgroundOpacity].
+  /// Actions affichées dans le menu sur les écrans de petite largeur.
+  final List<GlassAppBarMenuAction>? mobileMenuActions;
+
+  /// Largeur sous laquelle les actions individuelles sont remplacées
+  /// par le bouton du menu mobile.
+  final double mobileActionsBreakpoint;
+
+  /// Couleur de fond globale du menu mobile.
+  final Color? mobileMenuBackgroundColor;
+
+  /// Dégradé global du menu mobile.
+  final Gradient? mobileMenuGradient;
+
+  /// Opacité du fond global, comprise entre 0 et 1.
+  final double mobileMenuBackgroundOpacity;
+
+  /// Rayon des coins du menu.
+  final double mobileMenuBorderRadius;
+
+  /// Élévation du menu.
+  final double mobileMenuElevation;
+
+  /// Style Glass facultatif du fond global.
+  final GlassStyle? mobileMenuGlassStyle;
+
+  /// Espacement intérieur du menu.
+  final EdgeInsetsGeometry mobileMenuPadding;
+
+  /// Largeur minimale du menu.
+  final double mobileMenuMinWidth;
+
+  /// Largeur maximale du menu.
+  final double mobileMenuMaxWidth;
+
+  /// Désactive les effets d'arrière-plan Glass.
+  final bool mobileMenuDisableBackdropEffects;
+
+  /// Désactive l'ombre du menu.
+  final bool mobileMenuDisableShadow;
+
+  // ==========================================================================
+  // APP BAR APPEARANCE
+  // ==========================================================================
+
   final double? actionBackgroundOpacity;
-
-  /// Opacité de la teinte d'accent dans le fond des boutons d'action.
-  ///
-  /// Si null, utilise [AppConstants.appBarDefaultActionAccentOpacity].
   final double? actionAccentOpacity;
-
-  /// Opacité de la bordure des boutons d'action.
-  ///
-  /// Si null, utilise [AppConstants.appBarDefaultActionBorderOpacity].
   final double? actionBorderOpacity;
-
-  /// Épaisseur de la bordure des boutons d'action.
-  ///
-  /// Si null, utilise [AppConstants.appBarDefaultActionBorderWidth].
   final double? actionBorderWidth;
-
-  /// Opacité de l'ombre des boutons d'action.
-  ///
-  /// Si null, utilise [AppConstants.appBarDefaultActionShadowOpacity].
   final double? actionShadowOpacity;
-
-  /// Flou de l'ombre des boutons d'action.
-  ///
-  /// Si null, utilise [AppConstants.appBarDefaultActionShadowBlur].
   final double? actionShadowBlur;
-
-  /// Décalage vertical de l'ombre des boutons d'action.
-  ///
-  /// Si null, utilise [AppConstants.appBarDefaultActionShadowOffsetY].
   final double? actionShadowOffsetY;
-
-  /// Opacité de l'ombre générale de l'AppBar.
-  ///
-  /// Si null :
-  /// - grand desktop : [AppConstants.appBarDefaultShadowOpacity]
-  /// - autres formats : [AppConstants.appBarDefaultNormalShadowOpacity]
   final double? shadowOpacity;
 
+  // ==========================================================================
+  // PREVIEW ONLY
+  // ==========================================================================
+
+  /// Utilisé notamment par AppearanceLivePreview pour conserver
+  /// le même rendu que GlassScaffold.
+  final GlassStyle? style;
+  final List<Color>? customGradient;
+  final double? backgroundOpacity;
+  final bool selfContained;
   // ==========================================================================
   // CONSTRUCTEUR
   // ==========================================================================
@@ -142,9 +142,33 @@ class UniversalAppBar extends ConsumerWidget
     this.actions,
     this.tabs,
     this.hideNavigation = false,
+
+    this.showNavigationButton = false,
+    // Navigation
+    this.onNavigationPressed,
+
     this.useGradientBackground = true,
     this.compactMode = false,
     this.height,
+
+    // Menu mobile
+    this.mobileMenuActions,
+    this.mobileActionsBreakpoint = 700.0,
+
+    // Apparence globale du menu mobile
+    this.mobileMenuBackgroundColor,
+    this.mobileMenuGradient,
+    this.mobileMenuBackgroundOpacity = 1.0,
+    this.mobileMenuBorderRadius = 14.0,
+    this.mobileMenuElevation = 8.0,
+    this.mobileMenuGlassStyle,
+    this.mobileMenuPadding = const EdgeInsets.all(6.0),
+    this.mobileMenuMinWidth = 180.0,
+    this.mobileMenuMaxWidth = 280.0,
+    this.mobileMenuDisableBackdropEffects = false,
+    this.mobileMenuDisableShadow = false,
+
+    // Apparence des actions de l'AppBar
     this.actionBackgroundOpacity,
     this.actionAccentOpacity,
     this.actionBorderOpacity,
@@ -153,83 +177,45 @@ class UniversalAppBar extends ConsumerWidget
     this.actionShadowBlur,
     this.actionShadowOffsetY,
     this.shadowOpacity,
+
+    // Preview
+    this.style,
+    this.customGradient,
+    this.backgroundOpacity,
+    this.selfContained = false,
+
   });
 
   // ==========================================================================
   // HAUTEUR RESPONSIVE
   // ==========================================================================
 
-  static double getAppBarHeight(
-    double width,
-  ) {
-    if (width >= 1600.0) {
-      return 100.0;
-    }
-
-    if (width >= 1200.0) {
-      return 90.0;
-    }
-
-    if (width >= 950.0) {
-      return 80.0;
-    }
-
+  static double getAppBarHeight(double width) {
+    if (width >= 1600.0) return 100.0;
+    if (width >= 1200.0) return 90.0;
+    if (width >= 950.0) return 80.0;
     return kToolbarHeight;
   }
 
-  // ==========================================================================
-  // PREFERRED SIZE
-  // ==========================================================================
-
   @override
   Size get preferredSize {
-    // ------------------------------------------------------------------------
-    // Si GlassScaffold fournit explicitement la hauteur, elle devient la
-    // source de vérité.
-    // ------------------------------------------------------------------------
-
     if (height != null && height!.isFinite) {
       return Size.fromHeight(
         height!
-            .clamp(
-              AppConstants.minAppBarHeight,
-              AppConstants.maxAppBarHeight,
-            )
+            .clamp(AppConstants.minAppBarHeight, AppConstants.maxAppBarHeight)
             .toDouble(),
       );
     }
-
-    // ------------------------------------------------------------------------
-    // Fallback : comportement historique.
-    // ------------------------------------------------------------------------
-
-    final Iterable<FlutterView> views =
-        WidgetsBinding.instance.platformDispatcher.views;
-
-    if (views.isEmpty) {
-      return Size.fromHeight(
-        AppConstants.minAppBarHeight,
-      );
-    }
-
-    final FlutterView view = views.first;
-
-    final double devicePixelRatio = view.devicePixelRatio;
-
-    if (devicePixelRatio <= 0.0) {
-      return Size.fromHeight(
-        AppConstants.minAppBarHeight,
-      );
-    }
-
-    final double width =
-        view.physicalSize.width / devicePixelRatio;
-
-    final double calculatedHeight =
-        compactMode
-            ? AppConstants.minAppBarHeight
-            : getAppBarHeight(width);
-
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isEmpty) return Size.fromHeight(AppConstants.minAppBarHeight);
+    final view = views.first;
+    if (view.devicePixelRatio <= 0.0)
+      // ignore: curly_braces_in_flow_control_structures
+      return Size.fromHeight(AppConstants.minAppBarHeight);
+    final width = view.physicalSize.width / view.devicePixelRatio;
+    final calculatedHeight = compactMode
+        ? AppConstants.minAppBarHeight
+        : getAppBarHeight(width);
     return Size.fromHeight(
       calculatedHeight.clamp(
         AppConstants.minAppBarHeight,
@@ -239,161 +225,103 @@ class UniversalAppBar extends ConsumerWidget
   }
 
   // ==========================================================================
-  // NORMALISATION
+  // NORMALIZE
   // ==========================================================================
 
-  double _normalizeOpacity(
-    double? value,
-    double fallback,
-  ) {
-    return (value ?? fallback).clamp(
-      AppConstants.minBorderOpacity,
-      AppConstants.maxBorderOpacity,
-    );
-  }
-
-  double _normalizeBorderWidth(
-    double? value,
-  ) {
-    return (value ?? AppConstants.appBarDefaultActionBorderWidth).clamp(
-      AppConstants.minAppBarActionBorderWidth,
-      AppConstants.maxAppBarActionBorderWidth,
-    );
-  }
-
-  double _normalizeShadowBlur(
-    double? value,
-  ) {
-    return (value ?? AppConstants.appBarDefaultActionShadowBlur).clamp(
-      AppConstants.minAppBarActionShadowBlur,
-      AppConstants.maxAppBarActionShadowBlur,
-    );
-  }
-
-  double _normalizeShadowOffsetY(
-    double? value,
-  ) {
-    return (value ?? AppConstants.appBarDefaultActionShadowOffsetY).clamp(
-      AppConstants.minAppBarActionShadowOffsetY,
-      AppConstants.maxAppBarActionShadowOffsetY,
-    );
-  }
+  double _normalizeOpacity(double? v, double f) => (v ?? f).clamp(
+    AppConstants.minBorderOpacity,
+    AppConstants.maxBorderOpacity,
+  );
+  double _normalizeBorderWidth(double? v) =>
+      (v ?? AppConstants.appBarDefaultActionBorderWidth).clamp(
+        AppConstants.minAppBarActionBorderWidth,
+        AppConstants.maxAppBarActionBorderWidth,
+      );
+  double _normalizeShadowBlur(double? v) =>
+      (v ?? AppConstants.appBarDefaultActionShadowBlur).clamp(
+        AppConstants.minAppBarActionShadowBlur,
+        AppConstants.maxAppBarActionShadowBlur,
+      );
+  double _normalizeShadowOffsetY(double? v) =>
+      (v ?? AppConstants.appBarDefaultActionShadowOffsetY).clamp(
+        AppConstants.minAppBarActionShadowOffsetY,
+        AppConstants.maxAppBarActionShadowOffsetY,
+      );
 
   // ==========================================================================
   // BUILD
   // ==========================================================================
 
   @override
-  Widget build(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
-    // =========================================================================
-    // THEME
-    // =========================================================================
+  Widget build(BuildContext context, WidgetRef ref) {
+    final glassTheme = ref.watch(glassThemeProvider);
+    final theme = Theme.of(context);
+    final layout = context.glassLayout;
 
-    final GlassThemeState glassTheme =
-        ref.watch(glassThemeProvider);
-
-    final ThemeData theme =
-        Theme.of(context);
-
-    // =========================================================================
-    // LAYOUT CENTRAL
-    // =========================================================================
-
-    final layout =
-        context.glassLayout;
+    final double appBarHeight = height != null && height!.isFinite
+        ? height!
+              .clamp(AppConstants.minAppBarHeight, AppConstants.maxAppBarHeight)
+              .toDouble()
+        : (compactMode
+              ? AppConstants.minAppBarHeight
+              : getAppBarHeight(layout.screenWidth));
 
     // =========================================================================
-    // HAUTEUR
+    // MODE CLASSIC vs AQUA
     // =========================================================================
     //
-    // PRIORITÉ :
+    // SOURCE DE VERITE :
     //
-    // 1. hauteur fournie par GlassScaffold
-    // 2. compactMode
-    // 3. calcul responsive historique
+    // - Si style explicite (preview) -> on utilise le style
+    // - Sinon -> on utilise le theme global useAquaStyle
     //
-    // =========================================================================
-
-    final double appBarHeight =
-        height != null && height!.isFinite
-            ? height!.clamp(
-                AppConstants.minAppBarHeight,
-                AppConstants.maxAppBarHeight,
-              ).toDouble()
-            : (
-                compactMode
-                    ? AppConstants.minAppBarHeight
-                    : getAppBarHeight(
-                        layout.screenWidth,
-                      )
-              );
+    final bool isClassicStyle =
+        style == GlassStyle.opaqueMat ||
+        style == GlassStyle.solidClassic ||
+        style == GlassStyle.classicSb ||
+        style == GlassStyle.opaqueHeavy ||
+        !glassTheme.useAquaStyle;
 
     // =========================================================================
-    // COULEURS
+    // COULEURS - ORANGE EN CLASSIC
+    // =========================================================================
+    //
+    // Exigence :
+    // - logo et sa bubble : bordure orange + icone orange en classic
+    // - bubble retour : bordure orange + icone orange en classic
+    //
+    // En aqua : bordure blanche + icone aqua
+    //
+    final Color orange = AppConstants.classicAccent;
+
+    final Color accentColor = isClassicStyle ? orange : AppConstants.aquaAccent;
+    final Color iconColor = isClassicStyle ? orange : AppConstants.aquaAccent;
+    final Color borderColor = isClassicStyle ? orange : AppConstants.white;
+
+    // =========================================================================
+    // EFFETS ACTIONS
     // =========================================================================
 
-    final Color accentColor =
-        glassTheme.useAquaStyle
-            ? AppConstants.aquaAccent
-            : AppConstants.classicAccent;
-
-    final Color iconColor =
-        glassTheme.useAquaStyle
-            ? AppConstants.aquaAccent
-            : AppConstants.white;
-
-    // =========================================================================
-    // VALEURS D'ACTION
-    // =========================================================================
-
-    final double effectiveActionBackgroundOpacity =
-        _normalizeOpacity(
+    final double effBg = _normalizeOpacity(
       actionBackgroundOpacity,
       AppConstants.appBarDefaultActionBackgroundOpacity,
     );
-
-    final double effectiveActionAccentOpacity =
-        _normalizeOpacity(
+    final double effAccent = _normalizeOpacity(
       actionAccentOpacity,
       AppConstants.appBarDefaultActionAccentOpacity,
     );
-
-    final double effectiveActionBorderOpacity =
-        _normalizeOpacity(
+    final double effBorder = _normalizeOpacity(
       actionBorderOpacity,
       AppConstants.appBarDefaultActionBorderOpacity,
     );
-
-    final double effectiveActionBorderWidth =
-        _normalizeBorderWidth(
-      actionBorderWidth,
-    );
-
-    final double effectiveActionShadowOpacity =
-        _normalizeOpacity(
+    final double effBorderW = _normalizeBorderWidth(actionBorderWidth);
+    final double effShadow = _normalizeOpacity(
       actionShadowOpacity,
       AppConstants.appBarDefaultActionShadowOpacity,
     );
-
-    final double effectiveActionShadowBlur =
-        _normalizeShadowBlur(
-      actionShadowBlur,
-    );
-
-    final double effectiveActionShadowOffsetY =
-        _normalizeShadowOffsetY(
-      actionShadowOffsetY,
-    );
-
-    // =========================================================================
-    // OMBRE GÉNÉRALE DE L'APP BAR
-    // =========================================================================
-
-    final double effectiveShadowOpacity =
-        _normalizeOpacity(
+    final double effBlur = _normalizeShadowBlur(actionShadowBlur);
+    final double effOffsetY = _normalizeShadowOffsetY(actionShadowOffsetY);
+    final double effShadowOpacity = _normalizeOpacity(
       shadowOpacity,
       layout.isLargeDesktop
           ? AppConstants.appBarDefaultShadowOpacity
@@ -401,106 +329,109 @@ class UniversalAppBar extends ConsumerWidget
     );
 
     // =========================================================================
-    // BOUTONS D'ACTION
+    // DECORATION BUBBLE - ORANGE EN CLASSIC
     // =========================================================================
 
-    final BoxDecoration actionDecoration =
-        BoxDecoration(
+    final actionDecoration = BoxDecoration(
       shape: BoxShape.circle,
-
       gradient: LinearGradient(
         begin: AppConstants.gradientBegin,
         end: AppConstants.gradientEnd,
         colors: [
-          AppConstants.white.withValues(
-            alpha: effectiveActionBackgroundOpacity,
-          ),
-          accentColor.withValues(
-            alpha: effectiveActionAccentOpacity,
-          ),
+          AppConstants.white.withValues(alpha: effBg),
+          accentColor.withValues(alpha: effAccent),
         ],
       ),
-
       border: Border.all(
-        color: AppConstants.white.withValues(
-          alpha: effectiveActionBorderOpacity,
-        ),
-        width: effectiveActionBorderWidth,
+        // Classic -> orange, Aqua -> blanc
+        color: borderColor.withValues(alpha: isClassicStyle ? 0.95 : effBorder),
+        width: effBorderW,
       ),
-
       boxShadow: [
         BoxShadow(
-          color: accentColor.withValues(
-            alpha: effectiveActionShadowOpacity,
-          ),
-          blurRadius: effectiveActionShadowBlur,
+          color: accentColor.withValues(alpha: effShadow),
+          blurRadius: effBlur,
           spreadRadius: AppConstants.transparentOpacity,
-          offset: Offset(
-            AppConstants.transparentOpacity,
-            effectiveActionShadowOffsetY,
-          ),
+          offset: Offset(AppConstants.transparentOpacity, effOffsetY),
         ),
       ],
     );
 
-    // =========================================================================
-    // ROUTE
-    // =========================================================================
-
-    final String currentRoute =
-        ModalRoute.of(context)?.settings.name ?? '';
-
-    // =========================================================================
-    // NAVIGATION
-    // =========================================================================
-
-    final List<UniversalTabItem> activeTabs =
-        hideNavigation
-            ? const <UniversalTabItem>[]
-            : (
-                tabs ??
-                const <UniversalTabItem>[]
-              );
-
-    // =========================================================================
-    // OMBRE APP BAR
-    // =========================================================================
-
-    final Color appBarShadowColor =
-        AppConstants.black.withValues(
-      alpha: effectiveShadowOpacity,
+    final currentRoute = ModalRoute.of(context)?.settings.name ?? '';
+    final activeTabs = hideNavigation
+        ? const <UniversalTabItem>[]
+        : (tabs ?? const <UniversalTabItem>[]);
+    final appBarShadowColor = AppConstants.black.withValues(
+      alpha: effShadowOpacity,
     );
 
+
+
+final Widget content = UniversalAppBarDecorator(
+  height: appBarHeight,
+  backgroundDecoration: const BoxDecoration(),
+  child: UniversalAppBarContent(
+    title: title,
+    subtitle: subtitle,
+    showLogo: showLogo,
+    showBackButton: showBackButton,
+    onBack: onBack,
+
+    // Actions classiques
+    actions: actions,
+
+   
+    // Menu d'actions mobiles
+    mobileMenuActions: mobileMenuActions,
+    mobileActionsBreakpoint: mobileActionsBreakpoint,
+
+    // Apparence globale du menu mobile
+    mobileMenuBackgroundColor: mobileMenuBackgroundColor,
+    mobileMenuGradient: mobileMenuGradient,
+    mobileMenuBackgroundOpacity: mobileMenuBackgroundOpacity,
+    mobileMenuBorderRadius: mobileMenuBorderRadius,
+    mobileMenuElevation: mobileMenuElevation,
+    mobileMenuGlassStyle: mobileMenuGlassStyle,
+    mobileMenuPadding: mobileMenuPadding,
+    mobileMenuMinWidth: mobileMenuMinWidth,
+    mobileMenuMaxWidth: mobileMenuMaxWidth,
+    mobileMenuDisableBackdropEffects: mobileMenuDisableBackdropEffects,
+    mobileMenuDisableShadow: mobileMenuDisableShadow,
+
+    // Navigation
+    tabs: activeTabs,
+    currentRoute: currentRoute,
+
+    showNavigationButton: showNavigationButton,
+
+    onNavigationPressed: onNavigationPressed,
+
+    // Dimensions et apparence
+    appBarHeight: appBarHeight,
+    theme: theme,
+    iconColor: iconColor,
+    accentColor: accentColor,
+    shadowColor: appBarShadowColor,
+    actionDecoration: actionDecoration,
+  ),
+);
+
     // =========================================================================
-    // CONTENU
-    // =========================================================================
-    //
-    // Aucun GlassSurfaceContainer ici.
-    //
-    // La surface est fournie par GlassScaffold.
-    //
+    // MODE SELF CONTAINED (PREVIEW)
     // =========================================================================
 
-    return UniversalAppBarDecorator(
-      height: appBarHeight,
-      backgroundDecoration:
-          const BoxDecoration(),
-      child: UniversalAppBarContent(
-        title: title,
-        subtitle: subtitle,
-        showLogo: showLogo,
-        showBackButton: showBackButton,
-        onBack: onBack,
-        actions: actions,
-        tabs: activeTabs,
-        currentRoute: currentRoute,
-        appBarHeight: appBarHeight,
-        theme: theme,
-        iconColor: iconColor,
-        accentColor: accentColor,
-        shadowColor: appBarShadowColor,
-        actionDecoration: actionDecoration,
-      ),
+    if (!selfContained) return content;
+
+    return GlassSurfaceContainer(
+      style:
+          style ??
+          (isClassicStyle ? GlassStyle.opaqueMat : GlassStyle.solidAqua),
+      role: GlassSurfaceRole.appBar,
+      customGradient: customGradient,
+      backgroundOpacity: backgroundOpacity ?? (isClassicStyle ? 0.92 : 0.78),
+      borderRadius: BorderRadius.circular(14),
+      padding: EdgeInsets.zero,
+      child: content,
     );
   }
 }

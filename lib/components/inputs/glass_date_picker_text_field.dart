@@ -1,412 +1,137 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:universal_glass/components/inputs/fieldoutlined/outlined_field_decoration.dart';
-import 'package:universal_glass/components/surface/glass_surface_container.dart';
-import 'package:universal_glass/enums/glass_enums.dart';
-import 'package:universal_glass/utils/glass_input_decoration.dart';
-import 'package:universal_glass/utils/glass_input_state_style.dart';
-import 'package:universal_glass/utils/glass_input_utils.dart';
-import 'package:universal_glass/utils/glass_layout_calibrator.dart';
+import 'package:universal_glass/components/inputs/datepicker/glass_date_picker_text_field_state.dart';
 import 'package:universal_glass/core/layout/glass_layout_context.dart';
-import 'package:universal_glass/core/layout/glass_layout_scope.dart';
+import 'package:universal_glass/utils/glass_input_style.dart';
 
+/// ============================================================================
+/// GLASS DATE PICKER TEXT FIELD
+/// ============================================================================
+///
+/// Champ Universal Glass permettant de sélectionner ou saisir une date.
+///
+/// Fonctionnalités :
+///
+/// - sélection d'une date depuis le calendrier Glass ;
+/// - saisie directe d'une date ;
+/// - formatage automatique `dd/mm/yyyy` ;
+/// - acceptation d'une saisie compacte `ddmmyyyy` ;
+/// - validation de la date saisie ;
+/// - synchronisation avec [selectedDate] ;
+/// - callback via [onDateSelected] ;
+/// - personnalisation via [GlassInputStyle] ;
+/// - gestion des états [hasError] et [hasSuccess] ;
+/// - support d'un [GlassLayoutContext] explicite.
+///
+/// Architecture :
+///
+/// - ce widget expose uniquement l'API publique ;
+/// - [GlassDatePickerTextFieldState] gère l'état et le rendu ;
+/// - [GlassDateInputFormatter] gère le formatage de la saisie ;
+/// - [GlassDatePickerOverlay] gère l'overlay du calendrier ;
+/// - [GlassDateCalendar] gère le calendrier.
+///
+/// Le composant reste indépendant du système d'apparence de
+/// l'application cliente. L'application fournit simplement le
+/// [GlassInputStyle] correspondant à son profil d'apparence.
 class GlassDatePickerTextField extends ConsumerStatefulWidget {
+  // ==========================================================================
+  // CONFIGURATION
+  // ==========================================================================
+
+  /// Style visuel du champ.
+  ///
+  /// Lorsqu'il est null, un style Glass par défaut est utilisé.
+  final GlassInputStyle? style;
+
+  /// Hauteur du champ lorsque aucun style explicite n'est fourni.
   final double fieldHeight;
+
+  /// Largeur du champ.
+  ///
+  /// Cette valeur est utilisée lorsque le composant reçoit une largeur
+  /// explicite.
+  ///
+  /// Lorsque `double.infinity` est utilisé, la largeur réellement occupée
+  /// par le champ parent est utilisée comme référence pour l'overlay.
   final double width;
+
+  /// Libellé flottant du champ.
   final String label;
+
+  /// Texte affiché lorsque le champ ne contient aucune date.
   final String hintText;
+
+  /// Icône placée à gauche du champ.
+  final IconData? prefixIcon;
+
+  /// Date actuellement sélectionnée.
+  ///
+  /// Lorsqu'elle est définie, elle est affichée au format `dd/mm/yyyy`.
   final DateTime? selectedDate;
+
+  /// Callback appelé lorsqu'une date valide est sélectionnée.
+  ///
+  /// Le callback peut provenir :
+  ///
+  /// - d'une sélection dans le calendrier ;
+  /// - d'une saisie directe valide dans le champ.
   final void Function(DateTime date)? onDateSelected;
 
-  /// Layout explicite utilisé lorsque le contrôle est affiché
-  /// dans une route séparée comme un Dialog ou un Modal.
+  /// Indique si le champ doit être affiché en état d'erreur.
+  final bool hasError;
+
+  /// Indique si le champ doit être affiché en état de succès.
+  final bool hasSuccess;
+
+  /// Layout explicite utilisé pour le composant.
   ///
-  /// Dans une utilisation normale, ce paramètre peut rester null :
-  /// le contrôle récupère automatiquement le layout depuis
-  /// GlassLayoutScope.
+  /// Utile notamment lorsqu'un contrôle est affiché dans une route séparée,
+  /// un Dialog ou un Modal.
+  ///
+  /// Lorsque cette valeur est null, le composant récupère automatiquement
+  /// le layout depuis [GlassLayoutScope].
   final GlassLayoutContext? layout;
+
+  // ==========================================================================
+  // CONSTRUCTOR
+  // ==========================================================================
 
   const GlassDatePickerTextField({
     super.key,
+    this.style,
     this.fieldHeight = 55.0,
     this.width = double.infinity,
     this.label = 'Date',
     this.hintText = 'Sélectionner une date...',
     this.selectedDate,
     this.onDateSelected,
+    this.prefixIcon,
+    this.hasError = false,
+    this.hasSuccess = false,
     this.layout,
   });
 
+  // ==========================================================================
+  // EFFECTIVE STYLE
+  // ==========================================================================
+
+  /// Style effectivement utilisé par le composant.
+  ///
+  /// Le style explicite reste prioritaire.
+  ///
+  /// Lorsque aucun style n'est fourni, on crée un style par défaut dont
+  /// la hauteur respecte [fieldHeight].
+  GlassInputStyle get effectiveStyle {
+    return style ?? GlassInputStyle(fieldHeight: fieldHeight);
+  }
+
+  // ==========================================================================
+  // STATE
+  // ==========================================================================
+
   @override
   ConsumerState<GlassDatePickerTextField> createState() =>
-      _GlassDatePickerTextFieldState();
-}
-
-class _GlassDatePickerTextFieldState
-    extends ConsumerState<GlassDatePickerTextField> {
-  bool _isPickerActive = false;
-
-  // ===========================================================================
-  // LAYOUT
-  // ===========================================================================
-
-  GlassLayoutContext _resolveLayout(BuildContext context) {
-    return widget.layout ?? GlassLayoutScope.of(context);
-  }
-
-  // ===========================================================================
-  // DATE PICKER
-  // ===========================================================================
-
-  Future<void> _openDatePicker(
-    GlassLayoutContext glass,
-  ) async {
-    if (_isPickerActive) {
-      return;
-    }
-
-    final GlassInputDecoration decoration =
-        glass.inputDecoration(
-      hasError: false,
-      isFocused: true,
-    );
-
-    final GlassInputStateStyle inputState =
-        GlassInputStateStyle.resolve(
-      decoration: decoration,
-      isFocused: true,
-      enabled: true,
-    );
-
-    setState(() {
-      _isPickerActive = true;
-    });
-
-    final DateTime now = DateTime.now();
-
-    final DateTime initialDate =
-        _normalizeInitialDate(
-      widget.selectedDate ?? now,
-    );
-
-    final DateTime? picked =
-        await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-      builder: (
-        BuildContext context,
-        Widget? child,
-      ) {
-        if (child == null) {
-          return const SizedBox.shrink();
-        }
-
-        final ThemeData theme =
-            Theme.of(context);
-
-        final Color surfaceColor =
-            glass.palette.darkForStyle(
-          glass.theme.useAquaStyle,
-        );
-
-        return Theme(
-          data: theme.copyWith(
-            colorScheme:
-                theme.colorScheme.copyWith(
-              primary:
-                  inputState.borderColor,
-              onPrimary:
-                  inputState.iconColorInBubble,
-              surface: surfaceColor,
-              onSurface:
-                  inputState.textColor,
-            ),
-            dialogTheme:
-                DialogThemeData(
-              backgroundColor:
-                  surfaceColor,
-            ),
-          ),
-          child: child,
-        );
-      },
-    );
-
-    if (!mounted) {
-      return;
-    }
-
-    setState(() {
-      _isPickerActive = false;
-    });
-
-    if (picked != null) {
-      widget.onDateSelected?.call(picked);
-    }
-  }
-
-  // ===========================================================================
-  // DATE NORMALIZATION
-  // ===========================================================================
-
-  DateTime _normalizeInitialDate(
-    DateTime date,
-  ) {
-    final DateTime firstDate =
-        DateTime(2000);
-
-    final DateTime lastDate =
-        DateTime(2100);
-
-    if (date.isBefore(firstDate)) {
-      return firstDate;
-    }
-
-    if (date.isAfter(lastDate)) {
-      return lastDate;
-    }
-
-    return date;
-  }
-
-  // ===========================================================================
-  // DATE FORMAT
-  // ===========================================================================
-
-  String _formatDate(DateTime date) {
-    final String day =
-        date.day.toString().padLeft(2, '0');
-
-    final String month =
-        date.month.toString().padLeft(2, '0');
-
-    return '$day/$month/${date.year}';
-  }
-
-  // ===========================================================================
-  // BUILD
-  // ===========================================================================
-
-  @override
-  Widget build(BuildContext context) {
-    // -------------------------------------------------------------------------
-    // IMPORTANT
-    //
-    // Utilisation normale :
-    //   widget.layout == null
-    //   -> GlassLayoutScope.of(context)
-    //
-    // Dialog / Modal :
-    //   widget.layout != null
-    //   -> utilisation du layout transmis par le parent.
-    // -------------------------------------------------------------------------
-
-    final GlassLayoutContext glass =
-        _resolveLayout(context);
-
-    final GlassInputDecoration decoration =
-        glass.inputDecoration(
-      hasError: false,
-      isFocused: _isPickerActive,
-    );
-
-    final GlassInputStateStyle inputState =
-        GlassInputStateStyle.resolve(
-      decoration: decoration,
-      isFocused: _isPickerActive,
-      enabled: true,
-    );
-
-    const double baseFontSize = 15.0;
-
-    final GlassLayoutCalibrator calibrator =
-        GlassLayoutCalibrator(
-      fieldHeight: widget.fieldHeight,
-      fontSize: baseFontSize,
-      hasPrefixIcon: true,
-    );
-
-    final bool hasValue =
-        widget.selectedDate != null;
-
-    final bool isFloating =
-        _isPickerActive || hasValue;
-
-    final String formattedDate =
-        hasValue
-            ? _formatDate(
-                widget.selectedDate!,
-              )
-            : '';
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _openDatePicker(glass),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: SizedBox(
-          width: widget.width,
-          height: widget.fieldHeight,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // ----------------------------------------------------------------
-              // SURFACE
-              // ----------------------------------------------------------------
-
-              ClipPath(
-                clipper: isFloating
-                    ? NotchClipper(
-                        notchStart:
-                            calibrator.notchStart,
-                        notchWidth:
-                            calibrator.getLabelWidth(
-                          widget.label,
-                        ),
-                      )
-                    : null,
-                child: GlassSurfaceContainer(
-                  isFocused: _isPickerActive,
-                  height: widget.fieldHeight,
-                  style:
-                      glass.effectiveGlassStyle,
-                  shape:
-                      GlassShapeType.squareRounded,
-                  effects: glass.effects,
-                  enabled: true,
-                  decoration: decoration,
-                  borderRadius:
-                      BorderRadius.circular(
-                    glass.isSmallMobile
-                        ? 12.0
-                        : 16.0,
-                  ),
-                  padding:
-                      const EdgeInsets.symmetric(
-                    horizontal: 12.0,
-                  ),
-                  child: Row(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.center,
-                    children: [
-                      // --------------------------------------------------------
-                      // CALENDAR ICON
-                      // --------------------------------------------------------
-
-                      context.buildInputIcon(
-                        layout: glass,
-                        icon: Icons
-                            .calendar_month_outlined,
-                        isActive:
-                            _isPickerActive,
-                        enabled: true,
-                        onTap: () =>
-                            _openDatePicker(
-                          glass,
-                        ),
-                        fieldHeight:
-                            widget.fieldHeight,
-                      ),
-
-                      const SizedBox(
-                        width: 8.0,
-                      ),
-
-                      // --------------------------------------------------------
-                      // DATE TEXT
-                      // --------------------------------------------------------
-
-                      Expanded(
-                        child: Padding(
-                          padding:
-                              calibrator
-                                  .contentPadding,
-                          child: Text(
-                            isFloating
-                                ? (hasValue
-                                    ? formattedDate
-                                    : widget
-                                        .hintText)
-                                : '',
-                            style: TextStyle(
-                              color: hasValue
-                                  ? inputState
-                                      .textColor
-                                  : inputState
-                                      .hintColor,
-                              fontSize:
-                                  baseFontSize,
-                              fontWeight:
-                                  FontWeight.w400,
-                            ),
-                            maxLines: 1,
-                            overflow:
-                                TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // ----------------------------------------------------------------
-              // FLOATING LABEL
-              // ----------------------------------------------------------------
-
-              AnimatedPositioned(
-                duration:
-                    const Duration(
-                  milliseconds: 180,
-                ),
-                curve:
-                    Curves.easeInOutQuad,
-                top: isFloating
-                    ? -8.5
-                    : calibrator
-                        .labelTopAtRest,
-                left:
-                    calibrator.getLabelLeft(
-                  isFloating,
-                ),
-                child: IgnorePointer(
-                  child:
-                      AnimatedDefaultTextStyle(
-                    duration:
-                        const Duration(
-                      milliseconds: 180,
-                    ),
-                    curve:
-                        Curves.easeInOut,
-                    style: TextStyle(
-                      color: inputState
-                          .effectiveLabelColor,
-                      fontSize: isFloating
-                          ? 10.5
-                          : (calibrator
-                                  .isVeryCompact
-                              ? 14.0
-                              : baseFontSize),
-                      fontWeight: isFloating
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      letterSpacing: 0.2,
-                      backgroundColor:
-                          Colors.transparent,
-                    ),
-                    child: Text(
-                      widget.label,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+      GlassDatePickerTextFieldState();
 }

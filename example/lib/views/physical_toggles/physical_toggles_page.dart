@@ -20,10 +20,7 @@ class PhysicalTogglesPage extends ConsumerWidget {
   // ==========================================================================
 
   @override
-  Widget build(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // =========================================================================
     // THÈME GLASS - WATCH POUR REBUILD LIVE
     // =========================================================================
@@ -49,17 +46,12 @@ class PhysicalTogglesPage extends ConsumerWidget {
       showBackButton: true,
       hideNavigation: true,
 
-      
-      blur: theme.blur,   // <-- AJOUT
+      blur: theme.blur, // <-- AJOUT
       noise: theme.noise, // <-- AJOUT
-
       // =======================================================================
       // CONTENU
       // =======================================================================
-      child: PhysicalTogglesSection(
-        theme: theme,
-        palette: palette,
-      ),
+      child: PhysicalTogglesSection(theme: theme, palette: palette),
     );
   }
 }

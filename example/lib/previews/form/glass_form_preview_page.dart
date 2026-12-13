@@ -1,520 +1,295 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:universal_glass/components/forms/glass_form_footer.dart';
 import 'package:universal_glass/glass.dart';
+import 'package:universal_glass_example/previews/form/afir_breaker_switch.dart';
+import 'package:universal_glass_example/previews/form/afir_dropdown_text.dart';
+import 'package:universal_glass_example/previews/form/afir_form.dart';
+import 'package:universal_glass_example/previews/form/afir_phone_input.dart';
+import 'package:universal_glass_example/previews/form/afir_rich_text.dart';
+import 'package:universal_glass_example/previews/form/afir_text_field.dart';
+import 'package:universal_glass_example/previews/form/dropdown/dropdown_playground_data.dart';
+
+class _TestDocType {
+  const _TestDocType(this.id, this.name, this.minLength);
+  final int id;
+  final String name;
+  final int minLength;
+}
 
 class GlassFormPreviewPage extends ConsumerStatefulWidget {
   const GlassFormPreviewPage({super.key});
-
   @override
-  ConsumerState<GlassFormPreviewPage> createState() =>
-      _GlassFormPreviewPageState();
+  ConsumerState<GlassFormPreviewPage> createState() => _GlassFormPreviewPageState();
 }
 
-class _GlassFormPreviewPageState
-    extends ConsumerState<GlassFormPreviewPage> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+class _GlassFormPreviewPageState extends ConsumerState<GlassFormPreviewPage> {
+  final _formKey = GlobalKey<FormState>();
+  final GlassValidationRegistry _validationRegistry = GlassValidationRegistry();
 
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _messageController = TextEditingController();
+  final _nameC = TextEditingController();
+  final _emailC = TextEditingController();
+  final _phoneC = TextEditingController();
+  final _msgC = GlassRichController(
+    validator: _validateMessage,
+    autovalidateMode: AutovalidateMode.onUnfocus,
+  );
+  final _msgFocusNode = FocusNode();
 
-  bool _notifications = true;
-  bool _marketing = false;
-  bool _advancedMode = false;
+  static String? _validateMessage(String value) {
+    if (value.trim().isEmpty) return 'Message requis';
+    return null;
+  }
+
+  final _docNumC = TextEditingController();
+
+  static const _countries = DropdownPlaygroundData.countries;
+  static const _regions = DropdownPlaygroundData.regions;
+  static const _cities = DropdownPlaygroundData.cities;
+  static const _docTypes = [
+    _TestDocType(1, 'CNI', 10),
+    _TestDocType(2, 'Passeport', 6),
+    _TestDocType(3, 'Carte consulaire', 8),
+  ];
+
+  DropdownPlaygroundCountry? _country;
+  DropdownPlaygroundCountry? _docCountry;
+  DropdownPlaygroundRegion? _region;
+  DropdownPlaygroundCity? _city;
+  _TestDocType? _docType;
+
   bool _submitted = false;
+  bool _isSubmitting = false;
+  bool _isEnabled = true;
+
+  List<DropdownPlaygroundRegion> get _avRegions {
+    if (_country == null) return [];
+    return _regions.where((r) => r.countryId == _country!.id).toList();
+  }
+
+  List<DropdownPlaygroundCity> get _avCities {
+    if (_region == null) return [];
+    return _cities.where((c) => c.regionId == _region!.id).toList();
+  }
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
-    _messageController.dispose();
+    _nameC.dispose();
+    _emailC.dispose();
+    _phoneC.dispose();
+    _msgC.dispose();
+    _msgFocusNode.dispose();
+    _docNumC.dispose();
+    _validationRegistry.clear();
     super.dispose();
   }
 
-  // ---------------------------------------------------------------------------
-  // FORM LOGIC
-  // ---------------------------------------------------------------------------
+  void _onCountry(DropdownPlaygroundCountry? v) => setState(() { _country = v; _region = null; _city = null; });
+  void _onRegion(DropdownPlaygroundRegion? v) => setState(() { _region = v; _city = null; });
+  void _onCity(DropdownPlaygroundCity? v) => setState(() { _city = v; });
+  void _onDocCountry(DropdownPlaygroundCountry? v) => setState(() { _docCountry = v; _docType = null; _docNumC.clear(); });
+  void _onDocType(_TestDocType? v) => setState(() { _docType = v; if (v == null) _docNumC.clear(); });
 
-  void _submitForm() {
+  String? _vName(String? v) {
+    if (v?.trim().isEmpty ?? true) return 'Nom requis';
+    if (v!.trim().length < 2) return 'Min 2 chars';
+    return null;
+  }
+
+  String? _vEmail(String? v) {
+    if (v?.trim().isEmpty ?? true) return 'Email requis';
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v!.trim())) return 'Email invalide';
+    return null;
+  }
+
+  String? _vDocNum(String? v) {
+    if (_docType == null) return null;
+    if (v?.trim().isEmpty ?? true) return 'Numéro requis';
+    if (v!.trim().length < _docType!.minLength) return 'Min ${_docType!.minLength} chars';
+    return null;
+  }
+
+  bool _validateAll() {
+    final bool registryValid = _validationRegistry.validateAll();
+    final bool richTextValid = _msgC.validate();
+    return registryValid && richTextValid;
+  }
+
+  Future<void> _handleSubmit() async {
+    if (_isSubmitting) return;
+    if (!_validateAll()) { setState(() => _submitted = false); return; }
+    setState(() { _isSubmitting = true; _submitted = false; });
     FocusScope.of(context).unfocus();
+    await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+    setState(() { _isSubmitting = false; _submitted = true; });
+  }
 
-    final FormState? form = _formKey.currentState;
-    if (form == null) return;
-
-    final bool isValid = form.validate();
-
-    if (!isValid) {
-      setState(() {
-        _submitted = false;
-      });
-      return;
-    }
-
+  void _reset() {
+    if (_isSubmitting) return;
+    _nameC.clear(); _emailC.clear(); _phoneC.clear(); _msgC.clear(); _docNumC.clear();
+    _validationRegistry.resetValidation();
+    _msgC.resetValidation();
     setState(() {
-      _submitted = true;
+      _country = null; _region = null; _city = null;
+      _docCountry = null; _docType = null;
+      _submitted = false; _isSubmitting = false; _isEnabled = true;
     });
   }
-
-  void _resetForm() {
-    FocusScope.of(context).unfocus();
-
-    _formKey.currentState?.reset();
-
-    _nameController.clear();
-    _emailController.clear();
-    _phoneController.clear();
-    _messageController.clear();
-
-    setState(() {
-      _notifications = true;
-      _marketing = false;
-      _advancedMode = false;
-      _submitted = false;
-    });
-  }
-
-  void _handleFormChanged() {
-    if (!_submitted) return;
-
-    setState(() {
-      _submitted = false;
-    });
-  }
-
-  // ---------------------------------------------------------------------------
-  // VALIDATORS
-  // ---------------------------------------------------------------------------
-
-  String? _validateName(String? value) {
-    final String name = value?.trim() ?? '';
-
-    if (name.isEmpty) {
-      return 'Veuillez saisir votre nom.';
-    }
-
-    if (name.length < 2) {
-      return 'Le nom doit contenir au moins 2 caractères.';
-    }
-
-    return null;
-  }
-
-  String? _validateEmail(String? value) {
-    final String email = value?.trim() ?? '';
-
-    if (email.isEmpty) {
-      return 'Veuillez saisir votre e-mail.';
-    }
-
-    final bool valid =
-        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
-
-    if (!valid) {
-      return 'Adresse e-mail invalide.';
-    }
-
-    return null;
-  }
-
-  String? _validatePhone(String? value) {
-    final String phone = value?.trim() ?? '';
-
-    if (phone.isEmpty) {
-      return 'Veuillez saisir votre numéro.';
-    }
-
-    return null;
-  }
-
-  String? _validateMessage(String? value) {
-    final String message = value?.trim() ?? '';
-
-    if (message.isEmpty) {
-      return 'Veuillez saisir un message.';
-    }
-
-    return null;
-  }
-
-  // ---------------------------------------------------------------------------
-  // SUCCESS CARD
-  // ---------------------------------------------------------------------------
-
-  Widget _buildSuccessCard(GlassLayoutContext glass) {
-    return GlassSurfaceContainer(
-      role: GlassSurfaceRole.card,
-      style: glass.effectiveGlassStyle,
-      effects: glass.effects,
-      borderRadius: BorderRadius.circular(
-        glass.radius(glass.theme.borderRadius),
-      ),
-      padding: EdgeInsets.all(
-        glass.spacing(18.0),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.check_circle_outline_rounded,
-            color: glass.focusColor,
-            size: glass.size(24.0),
-          ),
-          SizedBox(
-            width: glass.spacing(12.0),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                GlassText(
-                  'Formulaire valide',
-                  fontSize: glass.fontSize(16.0),
-                  fontWeight: FontWeight.w600,
-                ),
-                SizedBox(
-                  height: glass.spacing(4.0),
-                ),
-                const GlassSubText(
-                  'Toutes les informations obligatoires '
-                  'ont été correctement saisies.',
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // COMPONENTS CARD
-  // ---------------------------------------------------------------------------
-
-  Widget _buildComponentsCard(GlassLayoutContext glass) {
-    return GlassSurfaceContainer(
-      role: GlassSurfaceRole.card,
-      style: glass.effectiveGlassStyle,
-      effects: glass.effects,
-      borderRadius: BorderRadius.circular(
-        glass.radius(glass.theme.borderRadius),
-      ),
-      padding: EdgeInsets.all(
-        glass.spacing(20.0),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GlassText(
-            'Composants utilisés',
-            fontSize: glass.fontSize(17.0),
-            fontWeight: FontWeight.w600,
-          ),
-          SizedBox(
-            height: glass.spacing(12.0),
-          ),
-          const GlassSubText(
-            'GlassForm • '
-            'GlassFormSection • '
-            'GlassFormActions • '
-            'GlassPreviewSwitch • '
-            'GlassPreviewBreaker • '
-            'GlassSurfaceContainer',
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // BUILD
-  // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
-    final GlassThemeState theme = ref.watch(glassThemeProvider);
+    final theme = ref.watch(glassThemeProvider);
 
     return GlassScaffold(
       title: 'Glass Form',
       subtitle: 'FORM PREVIEW',
-      showLogo: true,
-      showBackButton: true,
       blur: theme.effectiveBlur,
       noise: theme.effectiveNoise,
-      hideNavigation: true,
-      maxWidth: 1200.0,
+      showBackButton: true,
+      maxWidth: 1200,
       child: Builder(
-        builder: (BuildContext context) {
-          final GlassLayoutContext glass =
-              GlassLayoutScope.of(context);
+        builder: (ctx) {
+          final glass = GlassLayoutScope.of(ctx);
+          final compact = glass.isMobile;
 
-          final bool compact =
-              glass.isSmallMobile || glass.isMobile;
-
-          final double horizontalPadding =
-              compact ? 12.0 : 24.0;
-
-          return SingleChildScrollView(
-            padding: EdgeInsets.only(
-              top: glass.spacing(12.0),
-              bottom: glass.spacing(24.0),
-              left: glass.spacing(horizontalPadding),
-              right: glass.spacing(horizontalPadding),
-            ),
-            child: GlassSurfaceContainer(
-              role: GlassSurfaceRole.card,
-              style: glass.effectiveGlassStyle,
-              effects: glass.effects,
-              borderRadius: BorderRadius.circular(
-                glass.radius(glass.theme.borderRadius),
-              ),
-              padding: EdgeInsets.all(
-                glass.spacing(compact ? 14.0 : 24.0),
-              ),
-              child: GlassForm(
+          return Padding(
+            padding: EdgeInsets.fromLTRB(compact ? 12 : 24, 12, compact ? 12 : 24, 24),
+            child: GlassValidationScope(
+              registry: _validationRegistry,
+              child: AfirForm(
+                title: 'Glass Form',
+                subtitle: 'Liaisons Pays→Région→Ville & Document',
+                maxHeight: 600,
+                icon: Icons.assignment_outlined,
                 formKey: _formKey,
-                onChanged: _handleFormChanged,
+                onChanged: () { if (_submitted) setState(() => _submitted = false); },
+                // Tooltip direct dans l'action - plus de wrapper externe
+                customActions: GlassFormFooter(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: Alignment.center,
+                 itemWidth: GlassGridItemWidth.content,
+                  //itemWidth: GlassGridItemWidth.fixed(300),
+                  actions: [
+                    GlassAction.form(
+                      label: 'Reset',
+                      colorRole: GlassActionColor.danger,
+                      loadingLabel: 'Reset...',
+                      icon: const Icon(Icons.refresh_rounded),
+                      enabled: !_isSubmitting,
+                      tooltip: 'Vide tous les champs et reset la validation du registry',
+                      tooltipTitle: 'Réinitialiser',
+                      tooltipIconType: GlassTooltipIcon.warn,
+                      tooltipPosition: GlassTooltipPosition.top,
+                      onTap: () async => _reset(),
+                    ),
+                    GlassAction.async(
+                      label: 'Valider',
+                      colorRole: GlassActionColor.primary,
+                      loadingLabel: 'Validation...',
+                      icon: const Icon(Icons.add_circle_outline_sharp),
+                      spinnerPosition: SpinnerPosition.right,
+                      tooltip: 'Lance _validationRegistry.validateAll() + _msgC.validate()',
+                      tooltipTitle: 'Valider le formulaire',
+                      tooltipIconType: GlassTooltipIcon.info,
+                      tooltipTransform: const GlassControlTransform.neon(depth: 2),
+                      tooltipPosition: GlassTooltipPosition.top,
+                      onTap: _handleSubmit,
+                    ),
+                  ],
+                ),
                 children: [
-                  // -----------------------------------------------------------
-                  // HEADER
-                  // -----------------------------------------------------------
-
-                  const GlassSectionHeader(
-                    title: 'Glass Form',
-                    subtitle:
-                        'Exemple complet avec sections, champs, switches '
-                        'et actions.',
-                    icon: Icons.assignment_outlined,
-                  ),
-
-                  SizedBox(
-                    height: glass.spacing(24.0),
-                  ),
-
-                  // -----------------------------------------------------------
-                  // FORM GRID
-                  // -----------------------------------------------------------
-
                   GlassResponsiveGrid(
-                    spacing: glass.spacing(20.0),
-                    runSpacing: glass.spacing(20.0),
-                    mobileColumns: 1,
-                    tabletColumns: 2,
-                    desktopColumns: 2,
+                    spacing: 20, runSpacing: 20,
+                    mobileColumns: 1, tabletColumns: 2, desktopColumns: 2,
                     expandItems: true,
                     children: [
-                      // -------------------------------------------------------
-                      // PERSONAL INFORMATION
-                      // -------------------------------------------------------
-
-                      GlassFormSection(
-                        title: 'Informations personnelles',
-                        subtitle:
-                            'Informations principales du profil',
+                      GlassSection(
+                        showSeparator: true,
+                        title: 'Perso',
                         icon: Icons.person_outline_rounded,
                         children: [
-                          TextFormField(
-                            controller: _nameController,
-                            keyboardType: TextInputType.name,
-                            textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Nom complet',
-                              hintText: 'Ex. Abdoulaye Kone',
-                              prefixIcon: Icon(
-                                Icons.person_outline_rounded,
-                              ),
-                            ),
-                            validator: _validateName,
-                          ),
-                          TextFormField(
-                            controller: _emailController,
-                            keyboardType:
-                                TextInputType.emailAddress,
-                            textInputAction:
-                                TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Adresse e-mail',
-                              hintText: 'exemple@email.com',
-                              prefixIcon: Icon(
-                                Icons.email_outlined,
-                              ),
-                            ),
-                            validator: _validateEmail,
-                          ),
-                          TextFormField(
-                            controller: _phoneController,
-                            keyboardType: TextInputType.phone,
-                            textInputAction:
-                                TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Téléphone',
-                              hintText: '+226 XX XX XX XX',
-                              prefixIcon: Icon(
-                                Icons.phone_outlined,
-                              ),
-                            ),
-                            validator: _validatePhone,
+                          AfirTextField(controller: _nameC, label: 'Nom', validator: _vName, prefixIcon: Icons.person_outline_rounded),
+                          AfirTextField(controller: _emailC, label: 'Email', validator: _vEmail, prefixIcon: Icons.email_outlined),
+                          AfirPhoneInput(controller: _phoneC, label: 'Téléphone', required: true),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const GlassText('Activer le service'),
+                              AfirBreakerSwitch(value: _isEnabled, onChanged: (v) => setState(() => _isEnabled = v)),
+                            ],
                           ),
                         ],
                       ),
-
-                      // -------------------------------------------------------
-                      // PREFERENCES
-                      // -------------------------------------------------------
-
-                      GlassFormSection(
-                        title: 'Préférences',
-                        subtitle:
-                            'Configurez les notifications du profil',
-                        icon: Icons.tune_rounded,
+                      GlassSection(
+                        showSeparator: true,
+                        title: 'Localisation',
+                        subtitle: 'Pays→Région→Ville',
+                        icon: Icons.map_outlined,
                         children: [
-                          GlassPreviewSwitch(
-                            label: 'Notifications',
-                            subtitle:
-                                'Recevoir les notifications importantes',
-                            value: _notifications,
-                            onChanged: (value) {
-                              setState(() {
-                                _notifications = value;
-                              });
-                            },
-                            icon: Icons.notifications_outlined,
+                          AfirDropdownText<DropdownPlaygroundCountry>(
+                            label: 'Pays', items: _countries, value: _country,
+                            itemLabelExtractor: (c) => c.name, onChanged: _onCountry,
+                            prefixIcon: Icons.public_rounded, enableSearch: true,
                           ),
-                          GlassPreviewSwitch(
-                            label: 'Communications marketing',
-                            subtitle:
-                                'Recevoir les nouveautés et offres',
-                            value: _marketing,
-                            onChanged: (value) {
-                              setState(() {
-                                _marketing = value;
-                              });
-                            },
-                            icon: Icons.campaign_outlined,
+                          AfirDropdownText<DropdownPlaygroundRegion>(
+                            label: 'Région', items: _avRegions, value: _region,
+                            itemLabelExtractor: (r) => r.name, onChanged: _country == null ? null : _onRegion,
+                            prefixIcon: Icons.map_outlined, enableSearch: true,
+                          ),
+                          AfirDropdownText<DropdownPlaygroundCity>(
+                            label: 'Ville', items: _avCities, value: _city,
+                            itemLabelExtractor: (c) => c.name, onChanged: _region == null ? null : _onCity,
+                            prefixIcon: Icons.location_city_rounded, enableSearch: true,
                           ),
                         ],
                       ),
-
-                      // -------------------------------------------------------
-                      // GLASS CONTROL
-                      // -------------------------------------------------------
-
-                      GlassFormSection(
-                        title: 'Contrôle Glass',
-                        subtitle:
-                            'Prévisualisation du composant breaker '
-                            'du package',
-                        icon: Icons.toggle_on_outlined,
+                      GlassSection(
+                        title: 'Document', subtitle: 'Pays→Type→Numéro', icon: Icons.badge_outlined,
                         children: [
-                          GlassPreviewBreaker(
-                            label: 'Mode avancé',
-                            subtitle:
-                                'Active une configuration avancée',
-                            value: _advancedMode,
-                            onChanged: (value) {
-                              setState(() {
-                                _advancedMode = value;
-                              });
-                            },
-                            icon:
-                                Icons.settings_suggest_outlined,
+                          AfirDropdownText<DropdownPlaygroundCountry>(
+                            label: 'Pays doc', items: _countries, value: _docCountry,
+                            itemLabelExtractor: (c) => c.name, onChanged: _onDocCountry,
+                            prefixIcon: Icons.public_rounded, enableSearch: true,
                           ),
+                          AfirDropdownText<_TestDocType>(
+                            label: 'Type', items: _docCountry == null ? [] : _docTypes, value: _docType,
+                            itemLabelExtractor: (t) => t.name, onChanged: _docCountry == null ? null : _onDocType,
+                            prefixIcon: Icons.badge_outlined,
+                          ),
+                          AfirTextField(controller: _docNumC, label: 'Numéro', validator: _vDocNum, prefixIcon: Icons.numbers_rounded),
                         ],
                       ),
-
-                      // -------------------------------------------------------
-                      // MESSAGE
-                      // -------------------------------------------------------
-
-                      GlassFormSection(
-                        title: 'Message',
-                        subtitle:
-                            'Informations complémentaires',
-                        icon: Icons.message_outlined,
+                      GlassSection(
+                        title: 'Message', icon: Icons.message_outlined,
                         children: [
-                          TextFormField(
-                            controller: _messageController,
-                            minLines: 4,
-                            maxLines: 7,
-                            keyboardType:
-                                TextInputType.multiline,
-                            textInputAction:
-                                TextInputAction.newline,
-                            decoration: const InputDecoration(
-                              labelText: 'Message',
-                              hintText: 'Votre message...',
-                              alignLabelWithHint: true,
-                              prefixIcon: Padding(
-                                padding: EdgeInsets.only(
-                                  bottom: 70,
-                                ),
-                                child: Icon(
-                                  Icons.message_outlined,
-                                ),
-                              ),
-                            ),
-                            validator: _validateMessage,
+                          AfirRichText(
+                            controller: _msgC, focusNode: _msgFocusNode,
+                            label: 'Message', hintText: 'Saisissez votre message...',
+                            helperText: 'Vous pouvez mettre en forme votre message.',
                           ),
                         ],
                       ),
                     ],
                   ),
-
-                  // -----------------------------------------------------------
-                  // ACTIONS
-                  // -----------------------------------------------------------
-
-                  SizedBox(
-                    height: glass.spacing(24.0),
-                  ),
-
-                  GlassFormActions(
-                    alignment: MainAxisAlignment.end,
-                    spacing: glass.spacing(12.0),
-                    runSpacing: glass.spacing(12.0),
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: _resetForm,
-                        icon: const Icon(
-                          Icons.refresh_rounded,
-                        ),
-                        label: const Text(
-                          'Réinitialiser',
-                        ),
-                      ),
-                      FilledButton.icon(
-                        onPressed: _submitForm,
-                        icon: const Icon(
-                          Icons.check_rounded,
-                        ),
-                        label: const Text(
-                          'Valider',
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // -----------------------------------------------------------
-                  // SUCCESS
-                  // -----------------------------------------------------------
-
                   if (_submitted) ...[
-                    SizedBox(
-                      height: glass.spacing(20.0),
+                    SizedBox(height: glass.spacing(20)),
+                    GlassSurfaceContainer(
+                      role: GlassSurfaceRole.card,
+                      style: glass.effectiveGlassStyle,
+                      effects: glass.effects,
+                      borderRadius: BorderRadius.circular(glass.theme.borderRadius),
+                      padding: const EdgeInsets.all(18),
+                      child: Row(
+                        children: [
+                          Icon(Icons.check_circle_rounded, color: glass.palette.primary),
+                          const SizedBox(width: 12),
+                          const Expanded(child: GlassText('Formulaire valide')),
+                        ],
+                      ),
                     ),
-                    _buildSuccessCard(glass),
                   ],
-
-                  // -----------------------------------------------------------
-                  // COMPONENTS
-                  // -----------------------------------------------------------
-
-                  SizedBox(
-                    height: glass.spacing(24.0),
-                  ),
-
-                  _buildComponentsCard(glass),
                 ],
               ),
             ),

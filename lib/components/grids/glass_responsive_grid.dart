@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:universal_glass/components/grids/glass_grid_item_width.dart';
+import 'package:universal_glass/components/grids/glass_grid_layout_calculator.dart';
 import 'package:universal_glass/core/layout/glass_layout_context.dart';
 import 'package:universal_glass/core/layout/glass_layout_scope.dart';
 
@@ -10,28 +12,23 @@ import 'package:universal_glass/core/layout/glass_layout_scope.dart';
 /// Grille responsive basée sur le contexte de layout Glass.
 ///
 /// Responsabilités :
+/// - déterminer le nombre de colonnes de cette grille ;
+/// - utiliser les breakpoints définis par [GlassLayoutContext] ;
+/// - déléguer les calculs de largeur à [GlassGridLayoutCalculator] ;
+/// - distribuer les widgets dans un [Wrap] ;
+/// - permettre à chaque instance de définir ses propres colonnes ;
+/// - adapter le nombre de colonnes au nombre d'éléments ;
+/// - contrôler la largeur des éléments via [GlassGridItemWidth].
 ///
-/// - déterminer le nombre de colonnes ;
-/// - utiliser les breakpoints définis par GlassLayoutContext ;
-/// - calculer la largeur réelle disponible ;
-/// - distribuer les widgets dans un Wrap.
+/// Les breakpoints proviennent de [GlassDisplaySettings] via
+/// [GlassLayoutContext].
 ///
-/// Les breakpoints ne sont volontairement PAS configurables directement
-/// dans cette grille.
+/// Les colonnes restent configurables par grille.
 ///
-/// Ils proviennent de GlassDisplaySettings -> GlassLayoutContext.
-///
-/// Les colonnes restent configurables par grille, car chaque grille peut
-/// avoir un besoin différent.
-///
-/// Exemple :
-///
-/// GlassResponsiveGrid(
-///   mobileColumns: 1,
-///   tabletColumns: 2,
-///   desktopColumns: 4,
-///   children: [...],
-/// )
+/// Valeurs par défaut :
+/// - mobile : 1 colonne ;
+/// - tablette : 2 colonnes ;
+/// - desktop : 4 colonnes.
 ///
 /// ============================================================================
 
@@ -50,18 +47,56 @@ class GlassResponsiveGrid extends StatelessWidget {
   final double runSpacing;
 
   /// Nombre de colonnes sur mobile.
+  ///
+  /// Défaut : 1.
   final int mobileColumns;
 
   /// Nombre de colonnes sur tablette.
+  ///
+  /// Défaut : 2.
   final int tabletColumns;
 
   /// Nombre de colonnes sur desktop.
+  ///
+  /// Défaut : 4.
   final int desktopColumns;
 
-  /// Si true, chaque élément occupe toute la largeur de sa cellule.
+  /// Contrôle le comportement des éléments en mode [GlassGridItemWidth.content].
   ///
-  /// Si false, les éléments conservent leur largeur intrinsèque.
+  /// Lorsque [itemWidth] vaut [GlassGridItemWidth.content] :
+  ///
+  /// - true : l'élément peut utiliser la largeur de sa cellule ;
+  /// - false : l'enfant conserve ses contraintes naturelles.
+  ///
+  /// Pour les modes equal, fill et fixed, la stratégie [itemWidth]
+  /// reste prioritaire.
+  ///
+  /// Cette propriété est conservée pour assurer la compatibilité
+  /// avec l'API existante.
   final bool expandItems;
+
+  /// Définit comment les éléments occupent leur cellule.
+  ///
+  /// Modes disponibles :
+  ///
+  /// ```dart
+  /// GlassGridItemWidth.content
+  /// GlassGridItemWidth.equal
+  /// GlassGridItemWidth.fill
+  /// GlassGridItemWidth.fixed(150)
+  /// GlassGridItemWidth.fixed(200)
+  /// ```
+  ///
+  /// Défaut : [GlassGridItemWidth.equal].
+  final GlassGridItemWidth itemWidth;
+
+  /// Largeur minimale qu'une cellule doit conserver.
+  ///
+  /// Si la largeur calculée par colonne est inférieure à cette valeur,
+  /// le nombre de colonnes est automatiquement réduit.
+  ///
+  /// Défaut : 140.0.
+  final double minItemWidth;
 
   // ==========================================================================
   // CONSTRUCTEUR
@@ -76,6 +111,8 @@ class GlassResponsiveGrid extends StatelessWidget {
     this.tabletColumns = 2,
     this.desktopColumns = 4,
     this.expandItems = true,
+    this.itemWidth = GlassGridItemWidth.equal,
+    this.minItemWidth = 140.0,
   });
 
   // ==========================================================================
@@ -84,120 +121,192 @@ class GlassResponsiveGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final GlassLayoutContext layout =
-        GlassLayoutScope.of(context);
+    final GlassLayoutContext layout = GlassLayoutScope.of(context);
+
+    if (children.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    // Le calculateur est configuré avec les mêmes valeurs que la grille.
+    //
+    // Cela garantit que le calcul des colonnes utilise le même espacement
+    // et la même largeur minimale que le rendu du Wrap.
+    final GlassGridLayoutCalculator calculator = GlassGridLayoutCalculator(
+      spacing: spacing,
+      minItemWidth: minItemWidth,
+    );
 
     return LayoutBuilder(
-      builder: (
-        BuildContext context,
-        BoxConstraints constraints,
-      ) {
-        final double availableWidth =
-            _resolveAvailableWidth(
-          constraints,
-          layout,
+      builder: (BuildContext context, BoxConstraints constraints) {
+        // --------------------------------------------------------------------
+        // LARGEUR DISPONIBLE
+        // --------------------------------------------------------------------
+
+        final double availableWidth = calculator.resolveAvailableWidth(
+          maxWidth: constraints.maxWidth,
+          fallbackWidth: layout.effectiveMaxWidth,
         );
 
-        final int columns =
-            _resolveColumns(layout);
+        // --------------------------------------------------------------------
+        // COLONNES DEMANDÉES
+        // --------------------------------------------------------------------
 
-        final double itemWidth =
-            _resolveItemWidth(
+        final int requestedColumns = _resolveColumns(layout, calculator);
+
+        // --------------------------------------------------------------------
+        // COLONNES EFFECTIVES
+        // --------------------------------------------------------------------
+
+        final int columns = calculator.resolveEffectiveColumns(
+          availableWidth: availableWidth,
+          requestedColumns: requestedColumns,
+          itemCount: children.length,
+        );
+
+        // --------------------------------------------------------------------
+        // LARGEUR DES CELLULES
+        // --------------------------------------------------------------------
+
+        final double cellWidth = calculator.resolveItemWidth(
           availableWidth: availableWidth,
           columns: columns,
         );
+
+        // --------------------------------------------------------------------
+        // WRAP
+        // --------------------------------------------------------------------
 
         return Wrap(
           spacing: spacing,
           runSpacing: runSpacing,
           alignment: WrapAlignment.start,
           crossAxisAlignment: WrapCrossAlignment.start,
-          children: children.map((Widget child) {
-            if (expandItems) {
-              return SizedBox(
-                width: itemWidth,
+          children: [
+            for (final Widget child in children)
+              _buildItem(
                 child: child,
-              );
-            }
-
-            return IntrinsicWidth(
-              child: child,
-            );
-          }).toList(),
+                width: cellWidth,
+                availableWidth: availableWidth,
+                calculator: calculator,
+              ),
+          ],
         );
       },
     );
   }
 
   // ==========================================================================
-  // LARGEUR DISPONIBLE
+  // ITEM
   // ==========================================================================
 
-  double _resolveAvailableWidth(
-    BoxConstraints constraints,
-    GlassLayoutContext layout,
-  ) {
-    double width = constraints.maxWidth;
+  Widget _buildItem({
+    required Widget child,
+    required double width,
+    required double availableWidth,
+    required GlassGridLayoutCalculator calculator,
+  }) {
+    // ------------------------------------------------------------------------
+    // CONTENT
+    // ------------------------------------------------------------------------
+    //
+    // L'enfant conserve sa largeur naturelle.
+    //
+    // expandItems permet de limiter ou non sa largeur à celle de la cellule.
+    //
+    // IntrinsicWidth est conservé pour préserver le comportement existant.
 
-    if (!width.isFinite || width <= 0.0) {
-      width = layout.effectiveMaxWidth;
+    if (itemWidth.isContent) {
+      if (!expandItems) {
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: IntrinsicWidth(child: child),
+        );
+      }
+
+      return ConstrainedBox(
+        constraints: BoxConstraints(minWidth: 0, maxWidth: width),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: IntrinsicWidth(child: child),
+        ),
+      );
     }
 
-    if (!width.isFinite || width <= 0.0) {
-      width = 500.0;
+    // ------------------------------------------------------------------------
+    // EQUAL
+    // ------------------------------------------------------------------------
+    //
+    // Chaque élément reçoit la largeur de sa cellule.
+
+    if (itemWidth.isEqual) {
+      return SizedBox(width: width, child: child);
     }
 
-    return width;
+    // ------------------------------------------------------------------------
+    // FILL
+    // ------------------------------------------------------------------------
+    //
+    // L'enfant reçoit une contrainte de largeur stricte.
+    //
+    // expandItems ne neutralise pas ce mode.
+
+    if (itemWidth.isFill) {
+      return ConstrainedBox(
+        constraints: BoxConstraints.tightFor(width: width),
+        child: child,
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // FIXED
+    // ------------------------------------------------------------------------
+    //
+    // La largeur demandée est limitée à la largeur disponible.
+    //
+    // Le calcul est délégué à GlassGridLayoutCalculator.
+
+    if (itemWidth.isFixed) {
+      final double? requestedWidth = itemWidth.fixedWidth;
+
+      if (requestedWidth != null) {
+        final double safeWidth = calculator.resolveFixedWidth(
+          requestedWidth: requestedWidth,
+          availableWidth: availableWidth,
+        );
+
+        return SizedBox(width: safeWidth, child: child);
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // FALLBACK
+    // ------------------------------------------------------------------------
+
+    return child;
   }
 
   // ==========================================================================
-  // COLONNES
+  // COLONNES DEMANDÉES
   // ==========================================================================
 
+  /// Retourne la configuration de colonnes de cette instance.
+  ///
+  /// Les catégories d'écran proviennent exclusivement de
+  /// [GlassLayoutContext].
+  ///
+  /// La validation du nombre de colonnes est déléguée au calculateur.
   int _resolveColumns(
     GlassLayoutContext layout,
+    GlassGridLayoutCalculator calculator,
   ) {
     if (layout.isLargeDesktop || layout.isDesktop) {
-      return _safeColumns(desktopColumns);
+      return calculator.resolveRequestedColumns(desktopColumns);
     }
 
     if (layout.isTablet) {
-      return _safeColumns(tabletColumns);
+      return calculator.resolveRequestedColumns(tabletColumns);
     }
 
-    return _safeColumns(mobileColumns);
-  }
-
-  // ==========================================================================
-  // LARGEUR DES CELLULES
-  // ==========================================================================
-
-  double _resolveItemWidth({
-    required double availableWidth,
-    required int columns,
-  }) {
-    if (columns <= 1) {
-      return availableWidth;
-    }
-
-    final double totalSpacing =
-        spacing * (columns - 1);
-
-    final double width =
-        availableWidth - totalSpacing;
-
-    if (width <= 0.0) {
-      return 10.0;
-    }
-
-    return width / columns;
-  }
-
-  // ==========================================================================
-  // SÉCURITÉ
-  // ==========================================================================
-
-  int _safeColumns(int value) {
-    return value.clamp(1, 100).toInt();
+    return calculator.resolveRequestedColumns(mobileColumns);
   }
 }

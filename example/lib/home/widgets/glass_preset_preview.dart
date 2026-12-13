@@ -20,12 +20,10 @@ class GlassPresetPreview extends StatefulWidget {
   });
 
   @override
-  State<GlassPresetPreview> createState() =>
-      _GlassPresetPreviewState();
+  State<GlassPresetPreview> createState() => _GlassPresetPreviewState();
 }
 
-class _GlassPresetPreviewState
-    extends State<GlassPresetPreview>
+class _GlassPresetPreviewState extends State<GlassPresetPreview>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
@@ -76,12 +74,8 @@ class _GlassPresetPreviewState
       onTap: widget.onTap,
       child: AnimatedBuilder(
         animation: _controller,
-        builder: (
-          BuildContext context,
-          Widget? child,
-        ) {
-          final double angle =
-              _controller.value * 2 * pi;
+        builder: (BuildContext context, Widget? child) {
+          final double angle = _controller.value * 2 * pi;
 
           final Alignment begin = Alignment(
             0.5 + 0.5 * cos(angle),
@@ -103,28 +97,18 @@ class _GlassPresetPreviewState
                 // =============================================================
                 // 1. REFLET ANIMÉ
                 // =============================================================
-
                 if (animate)
                   Positioned.fill(
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius:
-                            BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(18),
                         gradient: LinearGradient(
                           colors: [
-                            widget.accent.withValues(
-                              alpha: 0.15,
-                            ),
+                            widget.accent.withValues(alpha: 0.15),
                             Colors.transparent,
-                            widget.accent.withValues(
-                              alpha: 0.08,
-                            ),
+                            widget.accent.withValues(alpha: 0.08),
                           ],
-                          stops: const [
-                            0.0,
-                            0.5,
-                            1.0,
-                          ],
+                          stops: const [0.0, 0.5, 1.0],
                           begin: begin,
                           end: end,
                         ),
@@ -135,12 +119,9 @@ class _GlassPresetPreviewState
                 // =============================================================
                 // 2. CONTENU
                 // =============================================================
-
                 Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  mainAxisAlignment:
-                      MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     const Spacer(),
 
@@ -149,7 +130,6 @@ class _GlassPresetPreviewState
                         // =====================================================
                         // INDICATEUR
                         // =====================================================
-
                         Container(
                           width: 8,
                           height: 8,
@@ -159,8 +139,7 @@ class _GlassPresetPreviewState
                             boxShadow: animate
                                 ? [
                                     BoxShadow(
-                                      color: widget.accent
-                                          .withValues(
+                                      color: widget.accent.withValues(
                                         alpha: 0.6,
                                       ),
                                       blurRadius: 8,
@@ -176,19 +155,16 @@ class _GlassPresetPreviewState
                         // =====================================================
                         // LABEL
                         // =====================================================
-
                         Expanded(
                           child: Text(
                             widget.label,
                             style: const TextStyle(
-                              fontWeight:
-                                  FontWeight.w700,
+                              fontWeight: FontWeight.w700,
                               fontSize: 14,
                               letterSpacing: 0.3,
                             ),
                             maxLines: 1,
-                            overflow:
-                                TextOverflow.ellipsis,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -199,15 +175,11 @@ class _GlassPresetPreviewState
                 // =============================================================
                 // 3. BORDER DE SÉLECTION
                 // =============================================================
-
                 Positioned.fill(
                   child: AnimatedContainer(
-                    duration: const Duration(
-                      milliseconds: 200,
-                    ),
+                    duration: const Duration(milliseconds: 200),
                     decoration: BoxDecoration(
-                      borderRadius:
-                          BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: widget.selected
                             ? widget.accent

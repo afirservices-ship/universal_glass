@@ -55,14 +55,17 @@ class UniversalGlassPasswordInput extends StatefulWidget {
   });
 
   @override
-  State<UniversalGlassPasswordInput> createState() => _UniversalGlassPasswordInputState();
+  State<UniversalGlassPasswordInput> createState() =>
+      _UniversalGlassPasswordInputState();
 }
 
-class _UniversalGlassPasswordInputState extends State<UniversalGlassPasswordInput> {
+class _UniversalGlassPasswordInputState
+    extends State<UniversalGlassPasswordInput> {
   late final TextEditingController _internalController;
   late final FocusNode _internalFocusNode;
-  TextEditingController get _controller => widget.controller?? _internalController;
-  FocusNode get _focusNode => widget.focusNode?? _internalFocusNode;
+  TextEditingController get _controller =>
+      widget.controller ?? _internalController;
+  FocusNode get _focusNode => widget.focusNode ?? _internalFocusNode;
   bool _hasFocus = false;
   bool _obscured = true;
   String? _errorText;
@@ -74,14 +77,17 @@ class _UniversalGlassPasswordInputState extends State<UniversalGlassPasswordInpu
     _internalFocusNode = FocusNode();
     _focusNode.addListener(_handleFocusChanged);
     if (widget.autofocus) {
-      WidgetsBinding.instance.addPostFrameCallback((_) { if (!mounted) return; _focusNode.requestFocus(); });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _focusNode.requestFocus();
+      });
     }
   }
 
   @override
   void didUpdateWidget(covariant UniversalGlassPasswordInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.focusNode!= widget.focusNode) {
+    if (oldWidget.focusNode != widget.focusNode) {
       oldWidget.focusNode?.removeListener(_handleFocusChanged);
       _focusNode.addListener(_handleFocusChanged);
       _hasFocus = _focusNode.hasFocus;
@@ -98,7 +104,8 @@ class _UniversalGlassPasswordInputState extends State<UniversalGlassPasswordInpu
   void _handleChanged(String value) {
     if (widget.autovalidateMode == AutovalidateMode.always) {
       _validate(value);
-    } else if (widget.autovalidateMode == AutovalidateMode.onUserInteraction && _errorText!= null) {
+    } else if (widget.autovalidateMode == AutovalidateMode.onUserInteraction &&
+        _errorText != null) {
       _validate(value);
     }
     widget.onChanged?.call(value);
@@ -122,9 +129,13 @@ class _UniversalGlassPasswordInputState extends State<UniversalGlassPasswordInpu
   }
 
   void _toggleVisibility() {
-    if (!widget.enabled || widget.readOnly || !widget.visibilityToggleEnabled) return;
+    if (!widget.enabled || widget.readOnly || !widget.visibilityToggleEnabled)
+      // ignore: curly_braces_in_flow_control_structures
+      return;
     setState(() => _obscured = !_obscured);
-    if (!_focusNode.hasFocus) { _focusNode.requestFocus(); }
+    if (!_focusNode.hasFocus) {
+      _focusNode.requestFocus();
+    }
   }
 
   void _handleContainerTap() {
@@ -144,7 +155,7 @@ class _UniversalGlassPasswordInputState extends State<UniversalGlassPasswordInpu
   @override
   Widget build(BuildContext context) {
     final GlassInputDecoration decoration = widget.decoration;
-    final bool hasError = _errorText!= null && _errorText!.trim().isNotEmpty;
+    final bool hasError = _errorText != null && _errorText!.trim().isNotEmpty;
 
     // ========================================================================
     // TEXT FIELD
@@ -157,13 +168,31 @@ class _UniversalGlassPasswordInputState extends State<UniversalGlassPasswordInpu
       obscureText: _obscured,
       keyboardType: TextInputType.visiblePassword,
       textInputAction: widget.textInputAction,
-      style: TextStyle(color: decoration.effectiveTextColor, fontSize: decoration.fontSize, fontWeight: decoration.fontWeight, letterSpacing: decoration.letterSpacing),
-      cursorColor: hasError? decoration.errorColor : decoration.effectiveFocusColor,
+      style: TextStyle(
+        color: decoration.effectiveTextColor,
+        fontSize: decoration.fontSize,
+        fontWeight: decoration.fontWeight,
+        letterSpacing: decoration.letterSpacing,
+      ),
+      cursorColor: hasError
+          ? decoration.errorColor
+          : decoration.effectiveFocusColor,
       decoration: InputDecoration(
-        isDense: true, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none,
-        disabledBorder: InputBorder.none, errorBorder: InputBorder.none, focusedErrorBorder: InputBorder.none, contentPadding: EdgeInsets.zero,
-        hintText: widget.hintText?? 'Mot de passe',
-        hintStyle: TextStyle(color: decoration.effectiveHintColor, fontSize: decoration.fontSize, fontWeight: FontWeight.w400, letterSpacing: decoration.letterSpacing),
+        isDense: true,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        errorBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
+        contentPadding: EdgeInsets.zero,
+        hintText: widget.hintText ?? 'Mot de passe',
+        hintStyle: TextStyle(
+          color: decoration.effectiveHintColor,
+          fontSize: decoration.fontSize,
+          fontWeight: FontWeight.w400,
+          letterSpacing: decoration.letterSpacing,
+        ),
         counterText: '',
       ),
       onChanged: _handleChanged,
@@ -175,27 +204,31 @@ class _UniversalGlassPasswordInputState extends State<UniversalGlassPasswordInpu
     // LEADING BUBBLE -> GLASSACTIONICON
     // ========================================================================
     final Widget leadingBubble = GlassActionIcon(
-      icon: widget.leadingChild == null? Icons.lock_outline_rounded : null,
+      icon: widget.leadingChild == null ? Icons.lock_outline_rounded : null,
       // ignore: sort_child_properties_last
       child: widget.leadingChild,
       enabled: widget.enabled,
       size: 46,
       isActive: _hasFocus || hasError,
-      onTap: widget.enabled && !widget.readOnly? _handleLeadingTap : null,
+      onTap: widget.enabled && !widget.readOnly ? _handleLeadingTap : null,
       useTintedIcon: true,
     );
 
     // ========================================================================
     // VISIBILITY BUTTON -> GLASSACTIONICON
     // ========================================================================
-    final Widget? visibilityButton = widget.visibilityToggleEnabled? GlassActionIcon(
-      icon: _obscured? Icons.visibility_outlined : Icons.visibility_off_outlined,
-      enabled: widget.enabled && !widget.readOnly,
-      size: 36,
-      isActive: _hasFocus,
-      onTap: _toggleVisibility,
-      useTintedIcon: true,
-    ) : null;
+    final Widget? visibilityButton = widget.visibilityToggleEnabled
+        ? GlassActionIcon(
+            icon: _obscured
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+            enabled: widget.enabled && !widget.readOnly,
+            size: 36,
+            isActive: _hasFocus,
+            onTap: _toggleVisibility,
+            useTintedIcon: true,
+          )
+        : null;
 
     // ========================================================================
     // CONTENU
@@ -206,7 +239,10 @@ class _UniversalGlassPasswordInputState extends State<UniversalGlassPasswordInpu
         leadingBubble,
         const SizedBox(width: 10),
         Expanded(child: passwordTextField),
-        if (visibilityButton!= null)...[const SizedBox(width: 8), visibilityButton],
+        if (visibilityButton != null) ...[
+          const SizedBox(width: 8),
+          visibilityButton,
+        ],
       ],
     );
 
@@ -229,12 +265,25 @@ class _UniversalGlassPasswordInputState extends State<UniversalGlassPasswordInpu
           height: widget.height,
           onTap: _handleContainerTap,
           borderRadius: BorderRadius.circular(decoration.safeBorderRadius),
-          padding: EdgeInsets.symmetric(horizontal: decoration.safeHorizontalPadding, vertical: decoration.safeVerticalPadding),
+          padding: EdgeInsets.symmetric(
+            horizontal: decoration.safeHorizontalPadding,
+            vertical: decoration.safeVerticalPadding,
+          ),
           liftOnHover: true,
           child: content,
         ),
         if (hasError)
-          Padding(padding: const EdgeInsets.only(top: 6, left: 12), child: Text(_errorText!, style: TextStyle(color: decoration.errorColor, fontSize: 12, fontWeight: FontWeight.w500))),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 12),
+            child: Text(
+              _errorText!,
+              style: TextStyle(
+                color: decoration.errorColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
       ],
     );
   }

@@ -1,211 +1,423 @@
+import 'dart:convert';
+import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:universal_glass/glass.dart';
+import 'package:universal_glass_example/settings/widgets/appearance/appearance_operation_result.dart';
 import 'package:universal_glass_example/settings/widgets/appearance/appearance_settings.dart';
 
 import 'appearance_profiles.dart';
 import 'appearance_profiles_codec.dart';
 
-/// ============================================================================
-/// APPEARANCE PROFILES SERVICE
-/// ============================================================================
-///
-/// Service d'import/export des profils d'apparence globaux de l'application.
-///
-/// IMPORTANT
-/// ---------------------------------------------------------------------------
-/// Ce service appartient à l'application example.
-///
-/// Il ne doit PAS être déplacé dans le package Universal Glass, car :
-///
-///   AppearanceProfiles
-///   AppearanceSettings
-///
-/// appartiennent au projet example.
-///
-/// Le package Universal Glass possède déjà son propre :
-///
-///   GlassAppearanceService
-///
-/// qui travaille exclusivement avec [GlassThemeState].
-///
-/// Ce service-ci travaille avec :
-///
-///   AppearanceProfiles
-///   +
-///   AppThemeMode actif
-///
-/// ---------------------------------------------------------------------------
-/// PROFILS EXPORTÉS
-/// ---------------------------------------------------------------------------
-///
-/// - Aqua
-/// - Classic
-/// - Light
-/// - Dark
-///
-/// Le mode [AppThemeMode.system] n'est jamais considéré comme un profil.
-///
-/// ---------------------------------------------------------------------------
-/// RÉGLAGES NON EXPORTÉS
-/// ---------------------------------------------------------------------------
-///
-/// Les réglages spécifiques aux composants ne font PAS partie de cet export :
-///
-/// - AppBar
-/// - Component
-/// - Input
-/// - Form
-/// - Toast
-/// - Tooltip
-///
-/// Ils restent gérés séparément.
-///
 class AppearanceProfilesService {
   AppearanceProfilesService._();
 
-  // ==========================================================================
-  // FICHIER PAR DÉFAUT
-  // ==========================================================================
-
-  /// Nom du fichier JSON utilisé pour l'import/export des profils.
   static const String defaultFileName =
       'universal_glass_appearance_profiles.json';
 
-  // ==========================================================================
-  // ENCODE
-  // ==========================================================================
+  // ===========================================================================
+  // CODEC
+  // ===========================================================================
 
-  /// Convertit les profils et le mode actif en JSON.
-  ///
-  /// [pretty] permet d'obtenir un JSON indenté et lisible.
   static String encode({
     required AppearanceProfiles profiles,
     required AppThemeMode activeMode,
+    required GlassVisualStyle activeVisual,
     bool pretty = true,
   }) {
     return AppearanceProfilesCodec.encode(
       profiles: profiles,
-      activeMode: _normalizeActiveMode(activeMode),
+      activeMode: activeMode,
+      activeVisual: activeVisual,
       pretty: pretty,
     );
   }
 
-  // ==========================================================================
-  // DECODE
-  // ==========================================================================
-
-  /// Décode un document JSON contenant les quatre profils.
-  ///
-  /// En cas d'erreur, les [fallback] sont retournés.
   static AppearanceProfilesDocument decode({
     required String source,
     required AppearanceProfiles fallback,
-    AppThemeMode fallbackActiveMode = AppThemeMode.aqua,
+    AppThemeMode fallbackActiveMode = AppThemeMode.system,
+    GlassVisualStyle fallbackActiveVisual = GlassVisualStyle.aqua,
   }) {
     return AppearanceProfilesCodec.decode(
       source: source,
       fallback: fallback,
-      fallbackActiveMode: _normalizeActiveMode(
-        fallbackActiveMode,
-      ),
+      fallbackActiveMode: fallbackActiveMode,
+      fallbackActiveVisual: fallbackActiveVisual,
     );
   }
 
-  // ==========================================================================
-  // IMPORT DEPUIS LA PLATEFORME
-  // ==========================================================================
+  // ===========================================================================
+  // FILE PICKER — IMPORT
+  // ===========================================================================
 
-  /// Ouvre le sélecteur de fichier de la plateforme et importe les profils.
+  /// Importe le contenu d'un fichier JSON.
   ///
-  /// Retourne `null` si :
-  /// - l'utilisateur annule ;
-  /// - aucun fichier n'est sélectionné ;
-  /// - le fichier est vide ;
-  /// - le fichier est invalide.
+  /// Le résultat permet de distinguer explicitement :
   ///
-  /// Le décodage final doit être effectué par [decode].
-  static Future<String?> importJson() async {
-    final String? jsonString = await importJsonFromPlatform();
+  /// - [AppearanceOperationStatus.success]
+  /// - [AppearanceOperationStatus.cancelled]
+  /// - [AppearanceOperationStatus.error]
+  ///
+  /// En cas de succès, [AppearanceOperationResult.data] contient le JSON.
+  static Future<AppearanceOperationResult<String>> importJson() async {
+    try {
+      final FilePickerResult? result = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+        withData: true,
+      );
 
-    if (jsonString == null) {
-      return null;
+      if (result == null || result.files.isEmpty) {
+        return const AppearanceOperationResult<String>.cancelled(
+          message: 'Importation annulée.',
+        );
+      }
+
+      final PlatformFile file = result.files.first;
+
+      // -----------------------------------------------------------------------
+      // WEB / MEMORY
+      // -----------------------------------------------------------------------
+
+      if (file.bytes != null) {
+        final String json = utf8.decode(file.bytes!);
+
+        if (json.trim().isEmpty) {
+          return const AppearanceOperationResult<String>.error(
+            message: 'Le fichier sélectionné est vide.',
+          );
+        }
+
+        return AppearanceOperationResult<String>.success(
+          data: json,
+          message: 'Fichier importé avec succès.',
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // FILE SYSTEM
+      // -----------------------------------------------------------------------
+
+      if (file.path != null) {
+        final String json = await File(file.path!).readAsString();
+
+        if (json.trim().isEmpty) {
+          return const AppearanceOperationResult<String>.error(
+            message: 'Le fichier sélectionné est vide.',
+          );
+        }
+
+        return AppearanceOperationResult<String>.success(
+          data: json,
+          message: 'Fichier importé avec succès.',
+        );
+      }
+
+      return const AppearanceOperationResult<String>.error(
+        message: 'Impossible de lire le fichier sélectionné.',
+      );
+    } on FormatException catch (error, stackTrace) {
+      debugPrint('importJson FORMAT ERROR: $error');
+
+      return AppearanceOperationResult<String>.error(
+        message: 'Le fichier sélectionné contient des données invalides.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    } catch (error, stackTrace) {
+      debugPrint('importJson ERROR: $error');
+
+      return AppearanceOperationResult<String>.error(
+        message: 'Impossible d’importer le fichier.',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
-
-    if (jsonString.trim().isEmpty) {
-      return null;
-    }
-
-    return jsonString;
   }
 
-  /// Importe directement les profils depuis un fichier sélectionné.
-  ///
-  /// En cas d'erreur ou d'annulation, les [fallback] sont retournés.
-  static Future<AppearanceProfilesDocument> importProfiles({
-    required AppearanceProfiles fallback,
-    AppThemeMode fallbackActiveMode = AppThemeMode.aqua,
-  }) async {
-    final String? jsonString = await importJson();
+  static Future<AppearanceOperationResult<String>>
+      importJsonFromPlatform() {
+    return importJson();
+  }
 
-    if (jsonString == null) {
-      return AppearanceProfilesDocument(
-        profiles: fallback,
-        activeMode: _normalizeActiveMode(
-          fallbackActiveMode,
-        ),
+  // ===========================================================================
+  // FILE PICKER — EXPORT
+  // ===========================================================================
+
+  /// Exporte un JSON vers le sélecteur de fichiers de la plateforme.
+  ///
+  /// Le résultat permet de distinguer explicitement :
+  ///
+  /// - succès ;
+  /// - annulation ;
+  /// - erreur.
+  ///
+  /// En cas de succès, [AppearanceOperationResult.data] contient :
+  ///
+  /// - le chemin du fichier sur les plateformes concernées ;
+  /// - le nom du fichier sur Web.
+  static Future<AppearanceOperationResult<String>> exportJsonToPlatform({
+    required String jsonString,
+    required String fileName,
+  }) async {
+    try {
+      if (jsonString.trim().isEmpty) {
+        return const AppearanceOperationResult<String>.error(
+          message: 'Impossible d’exporter une configuration vide.',
+        );
+      }
+
+      final Uint8List bytes = Uint8List.fromList(
+        utf8.encode(jsonString),
+      );
+
+      final String normalizedFileName = _normalizeFileName(fileName);
+
+      final String? path = await FilePicker.saveFile(
+        dialogTitle: 'Exporter apparence',
+        fileName: normalizedFileName,
+        bytes: bytes,
+      );
+
+      // -----------------------------------------------------------------------
+      // WEB
+      // -----------------------------------------------------------------------
+      //
+      // Sur Web, saveFile peut retourner null alors que le téléchargement
+      // a bien été déclenché.
+      // -----------------------------------------------------------------------
+
+      if (kIsWeb) {
+        return AppearanceOperationResult<String>.success(
+          data: normalizedFileName,
+          message: 'Configuration exportée avec succès.',
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // ANNULATION
+      // -----------------------------------------------------------------------
+
+      if (path == null || path.trim().isEmpty) {
+        return const AppearanceOperationResult<String>.cancelled(
+          message: 'Exportation annulée.',
+        );
+      }
+
+      // -----------------------------------------------------------------------
+      // SUCCÈS
+      // -----------------------------------------------------------------------
+
+      return AppearanceOperationResult<String>.success(
+        data: path,
+        message: 'Configuration exportée avec succès.',
+      );
+    } catch (error, stackTrace) {
+      debugPrint('exportJsonToPlatform ERROR: $error');
+
+      return AppearanceOperationResult<String>.error(
+        message: 'Impossible d’exporter la configuration.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  // ===========================================================================
+  // LOCAL FILE
+  // ===========================================================================
+
+  static Future<String?> saveJsonToLocalFile({
+    required String jsonString,
+    required String fileName,
+  }) async {
+    final Directory directory =
+        await getApplicationDocumentsDirectory();
+
+    final File file = File(
+      '${directory.path}/${_normalizeFileName(fileName)}',
+    );
+
+    await file.writeAsString(jsonString);
+
+    return file.path;
+  }
+
+  static Future<String?> readLocalJsonFile({
+    required String fileName,
+  }) async {
+    final Directory directory =
+        await getApplicationDocumentsDirectory();
+
+    final File file = File(
+      '${directory.path}/${_normalizeFileName(fileName)}',
+    );
+
+    if (!await file.exists()) {
+      return null;
+    }
+
+    return file.readAsString();
+  }
+
+  static Future<void> deleteLocalJsonFile({
+    required String fileName,
+  }) async {
+    final Directory directory =
+        await getApplicationDocumentsDirectory();
+
+    final File file = File(
+      '${directory.path}/${_normalizeFileName(fileName)}',
+    );
+
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
+
+  static Future<DateTime?> localJsonLastModified({
+    required String fileName,
+  }) async {
+    final Directory directory =
+        await getApplicationDocumentsDirectory();
+
+    final File file = File(
+      '${directory.path}/${_normalizeFileName(fileName)}',
+    );
+
+    if (!await file.exists()) {
+      return null;
+    }
+
+    return file.lastModified();
+  }
+
+  // ===========================================================================
+  // PROFILES IMPORT
+  // ===========================================================================
+
+  /// Importe directement un document d'apparence.
+  ///
+  /// Contrairement à l'ancienne version, l'annulation n'est plus transformée
+  /// silencieusement en fallback.
+  static Future<AppearanceOperationResult<AppearanceProfilesDocument>>
+      importProfiles({
+    required AppearanceProfiles fallback,
+    AppThemeMode fallbackActiveMode = AppThemeMode.system,
+    GlassVisualStyle fallbackActiveVisual = GlassVisualStyle.aqua,
+  }) async {
+    final AppearanceOperationResult<String> fileResult =
+        await importJson();
+
+    // -------------------------------------------------------------------------
+    // ANNULATION
+    // -------------------------------------------------------------------------
+
+    if (fileResult.isCancelled) {
+      return AppearanceOperationResult<AppearanceProfilesDocument>.cancelled(
+        message: fileResult.message ?? 'Importation annulée.',
       );
     }
 
-    return decode(
-      source: jsonString,
-      fallback: fallback,
-      fallbackActiveMode: fallbackActiveMode,
-    );
+    // -------------------------------------------------------------------------
+    // ERREUR DE LECTURE
+    // -------------------------------------------------------------------------
+
+    if (fileResult.isError) {
+      return AppearanceOperationResult<AppearanceProfilesDocument>.error(
+        message: fileResult.message ?? 'Impossible d’importer le fichier.',
+        error: fileResult.error,
+        stackTrace: fileResult.stackTrace,
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // VALIDATION / DÉCODAGE
+    // -------------------------------------------------------------------------
+
+    final String? jsonString = fileResult.data;
+
+    if (jsonString == null || jsonString.trim().isEmpty) {
+      return const AppearanceOperationResult<AppearanceProfilesDocument>.error(
+        message: 'Le fichier importé est vide.',
+      );
+    }
+
+    try {
+      final AppearanceProfilesDocument document = decode(
+        source: jsonString,
+        fallback: fallback,
+        fallbackActiveMode: fallbackActiveMode,
+        fallbackActiveVisual: fallbackActiveVisual,
+      );
+
+      return AppearanceOperationResult<AppearanceProfilesDocument>.success(
+        data: document,
+        message: 'Configuration importée avec succès.',
+      );
+    } catch (error, stackTrace) {
+      debugPrint('importProfiles DECODE ERROR: $error');
+
+      return AppearanceOperationResult<AppearanceProfilesDocument>.error(
+        message: 'Le fichier ne contient pas une configuration valide.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
-  // ==========================================================================
-  // EXPORT VERS LA PLATEFORME
-  // ==========================================================================
+  // ===========================================================================
+  // PROFILES EXPORT
+  // ===========================================================================
 
-  /// Exporte les profils vers la plateforme.
-  ///
-  /// Retourne le chemin ou l'identifiant retourné par la plateforme,
-  /// selon la plateforme utilisée.
-  static Future<String?> exportProfiles({
+  static Future<AppearanceOperationResult<String>> exportProfiles({
     required AppearanceProfiles profiles,
     required AppThemeMode activeMode,
+    required GlassVisualStyle activeVisual,
     String? fileName,
     bool pretty = true,
   }) async {
-    final String jsonString = encode(
-      profiles: profiles,
-      activeMode: activeMode,
-      pretty: pretty,
-    );
+    try {
+      final String jsonString = encode(
+        profiles: profiles,
+        activeMode: activeMode,
+        activeVisual: activeVisual,
+        pretty: pretty,
+      );
 
-    return exportJsonToPlatform(
-      jsonString: jsonString,
-      fileName: _normalizeFileName(fileName),
-    );
+      return await exportJsonToPlatform(
+        jsonString: jsonString,
+        fileName: _normalizeFileName(fileName),
+      );
+    } catch (error, stackTrace) {
+      debugPrint('exportProfiles ERROR: $error');
+
+      return AppearanceOperationResult<String>.error(
+        message: 'Impossible de préparer l’exportation.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
-  // ==========================================================================
-  // SAUVEGARDE LOCALE
-  // ==========================================================================
+  // ===========================================================================
+  // LOCAL PROFILES
+  // ===========================================================================
 
-  /// Sauvegarde les profils dans le fichier local de l'application.
-  ///
-  /// Cette méthode est utile pour une sauvegarde automatique ou une
-  /// persistance secondaire indépendante de SharedPreferences.
   static Future<String?> saveLocal({
     required AppearanceProfiles profiles,
     required AppThemeMode activeMode,
+    required GlassVisualStyle activeVisual,
     String? fileName,
     bool pretty = true,
   }) async {
     final String jsonString = encode(
       profiles: profiles,
       activeMode: activeMode,
+      activeVisual: activeVisual,
       pretty: pretty,
     );
 
@@ -215,38 +427,24 @@ class AppearanceProfilesService {
     );
   }
 
-  // ==========================================================================
-  // LECTURE LOCALE
-  // ==========================================================================
-
-  /// Lit les profils depuis le fichier local.
-  ///
-  /// Retourne `null` si le fichier n'existe pas, est vide ou invalide.
   static Future<String?> readLocalJson({
     String? fileName,
   }) async {
-    final String? jsonString = await readLocalJsonFile(
+    final String? source = await readLocalJsonFile(
       fileName: _normalizeFileName(fileName),
     );
 
-    if (jsonString == null) {
+    if (source == null || source.trim().isEmpty) {
       return null;
     }
 
-    if (jsonString.trim().isEmpty) {
-      return null;
-    }
-
-    return jsonString;
+    return source;
   }
 
-  /// Lit et décode directement les profils locaux.
-  ///
-  /// Les [fallback] permettent de conserver un état valide si le fichier
-  /// local est absent ou corrompu.
   static Future<AppearanceProfilesDocument> readLocal({
     required AppearanceProfiles fallback,
-    AppThemeMode fallbackActiveMode = AppThemeMode.aqua,
+    AppThemeMode fallbackActiveMode = AppThemeMode.system,
+    GlassVisualStyle fallbackActiveVisual = GlassVisualStyle.aqua,
     String? fileName,
   }) async {
     final String? jsonString = await readLocalJson(
@@ -256,9 +454,8 @@ class AppearanceProfilesService {
     if (jsonString == null) {
       return AppearanceProfilesDocument(
         profiles: fallback,
-        activeMode: _normalizeActiveMode(
-          fallbackActiveMode,
-        ),
+        activeMode: fallbackActiveMode,
+        activeVisual: fallbackActiveVisual,
       );
     }
 
@@ -266,14 +463,10 @@ class AppearanceProfilesService {
       source: jsonString,
       fallback: fallback,
       fallbackActiveMode: fallbackActiveMode,
+      fallbackActiveVisual: fallbackActiveVisual,
     );
   }
 
-  // ==========================================================================
-  // SUPPRESSION DU FICHIER LOCAL
-  // ==========================================================================
-
-  /// Supprime la sauvegarde locale des profils.
   static Future<void> deleteLocal({
     String? fileName,
   }) {
@@ -282,14 +475,6 @@ class AppearanceProfilesService {
     );
   }
 
-  // ==========================================================================
-  // DATE DE MODIFICATION
-  // ==========================================================================
-
-  /// Retourne la date de dernière modification du fichier local.
-  ///
-  /// Retourne `null` si le fichier n'existe pas ou si la plateforme
-  /// ne fournit pas cette information.
   static Future<DateTime?> localLastModified({
     String? fileName,
   }) {
@@ -298,59 +483,65 @@ class AppearanceProfilesService {
     );
   }
 
-  // ==========================================================================
-  // UTILITAIRE : SAUVEGARDE + EXPORT
-  // ==========================================================================
+  // ===========================================================================
+  // SAVE + EXPORT
+  // ===========================================================================
 
-  /// Sauvegarde localement puis exporte les profils.
+  /// Sauvegarde localement puis exporte vers la plateforme.
   ///
-  /// Cette méthode peut être utilisée lorsque l'application souhaite :
+  /// Si la sauvegarde locale réussit mais que l'utilisateur annule ensuite
+  /// l'export, le résultat final est [cancelled].
   ///
-  /// 1. conserver une copie locale ;
-  /// 2. puis permettre à l'utilisateur d'exporter le même document.
-  ///
-  /// Le résultat correspond au résultat de l'export plateforme.
-  static Future<String?> saveAndExport({
+  /// Une erreur d'export est retournée comme [error].
+  static Future<AppearanceOperationResult<String>> saveAndExport({
     required AppearanceProfiles profiles,
     required AppThemeMode activeMode,
+    required GlassVisualStyle activeVisual,
     String? fileName,
     bool pretty = true,
   }) async {
-    final String normalizedFileName =
-        _normalizeFileName(fileName);
+    try {
+      final String normalizedFileName =
+          _normalizeFileName(fileName);
 
-    final String jsonString = encode(
-      profiles: profiles,
-      activeMode: activeMode,
-      pretty: pretty,
-    );
+      final String jsonString = encode(
+        profiles: profiles,
+        activeMode: activeMode,
+        activeVisual: activeVisual,
+        pretty: pretty,
+      );
 
-    await saveJsonToLocalFile(
-      jsonString: jsonString,
-      fileName: normalizedFileName,
-    );
+      await saveJsonToLocalFile(
+        jsonString: jsonString,
+        fileName: normalizedFileName,
+      );
 
-    return exportJsonToPlatform(
-      jsonString: jsonString,
-      fileName: normalizedFileName,
-    );
+      return exportJsonToPlatform(
+        jsonString: jsonString,
+        fileName: normalizedFileName,
+      );
+    } catch (error, stackTrace) {
+      debugPrint('saveAndExport ERROR: $error');
+
+      return AppearanceOperationResult<String>.error(
+        message: 'Impossible de sauvegarder la configuration.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
-  // ==========================================================================
+  // ===========================================================================
   // VALIDATION
-  // ==========================================================================
+  // ===========================================================================
 
-  /// Vérifie si une chaîne contient un document de profils valide.
-  ///
-  /// Cette méthode ne modifie aucun profil.
   static bool isValidJson(String source) {
     if (source.trim().isEmpty) {
       return false;
     }
 
     try {
-      final AppearanceProfilesDocument document =
-          AppearanceProfilesCodec.decode(
+      AppearanceProfilesCodec.decode(
         source: source,
         fallback: const AppearanceProfiles(
           aqua: AppearanceSettings(),
@@ -360,39 +551,17 @@ class AppearanceProfilesService {
         ),
       );
 
-      // ignore: unnecessary_null_comparison
-      return document.profiles.aqua != null;
+      return true;
     } catch (_) {
       return false;
     }
   }
 
-  // ==========================================================================
-  // NORMALISATION DU MODE ACTIF
-  // ==========================================================================
+  // ===========================================================================
+  // HELPERS
+  // ===========================================================================
 
-  /// Le mode système n'est pas un profil personnalisable.
-  ///
-  /// Il est donc converti en Aqua lorsqu'il doit être stocké dans le
-  /// document des profils.
-  static AppThemeMode _normalizeActiveMode(
-    AppThemeMode mode,
-  ) {
-    if (mode == AppThemeMode.system) {
-      return AppThemeMode.aqua;
-    }
-
-    return mode;
-  }
-
-  // ==========================================================================
-  // NORMALISATION DU NOM DE FICHIER
-  // ==========================================================================
-
-  /// Garantit l'extension `.json`.
-  static String _normalizeFileName(
-    String? fileName,
-  ) {
+  static String _normalizeFileName(String? fileName) {
     final String value =
         fileName?.trim().isNotEmpty == true
             ? fileName!.trim()

@@ -1,454 +1,277 @@
 import 'package:flutter/material.dart';
 
-import 'package:universal_glass/components/surface/glass_surface_container.dart';
 import 'package:universal_glass/core/layout/glass_layout_context.dart';
 import 'package:universal_glass/core/layout/glass_layout_scope.dart';
 import 'package:universal_glass/enums/glass_enums.dart';
-import 'package:universal_glass/theme/glass_effects.dart';
 
-/// Toast Glass réutilisable.
+import 'glass_toast.dart';
+import 'glass_toast_action.dart';
+import 'glass_toast_controller.dart';
+import 'glass_toast_entry.dart';
+import 'glass_toast_manager.dart';
+import 'glass_toast_visuals.dart';
+
+/// API publique des Toasts Universal Glass.
 ///
-/// Le composant utilise [GlassLayoutContext] comme source de vérité
-/// pour les couleurs, les effets et les paramètres visuels globaux.
+/// Cette classe est responsable de :
 ///
-/// Les couleurs spécifiques au type du Toast
-/// (success, error, warning, info) restent propres au Toast.
-///
-/// Aucun BackdropFilter n'est créé directement ici.
+/// - récupérer le [GlassLayoutContext] actif ;
+/// - créer l'entrée interne du Toast ;
+/// - déléguer la gestion de la file au [GlassToastManager] ;
+/// - insérer le Toast dans l'[Overlay] lorsqu'un emplacement est disponible ;
+/// - retirer l'[OverlayEntry] lorsque le Toast est fermé ;
+/// - promouvoir automatiquement les Toasts en attente.
 class UniversalGlassToast {
-  static void show(
+  const UniversalGlassToast._();
+
+  // ===========================================================================
+  // MANAGER
+  // ===========================================================================
+
+  /// Gestionnaire global des Toasts.
+  ///
+  /// Par défaut, trois Toasts peuvent être visibles simultanément.
+  static final GlassToastManager _manager =
+      GlassToastManager(
+    maxVisible: 3,
+  );
+
+  /// Nombre de Toasts actuellement visibles.
+  static int get visibleCount => _manager.visibleCount;
+
+  /// Nombre de Toasts actuellement en attente.
+  static int get queuedCount => _manager.queuedCount;
+
+  /// Affiche un Toast Glass.
+  ///
+  /// Si le nombre maximal de Toasts visibles est atteint, le Toast
+  /// est automatiquement placé dans la file d'attente.
+  ///
+  /// [persistent] empêche la fermeture automatique du Toast.
+  /// Le Toast devra alors être fermé manuellement avec :
+  ///
+  /// ```dart
+  /// controller.dismiss();
+  /// ```
+  ///
+  /// ou :
+  ///
+  /// ```dart
+  /// UniversalGlassToast.dismiss(controller.id);
+  /// ```
+  ///
+  /// ou avec le bouton de fermeture si [showCloseButton] est activé.
+  ///
+  /// [showIcon] permet de masquer l'icône de statut tout en
+  /// conservant le reste de l'identité visuelle du Toast.
+  ///
+  /// [action] permet d'afficher une action optionnelle sous
+  /// le contenu principal du Toast.
+  ///
+  /// Exemple :
+  ///
+  /// ```dart
+  /// final controller = UniversalGlassToast.show(
+  ///   context,
+  ///   title: 'Document supprimé',
+  ///   message: 'Le document a été placé dans la corbeille.',
+  ///   type: GlassToastType.success,
+  ///   showIcon: false,
+  ///   action: GlassToastAction(
+  ///     label: 'ANNULER',
+  ///     onPressed: () {
+  ///       debugPrint('Restauration du document');
+  ///     },
+  ///   ),
+  /// );
+  /// ```
+  ///
+  /// [onDismiss] est appelé une seule fois après l'animation
+  /// de fermeture du Toast.
+  static GlassToastController show(
     BuildContext context, {
     required String message,
     String? title,
     GlassToastType type = GlassToastType.info,
     GlassToastPosition position = GlassToastPosition.topCenter,
-    GlassStyle? style, // <- nullable
+    GlassStyle? style,
     Color? backgroundColor,
     Duration duration = const Duration(seconds: 3),
-    GlassLayoutContext? layoutOverride, // <- AJOUT POUR OVERLAY
+    double backgroundOpacity = 0.90,
+    double? width,
+    double maxWidth = 420.0,
+    bool showIcon = true,
+    bool showCloseButton = false,
+    bool showProgress = false,
+    bool persistent = false,
+    GlassToastAction? action,
+    VoidCallback? onTap,
+    VoidCallback? onDismiss,
+    GlassLayoutContext? layoutOverride,
   }) {
-    final OverlayState overlayState = Overlay.of(context);
-    final GlassLayoutContext glass = layoutOverride ?? GlassLayoutScope.of(context); // <- FIX
+    // =========================================================================
+    // LAYOUT
+    // =========================================================================
 
-    late OverlayEntry overlayEntry;
+    final GlassLayoutContext glass =
+        layoutOverride ?? GlassLayoutScope.of(context);
+
+    // =========================================================================
+    // OVERLAY
+    // =========================================================================
+
+    final OverlayState overlayState = Overlay.of(context);
+
+    // =========================================================================
+    // CONTROLLER
+    // =========================================================================
+
+    final String id = _manager.generateId();
+
+    final GlassToastController controller =
+        GlassToastController(
+      id: id,
+    );
+
+    // =========================================================================
+    // ENTRY
+    // =========================================================================
+
+    final GlassToastEntry entry = GlassToastEntry(
+      glass: glass,
+      overlayState: overlayState,
+      title: title,
+      message: message,
+      type: type,
+      position: position,
+      style: style,
+      backgroundColor: backgroundColor,
+      duration: duration,
+      backgroundOpacity: backgroundOpacity,
+      width: width,
+      maxWidth: maxWidth,
+      showIcon: showIcon,
+      showCloseButton: showCloseButton,
+      showProgress: showProgress,
+      persistent: persistent,
+      action: action,
+      onTap: onTap,
+      onDismiss: onDismiss,
+      controller: controller,
+    );
+
+    // =========================================================================
+    // MANAGER
+    // =========================================================================
+
+    _manager.add(
+      entry,
+      showEntry: _showEntry,
+    );
+
+    return controller;
+  }
+
+  // ===========================================================================
+  // DISMISS
+  // ===========================================================================
+
+  /// Ferme un Toast à partir de son identifiant.
+  ///
+  /// Retourne `true` lorsqu'un Toast correspondant existe,
+  /// qu'il soit visible ou encore dans la file d'attente.
+  ///
+  /// Exemple :
+  ///
+  /// ```dart
+  /// final controller = UniversalGlassToast.show(
+  ///   context,
+  ///   message: 'Traitement en cours...',
+  ///   persistent: true,
+  /// );
+  ///
+  /// UniversalGlassToast.dismiss(controller.id);
+  /// ```
+  static bool dismiss(String id) {
+    return _manager.dismiss(id);
+  }
+
+  /// Ferme tous les Toasts visibles et supprime ceux encore en attente.
+  ///
+  /// Les Toasts visibles conservent leur animation normale de fermeture.
+  static void dismissAll() {
+    _manager.dismissAll();
+  }
+
+  // ===========================================================================
+  // INTERNAL OVERLAY
+  // ===========================================================================
+
+  /// Affiche une entrée gérée par le manager.
+  ///
+  /// Cette méthode est appelée aussi bien pour un Toast immédiat
+  /// que pour un Toast provenant de la file d'attente.
+  static void _showEntry(
+    GlassToastEntry entry,
+  ) {
+    final GlassToastVisuals visuals =
+        GlassToastVisuals.resolve(
+      type: entry.type,
+      glass: entry.glass,
+      style: entry.style,
+      backgroundColor: entry.backgroundColor,
+    );
+
+    late final OverlayEntry overlayEntry;
 
     overlayEntry = OverlayEntry(
-      builder: (BuildContext overlayContext) {
-        final _ToastVisuals visuals = _resolveVisuals(
-          type: type,
-          glass: glass,
-          customBackgroundColor: backgroundColor,
-          requestedStyle: style ?? GlassStyle.solidAqua, // <- default
-        );
-
-        return _GlassToastWidget(
-          glass: glass,
-          title: title,
-          message: message,
+      builder: (BuildContext _) {
+        return GlassToast(
+          glass: entry.glass,
+          title: entry.title,
+          message: entry.message,
           icon: visuals.icon,
           statusColor: visuals.statusColor,
-          duration: duration,
-          position: position,
+          duration: entry.duration,
+          position: entry.position,
           style: visuals.style,
           backgroundColor: visuals.backgroundColor,
-          onDismiss: () {
+          backgroundOpacity: entry.backgroundOpacity,
+          width: entry.width,
+          maxWidth: entry.maxWidth,
+          showIcon: entry.showIcon,
+          showCloseButton: entry.showCloseButton,
+          showProgress: entry.showProgress,
+          persistent: entry.persistent,
+          action: entry.action,
+          onTap: entry.onTap,
+          onDismiss: entry.onDismiss,
+          controller: entry.controller,
+          onOverlayDismiss: () {
+            // -----------------------------------------------------------------
+            // OVERLAY
+            // -----------------------------------------------------------------
+
             if (overlayEntry.mounted) {
               overlayEntry.remove();
             }
+
+            // -----------------------------------------------------------------
+            // MANAGER
+            // -----------------------------------------------------------------
+            //
+            // Une fois l'OverlayEntry retirée, le manager libère le slot
+            // et affiche automatiquement le prochain Toast en attente.
+
+            _manager.handleDismissed(
+              entry.id,
+              showEntry: _showEntry,
+            );
           },
         );
       },
     );
 
-    overlayState.insert(overlayEntry);
-  }
-
-
-  /// Résout toutes les propriétés visuelles spécifiques
-  /// au type du Toast.
-  ///
-  /// La couleur active du thème est obtenue depuis
-  /// [GlassLayoutContext] et non recalculée ici.
-  static _ToastVisuals _resolveVisuals({
-    required GlassToastType type,
-    required GlassLayoutContext glass,
-    required Color? customBackgroundColor,
-    required GlassStyle requestedStyle,
-  }) {
-    // ------------------------------------------------------------------------
-    // COULEUR ACTIVE DU THÈME
-    // ------------------------------------------------------------------------
-    //
-    // glass.focusColor centralise déjà Aqua / Classic.
-    //
-    final Color accent = glass.focusColor;
-
-    // ------------------------------------------------------------------------
-    // COULEURS PAR TYPE
-    // ------------------------------------------------------------------------
-
-    switch (type) {
-      case GlassToastType.success:
-        return _ToastVisuals(
-          icon: Icons.check_circle_outline_rounded,
-          statusColor: const Color(0xFF69F0AE),
-          style: customBackgroundColor != null
-              ? GlassStyle.solidClassic
-              : GlassStyle.transparentGreen,
-          backgroundColor:
-              customBackgroundColor ??
-              const Color(0xFF69F0AE).withValues(alpha: 0.15),
-        );
-
-      case GlassToastType.error:
-        return _ToastVisuals(
-          icon: Icons.error_outline_rounded,
-          statusColor: Colors.redAccent,
-          style: customBackgroundColor != null
-              ? GlassStyle.solidClassic
-              : GlassStyle.transparentRed,
-          backgroundColor:
-              customBackgroundColor ??
-              Colors.redAccent.withValues(alpha: 0.15),
-        );
-
-      case GlassToastType.warning:
-        return _ToastVisuals(
-          icon: Icons.warning_amber_rounded,
-          statusColor: Colors.amberAccent,
-          style: customBackgroundColor != null
-              ? GlassStyle.solidClassic
-              : requestedStyle,
-          backgroundColor:
-              customBackgroundColor ??
-              Colors.amberAccent.withValues(alpha: 0.15),
-        );
-
-      case GlassToastType.info:
-        return _ToastVisuals(
-          icon: Icons.info_outline_rounded,
-          statusColor: accent,
-          style: customBackgroundColor != null
-              ? GlassStyle.solidClassic
-              : requestedStyle,
-          backgroundColor:
-              customBackgroundColor ??
-              accent.withValues(alpha: 0.15),
-        );
-    }
-  }
-}
-
-/// Résolution interne des propriétés visuelles du Toast.
-class _ToastVisuals {
-  final IconData icon;
-  final Color statusColor;
-  final GlassStyle style;
-  final Color backgroundColor;
-
-  const _ToastVisuals({
-    required this.icon,
-    required this.statusColor,
-    required this.style,
-    required this.backgroundColor,
-  });
-}
-
-class _GlassToastWidget extends StatefulWidget {
-  final GlassLayoutContext glass;
-
-  final String? title;
-  final String message;
-
-  final IconData icon;
-  final Color statusColor;
-
-  final Duration duration;
-  final GlassToastPosition position;
-
-  final GlassStyle style;
-  final Color backgroundColor;
-
-  final VoidCallback onDismiss;
-
-  const _GlassToastWidget({
-    required this.glass,
-    this.title,
-    required this.message,
-    required this.icon,
-    required this.statusColor,
-    required this.duration,
-    required this.position,
-    required this.style,
-    required this.backgroundColor,
-    required this.onDismiss,
-  });
-
-  @override
-  State<_GlassToastWidget> createState() =>
-      _GlassToastWidgetState();
-}
-
-class _GlassToastWidgetState extends State<_GlassToastWidget>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _fadeController;
-
-  late final Animation<double> _opacityAnimation;
-
-  late final Animation<Offset> _slideAnimation;
-
-  bool _dismissed = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _fadeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-
-    _opacityAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(
-      CurvedAnimation(
-        parent: _fadeController,
-        curve: Curves.easeInOut,
-      ),
-    );
-
-    final Offset beginOffset = switch (widget.position) {
-      GlassToastPosition.topCenter =>
-        const Offset(0.0, -0.3),
-      GlassToastPosition.bottomCenter =>
-        const Offset(0.0, 0.3),
-      GlassToastPosition.center =>
-        const Offset(0.0, 0.1),
-    };
-
-    _slideAnimation = Tween<Offset>(
-      begin: beginOffset,
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _fadeController,
-        curve: Curves.easeOutCubic,
-      ),
-    );
-
-    _fadeController.forward();
-
-    Future.delayed(
-      widget.duration,
-      _dismiss,
-    );
-  }
-
-  Future<void> _dismiss() async {
-    if (!mounted || _dismissed) {
-      return;
-    }
-
-    _dismissed = true;
-
-    await _fadeController.reverse();
-
-    if (!mounted) {
-      return;
-    }
-
-    widget.onDismiss();
-  }
-
-  @override
-  void dispose() {
-    _fadeController.dispose();
-    super.dispose();
-  }
-
-  Alignment _getAlignment() {
-    return switch (widget.position) {
-      GlassToastPosition.topCenter =>
-        Alignment.topCenter,
-      GlassToastPosition.bottomCenter =>
-        Alignment.bottomCenter,
-      GlassToastPosition.center =>
-        Alignment.center,
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final GlassLayoutContext glass = widget.glass;
-
-    final double screenWidth =
-        MediaQuery.sizeOf(context).width;
-
-    final bool isMobile =
-        screenWidth < 600.0;
-
-    // ------------------------------------------------------------------------
-    // EFFETS GLASS
-    // ------------------------------------------------------------------------
-    //
-    // Les effets globaux restent issus du GlassLayoutContext.
-    //
-    // On renforce légèrement la lisibilité du Toast
-    // sans recréer la logique Glass.
-    //
-    final GlassEffects toastEffects =
-        glass.effects.copyWith(
-      surfaceOpacity:
-          widget.backgroundColor.a,
-      borderRadius: 16.0,
-    );
-
-    return SafeArea(
-      child: Align(
-        alignment: _getAlignment(),
-        child: SlideTransition(
-          position: _slideAnimation,
-          child: FadeTransition(
-            opacity: _opacityAnimation,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal:
-                    isMobile ? 16.0 : 32.0,
-                vertical:
-                    widget.position ==
-                            GlassToastPosition
-                                .bottomCenter
-                        ? 40.0
-                        : 20.0,
-              ),
-              child: Material(
-                type: MaterialType.transparency,
-                child: ConstrainedBox(
-                  constraints:
-                      const BoxConstraints(
-                    maxWidth: 420.0,
-                  ),
-                  child:
-                      GlassSurfaceContainer(
-                    role: GlassSurfaceRole.card,
-                    style: widget.style,
-                    effects: toastEffects,
-                    backgroundColor:
-                        widget.backgroundColor,
-                    backgroundOpacity: 0.90,
-                    borderRadius:
-                        BorderRadius.circular(
-                      16.0,
-                    ),
-                    padding:
-                        const EdgeInsets.all(
-                      14.0,
-                    ),
-                    liftOnHover: false,
-                    child: Row(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.center,
-                      children: [
-                        // ----------------------------------------------------
-                        // ICÔNE
-                        // ----------------------------------------------------
-
-                        Container(
-                          decoration:
-                              BoxDecoration(
-                            shape:
-                                BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: widget
-                                    .statusColor
-                                    .withValues(
-                                  alpha: 0.40,
-                                ),
-                                blurRadius: 12.0,
-                                spreadRadius: 1.0,
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            widget.icon,
-                            color:
-                                widget.statusColor,
-                            size: 22.0,
-                          ),
-                        ),
-
-                        const SizedBox(
-                          width: 12.0,
-                        ),
-
-                        // ----------------------------------------------------
-                        // TEXTE
-                        // ----------------------------------------------------
-
-                        Expanded(
-                          child: Column(
-                            mainAxisSize:
-                                MainAxisSize.min,
-                            crossAxisAlignment:
-                                CrossAxisAlignment
-                                    .start,
-                            children: [
-                              if (widget.title !=
-                                  null)
-                                Padding(
-                                  padding:
-                                      const EdgeInsets
-                                          .only(
-                                    bottom: 2.0,
-                                  ),
-                                  child: Text(
-                                    widget.title!,
-                                    maxLines: 1,
-                                    overflow:
-                                        TextOverflow
-                                            .ellipsis,
-                                    style:
-                                        TextStyle(
-                                      color: glass
-                                          .palette
-                                          .textPrimary,
-                                      fontSize: 13.0,
-                                      fontWeight:
-                                          FontWeight
-                                              .bold,
-                                    ),
-                                  ),
-                                ),
-                              Text(
-                                widget.message,
-                                maxLines: 4,
-                                overflow:
-                                    TextOverflow
-                                        .ellipsis,
-                                style: TextStyle(
-                                  color: glass
-                                      .palette
-                                      .textSecondary
-                                      .withValues(
-                                    alpha: 0.90,
-                                  ),
-                                  fontSize: 12.0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    entry.overlayState.insert(overlayEntry);
   }
 }

@@ -53,14 +53,16 @@ class UniversalGlassNameInput extends StatefulWidget {
   });
 
   @override
-  State<UniversalGlassNameInput> createState() => _UniversalGlassNameInputState();
+  State<UniversalGlassNameInput> createState() =>
+      _UniversalGlassNameInputState();
 }
 
 class _UniversalGlassNameInputState extends State<UniversalGlassNameInput> {
   late final TextEditingController _internalController;
   late final FocusNode _internalFocusNode;
-  TextEditingController get _controller => widget.controller?? _internalController;
-  FocusNode get _focusNode => widget.focusNode?? _internalFocusNode;
+  TextEditingController get _controller =>
+      widget.controller ?? _internalController;
+  FocusNode get _focusNode => widget.focusNode ?? _internalFocusNode;
   bool _hasFocus = false;
   String? _errorText;
 
@@ -71,14 +73,17 @@ class _UniversalGlassNameInputState extends State<UniversalGlassNameInput> {
     _internalFocusNode = FocusNode();
     _focusNode.addListener(_handleFocusChanged);
     if (widget.autofocus) {
-      WidgetsBinding.instance.addPostFrameCallback((_) { if (!mounted) return; _focusNode.requestFocus(); });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _focusNode.requestFocus();
+      });
     }
   }
 
   @override
   void didUpdateWidget(covariant UniversalGlassNameInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.focusNode!= widget.focusNode) {
+    if (oldWidget.focusNode != widget.focusNode) {
       oldWidget.focusNode?.removeListener(_handleFocusChanged);
       _focusNode.addListener(_handleFocusChanged);
       _hasFocus = _focusNode.hasFocus;
@@ -95,7 +100,8 @@ class _UniversalGlassNameInputState extends State<UniversalGlassNameInput> {
   void _handleChanged(String value) {
     if (widget.autovalidateMode == AutovalidateMode.always) {
       _validate(value);
-    } else if (widget.autovalidateMode == AutovalidateMode.onUserInteraction && _errorText!= null) {
+    } else if (widget.autovalidateMode == AutovalidateMode.onUserInteraction &&
+        _errorText != null) {
       _validate(value);
     }
     widget.onChanged?.call(value);
@@ -135,7 +141,7 @@ class _UniversalGlassNameInputState extends State<UniversalGlassNameInput> {
   @override
   Widget build(BuildContext context) {
     final GlassInputDecoration decoration = widget.decoration;
-    final bool hasError = _errorText!= null && _errorText!.trim().isNotEmpty;
+    final bool hasError = _errorText != null && _errorText!.trim().isNotEmpty;
 
     // ========================================================================
     // TEXT FIELD
@@ -148,13 +154,31 @@ class _UniversalGlassNameInputState extends State<UniversalGlassNameInput> {
       keyboardType: TextInputType.name,
       textInputAction: widget.textInputAction,
       textCapitalization: TextCapitalization.words,
-      style: TextStyle(color: decoration.effectiveTextColor, fontSize: decoration.fontSize, fontWeight: decoration.fontWeight, letterSpacing: decoration.letterSpacing),
-      cursorColor: hasError? decoration.errorColor : decoration.effectiveFocusColor,
+      style: TextStyle(
+        color: decoration.effectiveTextColor,
+        fontSize: decoration.fontSize,
+        fontWeight: decoration.fontWeight,
+        letterSpacing: decoration.letterSpacing,
+      ),
+      cursorColor: hasError
+          ? decoration.errorColor
+          : decoration.effectiveFocusColor,
       decoration: InputDecoration(
-        isDense: true, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none,
-        disabledBorder: InputBorder.none, errorBorder: InputBorder.none, focusedErrorBorder: InputBorder.none, contentPadding: EdgeInsets.zero,
-        hintText: widget.hintText?? 'Nom complet',
-        hintStyle: TextStyle(color: decoration.effectiveHintColor, fontSize: decoration.fontSize, fontWeight: FontWeight.w400, letterSpacing: decoration.letterSpacing),
+        isDense: true,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        errorBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
+        contentPadding: EdgeInsets.zero,
+        hintText: widget.hintText ?? 'Nom complet',
+        hintStyle: TextStyle(
+          color: decoration.effectiveHintColor,
+          fontSize: decoration.fontSize,
+          fontWeight: FontWeight.w400,
+          letterSpacing: decoration.letterSpacing,
+        ),
         counterText: '',
       ),
       onChanged: _handleChanged,
@@ -166,13 +190,13 @@ class _UniversalGlassNameInputState extends State<UniversalGlassNameInput> {
     // LEADING BUBBLE -> GLASSACTIONICON
     // ========================================================================
     final Widget leadingBubble = GlassActionIcon(
-      icon: widget.leadingChild == null? Icons.person_outline_rounded : null,
+      icon: widget.leadingChild == null ? Icons.person_outline_rounded : null,
       // ignore: sort_child_properties_last
       child: widget.leadingChild,
       enabled: widget.enabled,
       size: 46,
       isActive: _hasFocus || hasError, // rouge si erreur
-      onTap: widget.enabled && !widget.readOnly? _handleLeadingTap : null,
+      onTap: widget.enabled && !widget.readOnly ? _handleLeadingTap : null,
       useTintedIcon: true,
     );
 
@@ -207,12 +231,25 @@ class _UniversalGlassNameInputState extends State<UniversalGlassNameInput> {
           height: widget.height,
           onTap: _handleContainerTap,
           borderRadius: BorderRadius.circular(decoration.safeBorderRadius),
-          padding: EdgeInsets.symmetric(horizontal: decoration.safeHorizontalPadding, vertical: decoration.safeVerticalPadding),
+          padding: EdgeInsets.symmetric(
+            horizontal: decoration.safeHorizontalPadding,
+            vertical: decoration.safeVerticalPadding,
+          ),
           liftOnHover: true,
           child: content,
         ),
         if (hasError)
-          Padding(padding: const EdgeInsets.only(top: 6, left: 12), child: Text(_errorText!, style: TextStyle(color: decoration.errorColor, fontSize: 12, fontWeight: FontWeight.w500))),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 12),
+            child: Text(
+              _errorText!,
+              style: TextStyle(
+                color: decoration.errorColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
       ],
     );
   }

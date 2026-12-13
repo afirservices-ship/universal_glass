@@ -55,11 +55,14 @@ class _WaveBackgroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = accentColor.withValues(alpha: 0.025) // Opacité extrêmement faible pour rester subtil
+      ..color = accentColor
+          .withValues(
+            alpha: 0.025,
+          ) // Opacité extrêmement faible pour rester subtil
       ..style = PaintingStyle.fill;
 
     final path = Path();
-    
+
     // Dessin des motifs répétitifs en pics / vagues (ajustez les coordonnées selon vos besoins)
     double startX = size.width * 0.3;
     double endX = size.width * 0.8;
@@ -96,14 +99,18 @@ class GlassWelcomeDecoration {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          const Color(0xFF161616), // Un noir légèrement plus profond pour faire ressortir les contrastes
-          useAquaStyle 
-            ? const Color(0xFF0A1212) 
-            : const Color(0xFF1A140E), // Un orange foncé adouci
+          const Color(
+            0xFF161616,
+          ), // Un noir légèrement plus profond pour faire ressortir les contrastes
+          useAquaStyle
+              ? const Color(0xFF0A1212)
+              : const Color(0xFF1A140E), // Un orange foncé adouci
         ],
       ),
       border: Border.all(
-        color: accent.withValues(alpha: 0.08), // Bordure adoucie pour coller à l'image
+        color: accent.withValues(
+          alpha: 0.08,
+        ), // Bordure adoucie pour coller à l'image
         width: 1,
       ),
       boxShadow: [

@@ -13,23 +13,18 @@ import 'package:universal_glass_example/home/widgets/glass_preset_preview.dart';
 // ============================================================================
 
 class GlassPresetPickerDemo extends StatefulWidget {
-  const GlassPresetPickerDemo({
-    super.key,
-  });
+  const GlassPresetPickerDemo({super.key});
 
   @override
-  State<GlassPresetPickerDemo> createState() =>
-      _GlassPresetPickerDemoState();
+  State<GlassPresetPickerDemo> createState() => _GlassPresetPickerDemoState();
 }
 
-class _GlassPresetPickerDemoState
-    extends State<GlassPresetPickerDemo> {
+class _GlassPresetPickerDemoState extends State<GlassPresetPickerDemo> {
   // ==========================================================================
   // PRESET SÉLECTIONNÉ
   // ==========================================================================
 
-  GlassStyle _selected =
-      GlassStyle.transparentAqua;
+  GlassStyle _selected = GlassStyle.transparentAqua;
 
   // ==========================================================================
   // PRESETS SIGNATURE
@@ -84,10 +79,8 @@ class _GlassPresetPickerDemoState
 
   @override
   Widget build(BuildContext context) {
-    final Map<String, dynamic> currentPreset =
-        _presets.firstWhere(
-      (Map<String, dynamic> preset) =>
-          preset['style'] == _selected,
+    final Map<String, dynamic> currentPreset = _presets.firstWhere(
+      (Map<String, dynamic> preset) => preset['style'] == _selected,
     );
 
     return GlassScaffold(
@@ -99,46 +92,39 @@ class _GlassPresetPickerDemoState
       maxWidth: 1200.0,
       child: Builder(
         builder: (BuildContext context) {
-          final GlassLayoutContext glass =
-              GlassLayoutScope.of(context);
+          final GlassLayoutContext glass = GlassLayoutScope.of(context);
 
           return SingleChildScrollView(
             padding: glass.dynamicPadding,
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // ============================================================
                 // 1. PREVIEW DU STYLE SÉLECTIONNÉ
                 // ============================================================
-
                 GlassSurfaceContainer(
                   style: _selected,
                   effects: glass.effects,
                   liftOnHover: true,
                   padding: glass.dynamicPadding,
-                  borderRadius: BorderRadius.circular(
-                    glass.radius(24.0),
-                  ),
+                  borderRadius: BorderRadius.circular(glass.radius(24.0)),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // ======================================================
                       // ICÔNE
                       // ======================================================
-
                       Container(
                         width: glass.size(56.0),
                         height: glass.size(56.0),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color:
-                              (currentPreset['accent'] as Color)
-                                  .withValues(alpha: 0.12),
+                          color: (currentPreset['accent'] as Color).withValues(
+                            alpha: 0.12,
+                          ),
                           border: Border.all(
-                            color:
-                                (currentPreset['accent'] as Color)
-                                    .withValues(alpha: 0.35),
+                            color: (currentPreset['accent'] as Color)
+                                .withValues(alpha: 0.35),
                             width: glass.size(1.0),
                           ),
                         ),
@@ -147,19 +133,15 @@ class _GlassPresetPickerDemoState
                               ? Icons.blur_on_rounded
                               : Icons.layers_rounded,
                           size: glass.size(30.0),
-                          color:
-                              currentPreset['accent'] as Color,
+                          color: currentPreset['accent'] as Color,
                         ),
                       ),
 
-                      SizedBox(
-                        height: glass.spacing(12.0),
-                      ),
+                      SizedBox(height: glass.spacing(12.0)),
 
                       // ======================================================
                       // NOM DU PRESET
                       // ======================================================
-
                       Text(
                         'Style : ${currentPreset['label']}',
                         textAlign: TextAlign.center,
@@ -170,14 +152,11 @@ class _GlassPresetPickerDemoState
                         ),
                       ),
 
-                      SizedBox(
-                        height: glass.spacing(8.0),
-                      ),
+                      SizedBox(height: glass.spacing(8.0)),
 
                       // ======================================================
                       // DESCRIPTION
                       // ======================================================
-
                       Text(
                         _isAnimated
                             ? 'Effet dynamique actif'
@@ -185,23 +164,18 @@ class _GlassPresetPickerDemoState
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: glass.fontSize(14.0),
-                          color: Colors.white.withValues(
-                            alpha: 0.70,
-                          ),
+                          color: Colors.white.withValues(alpha: 0.70),
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                SizedBox(
-                  height: glass.spacing(24.0),
-                ),
+                SizedBox(height: glass.spacing(24.0)),
 
                 // ============================================================
                 // TITRE DE LA GRILLE
                 // ============================================================
-
                 Text(
                   'Choisissez un preset signature',
                   style: TextStyle(
@@ -211,84 +185,67 @@ class _GlassPresetPickerDemoState
                   ),
                 ),
 
-                SizedBox(
-                  height: glass.spacing(12.0),
-                ),
+                SizedBox(height: glass.spacing(12.0)),
 
                 // ============================================================
                 // 2. GRILLE DES PRESETS
                 // ============================================================
-
                 GlassResponsiveGrid(
                   spacing: glass.spacing(16.0),
                   runSpacing: glass.spacing(16.0),
                   mobileColumns: 1,
                   tabletColumns: 2,
                   desktopColumns: 3,
-                  children: _presets.map(
-                    (Map<String, dynamic> preset) {
-                      final GlassStyle presetStyle =
-                          preset['style'] as GlassStyle;
+                  children: _presets.map((Map<String, dynamic> preset) {
+                    final GlassStyle presetStyle =
+                        preset['style'] as GlassStyle;
 
-                      return GlassPresetPreview(
-                        style: presetStyle,
-                        label: preset['label'] as String,
-                        accent: preset['accent'] as Color,
-                        selected:
-                            _selected == presetStyle,
-                        onTap: () {
-                          if (_selected == presetStyle) {
-                            return;
-                          }
+                    return GlassPresetPreview(
+                      style: presetStyle,
+                      label: preset['label'] as String,
+                      accent: preset['accent'] as Color,
+                      selected: _selected == presetStyle,
+                      onTap: () {
+                        if (_selected == presetStyle) {
+                          return;
+                        }
 
-                          setState(() {
-                            _selected = presetStyle;
-                          });
-                        },
-                      );
-                    },
-                  ).toList(),
+                        setState(() {
+                          _selected = presetStyle;
+                        });
+                      },
+                    );
+                  }).toList(),
                 ),
 
-                SizedBox(
-                  height: glass.spacing(24.0),
-                ),
+                SizedBox(height: glass.spacing(24.0)),
 
                 // ============================================================
                 // INDICATEUR DU PRESET ACTUEL
                 // ============================================================
-
                 GlassSurfaceContainer(
-                  style:
-                      GlassStyle.transparentAqua,
+                  style: GlassStyle.transparentAqua,
                   effects: glass.effects,
                   padding: EdgeInsets.symmetric(
                     horizontal: glass.spacing(16.0),
                     vertical: glass.spacing(12.0),
                   ),
-                  borderRadius: BorderRadius.circular(
-                    glass.radius(16.0),
-                  ),
+                  borderRadius: BorderRadius.circular(glass.radius(16.0)),
                   child: Row(
                     children: [
                       Icon(
                         Icons.check_circle_rounded,
                         size: glass.size(20.0),
-                        color: currentPreset['accent']
-                            as Color,
+                        color: currentPreset['accent'] as Color,
                       ),
-                      SizedBox(
-                        width: glass.spacing(10.0),
-                      ),
+                      SizedBox(width: glass.spacing(10.0)),
                       Expanded(
                         child: Text(
                           'Preset actif : '
                           '${currentPreset['label']}',
                           style: TextStyle(
-                            fontSize:
-                                glass.fontSize(13.0),
-                            fontWeight:
-                                FontWeight.w600,
+                            fontSize: glass.fontSize(13.0),
+                            fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
                         ),

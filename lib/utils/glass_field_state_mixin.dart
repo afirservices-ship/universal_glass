@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:universal_glass/enums/glass_enums.dart';
 
-mixin GlassFieldStateMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> { // <- 1. ICI: ConsumerStatefulWidget
+mixin GlassFieldStateMixin<T extends ConsumerStatefulWidget>
+    on ConsumerState<T> {
+  // <- 1. ICI: ConsumerStatefulWidget
   // ===========================================================================
   // ETAT A OVERRIDER
   // ===========================================================================
@@ -23,8 +25,10 @@ mixin GlassFieldStateMixin<T extends ConsumerStatefulWidget> on ConsumerState<T>
   // ===========================================================================
   // GETTERS COMPAT
   // ===========================================================================
-  String? get errorText => fieldState == GlassFieldState.error ? helperText : null;
-  String? get successHelperText => fieldState == GlassFieldState.success ? helperText : null;
+  String? get errorText =>
+      fieldState == GlassFieldState.error ? helperText : null;
+  String? get successHelperText =>
+      fieldState == GlassFieldState.success ? helperText : null;
   bool get hasError => fieldState == GlassFieldState.error;
   bool get hasSuccess => fieldState == GlassFieldState.success;
 

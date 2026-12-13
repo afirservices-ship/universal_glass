@@ -8,15 +8,13 @@ import 'package:flutter/foundation.dart';
 Future<String?> importJsonFromPlatform() async {
   try {
     final html.FileUploadInputElement uploadInput =
-        html.FileUploadInputElement()
-          ..accept = '.json,application/json';
+        html.FileUploadInputElement()..accept = '.json,application/json';
 
     uploadInput.click();
 
     await uploadInput.onChange.first;
 
-    final List<html.File>? files =
-        uploadInput.files;
+    final List<html.File>? files = uploadInput.files;
 
     if (files == null || files.isEmpty) {
       return null;
@@ -24,11 +22,9 @@ Future<String?> importJsonFromPlatform() async {
 
     final html.File file = files.first;
 
-    final html.FileReader reader =
-        html.FileReader();
+    final html.FileReader reader = html.FileReader();
 
-    final Completer<String?> completer =
-        Completer<String?>();
+    final Completer<String?> completer = Completer<String?>();
 
     reader.onLoad.listen((_) {
       try {
@@ -62,9 +58,7 @@ Future<String?> importJsonFromPlatform() async {
   }
 }
 
-Future<String?> saveJsonToLocalFile({
-  required String jsonString,
-}) async {
+Future<String?> saveJsonToLocalFile({required String jsonString}) async {
   // SharedPreferences est utilisé par
   // PhoneInputController pour la persistance.
   return null;
@@ -82,28 +76,17 @@ Future<void> deleteLocalJsonFile() async {
   // Rien à supprimer sur Web.
 }
 
-Future<String?> exportJsonToPlatform({
-  required String jsonString,
-}) async {
+Future<String?> exportJsonToPlatform({required String jsonString}) async {
   try {
-    final List<int> bytes =
-        utf8.encode(jsonString);
+    final List<int> bytes = utf8.encode(jsonString);
 
-    final html.Blob blob = html.Blob(
-      <dynamic>[bytes],
-      'application/json',
-    );
+    final html.Blob blob = html.Blob(<dynamic>[bytes], 'application/json');
 
-    final String url =
-        html.Url.createObjectUrlFromBlob(blob);
+    final String url = html.Url.createObjectUrlFromBlob(blob);
 
-    final html.AnchorElement anchor =
-        html.AnchorElement(href: url)
-          ..setAttribute(
-            'download',
-            'phone_countries.json',
-          )
-          ..style.display = 'none';
+    final html.AnchorElement anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', 'phone_countries.json')
+      ..style.display = 'none';
 
     html.document.body?.children.add(anchor);
 

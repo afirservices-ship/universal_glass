@@ -1,62 +1,27 @@
 import 'package:flutter/material.dart';
 
-/// ============================================================================
-/// GLASS MODAL CONTROLLER
-/// ============================================================================
-///
-/// Controller interne utilisé par [GlassModal].
-///
-/// Ce controller n'est pas exporté par `glass.dart`.
-///
-/// Responsabilités :
-///
-/// - gérer l'ouverture/fermeture du modal ;
-/// - conserver l'état de fermeture ;
-/// - éviter les fermetures multiples ;
-/// - exposer les méthodes nécessaires au widget.
-///
-/// ============================================================================
+/// Controller interne pour [GlassModal].
+/// Non exporté par `glass.dart`.
+/// - Gère l'état de fermeture
+/// - Évite les fermetures multiples
+/// - Déclenche [onClose]
 class GlassModalController {
-  // ==========================================================================
-  // CONSTRUCTEUR
-  // ==========================================================================
-
-  GlassModalController({
-    VoidCallback? onClose,
-  }) : _onClose = onClose;
-
-  // ==========================================================================
-  // CALLBACK
-  // ==========================================================================
+  GlassModalController({VoidCallback? onClose}) : _onClose = onClose;
 
   final VoidCallback? _onClose;
-
-  // ==========================================================================
-  // ÉTAT
-  // ==========================================================================
-
   bool _closed = false;
 
-  /// Indique si le modal a déjà été fermé.
+  /// True si le modal a déjà été fermé.
   bool get isClosed => _closed;
 
-  // ==========================================================================
-  // CLOSE
-  // ==========================================================================
-
+  /// Ferme le modal une seule fois.
   void close() {
-    if (_closed) {
-      return;
-    }
-
+    if (_closed) return;
     _closed = true;
     _onClose?.call();
   }
 
-  // ==========================================================================
-  // RESET
-  // ==========================================================================
-
+  /// Reset l'état pour réutilisation.
   void reset() {
     _closed = false;
   }

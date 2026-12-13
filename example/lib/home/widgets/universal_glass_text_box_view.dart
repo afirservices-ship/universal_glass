@@ -2,7 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:universal_glass/glass.dart';
+import 'package:universal_glass_example/previews/form/afir_text_box.dart';
 
 class UniversalGlassTextBoxView extends ConsumerStatefulWidget {
   const UniversalGlassTextBoxView({super.key});
@@ -33,13 +35,12 @@ class _UniversalGlassTextBoxViewState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           GlassSectionHeader(
-            title: 'UniversalGlassTextBox',
+            title: 'AfirTextBox',
             subtitle:
                 'Style: ${glass.theme.glassStyle.name}, Single Glass Layer',
-            icon: Icons.layers_outlined,
+            icon: Icons.text_fields_rounded,
           ),
           SizedBox(height: glass.isSmallMobile ? 16 : 24),
-
           GlassResponsiveGrid(
             spacing: 16,
             runSpacing: 16,
@@ -93,7 +94,11 @@ class _UniversalGlassTextBoxViewState
                   text: 'Zone actuellement focus',
                   prefixIcon: Icons.edit_rounded,
                   isFocused: _focused,
-                  onTap: () => setState(() => _focused = !_focused),
+                  onTap: () {
+                    setState(() {
+                      _focused = !_focused;
+                    });
+                  },
                   glass: glass,
                 ),
               ),
@@ -104,7 +109,11 @@ class _UniversalGlassTextBoxViewState
                   prefixIcon: Icons.warning_amber_rounded,
                   hasError: _error,
                   errorText: _error ? 'Cette valeur est invalide' : null,
-                  onTap: () => setState(() => _error = !_error),
+                  onTap: () {
+                    setState(() {
+                      _error = !_error;
+                    });
+                  },
                   glass: glass,
                 ),
               ),
@@ -129,11 +138,9 @@ class _UniversalGlassTextBoxViewState
               ),
             ],
           ),
-
           SizedBox(height: glass.isSmallMobile ? 20 : 28),
           const GlassPreviewLabel('Contrôles'),
           const SizedBox(height: 8),
-
           GlassResponsiveGrid(
             expandItems: false,
             mobileColumns: 2,
@@ -145,7 +152,11 @@ class _UniversalGlassTextBoxViewState
               GlassToggle(
                 label: 'Enabled',
                 value: _enabled,
-                onChanged: (v) => setState(() => _enabled = v),
+                onChanged: (value) {
+                  setState(() {
+                    _enabled = value;
+                  });
+                },
                 size: glass.isSmallMobile
                     ? GlassToggleSize.small
                     : GlassToggleSize.medium,
@@ -153,7 +164,11 @@ class _UniversalGlassTextBoxViewState
               GlassToggle(
                 label: 'Focused',
                 value: _focused,
-                onChanged: (v) => setState(() => _focused = v),
+                onChanged: (value) {
+                  setState(() {
+                    _focused = value;
+                  });
+                },
                 size: glass.isSmallMobile
                     ? GlassToggleSize.small
                     : GlassToggleSize.medium,
@@ -161,18 +176,20 @@ class _UniversalGlassTextBoxViewState
               GlassToggle(
                 label: 'Error',
                 value: _error,
-                onChanged: (v) => setState(() => _error = v),
+                onChanged: (value) {
+                  setState(() {
+                    _error = value;
+                  });
+                },
                 size: glass.isSmallMobile
                     ? GlassToggleSize.small
                     : GlassToggleSize.medium,
               ),
             ],
           ),
-
           SizedBox(height: glass.isSmallMobile ? 20 : 24),
           const GlassPreviewLabel('Preview dynamique'),
           const SizedBox(height: 8),
-
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: _buildGlassBox(
@@ -194,11 +211,10 @@ class _UniversalGlassTextBoxViewState
               glass: glass,
             ),
           ),
-
           const SizedBox(height: 20),
           const GlassPreviewLabel('État'),
           const SizedBox(height: 8),
-          _buildStatusCard(glass: glass),
+          _buildStatusCard(),
         ],
       ),
     );
@@ -224,11 +240,7 @@ class _UniversalGlassTextBoxViewState
     VoidCallback? onTap,
     required GlassLayoutContext glass,
   }) {
-    final bool useAqua = glass.theme.useAquaStyle;
-    final Color focusColor = useAqua ? Colors.cyanAccent : Colors.orangeAccent;
-    final double bgOpacity = glass.theme.effectiveBlur > 25 ? 0.12 : 0.18;
-
-    return UniversalGlassTextBox(
+    return AfirTextBox(
       text: text,
       hintText: hintText,
       prefixIcon: prefixIcon,
@@ -237,43 +249,29 @@ class _UniversalGlassTextBoxViewState
       isFocused: isFocused,
       hasError: hasError,
       errorText: errorText,
-      onTap: onTap,
-      decoration: GlassInputDecoration(
-        color: useAqua
-            ? focusColor.withValues(alpha: 0.06)
-            : Colors.white.withValues(alpha: 0.04),
-        backgroundOpacity: isFocused ? bgOpacity + 0.1 : bgOpacity,
-        focusOpacity: bgOpacity + 0.14,
-        borderColor: hasError
-            ? Colors.redAccent.withValues(alpha: 0.5)
-            : Colors.white.withValues(alpha: 0.12),
-        focusBorderColor: hasError ? Colors.redAccent : focusColor,
-        errorColor: Colors.redAccent,
-        borderWidth: 1.2,
-        focusBorderWidth: 1.8,
-        borderRadius: glass.isSmallMobile ? 14 : 16,
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-      ),
-      style: glass.effectiveGlassStyle,
-      shape: GlassShapeType.squareRounded,
-      height: glass.isSmallMobile ? 52 : 58,
+      //onTap: onTap,
+      fieldHeight: glass.isSmallMobile ? 52.0 : 58.0,
+      height: glass.isSmallMobile ? 52.0 : 58.0,
     );
   }
 
-  Widget _buildStatusCard({required GlassLayoutContext glass}) {
+  Widget _buildStatusCard() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       width: double.infinity,
       child: Text(
         'Valeur sélectionnée: $_selectedValue',
         style: TextStyle(
-          color: Colors.white.withValues(alpha: 0.7),
+          color: Colors.white.withValues(alpha: 0.70),
           fontSize: 14,
         ),
       ),
     );
   }
 
-  void _handleTap() => setState(() => _focused = !_focused);
+  void _handleTap() {
+    setState(() {
+      _focused = !_focused;
+    });
+  }
 }

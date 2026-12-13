@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../appearance_settings.dart';
@@ -62,23 +61,16 @@ class AppearanceStyleControls extends StatelessWidget {
 
   Widget _sectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(
-        bottom: 10,
-      ),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         title,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       ),
     );
   }
 
   Widget _componentDivider() {
-    return const SizedBox(
-      height: 18,
-    );
+    return const SizedBox(height: 18);
   }
 
   // ==========================================================================
@@ -96,36 +88,26 @@ class AppearanceStyleControls extends StatelessWidget {
         // ----------------------------------------------------------------------
         // ENABLED
         // ----------------------------------------------------------------------
-
         AppearanceSwitch(
           label: 'Actif',
           description: 'Active les réglages spécifiques du composant',
           icon: Icons.tune_rounded,
           value: component.enabled,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                enabled: value,
-              ),
-            );
+            onChanged(component.copyWith(enabled: value));
           },
         ),
 
         // ----------------------------------------------------------------------
         // BLUR
         // ----------------------------------------------------------------------
-
         AppearanceSwitch(
           label: 'Blur',
           description: 'Flou de l’arrière-plan du composant',
           icon: Icons.blur_on,
           value: component.enableBlur,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                enableBlur: value,
-              ),
-            );
+            onChanged(component.copyWith(enableBlur: value));
           },
         ),
 
@@ -139,18 +121,13 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: component.enabled && component.enableBlur,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                blur: value,
-              ),
-            );
+            onChanged(component.copyWith(blur: value));
           },
         ),
 
         // ----------------------------------------------------------------------
         // SURFACE
         // ----------------------------------------------------------------------
-
         AppearanceSlider(
           label: 'Opacité de surface',
           value: component.backgroundOpacity,
@@ -160,11 +137,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 2,
           enabled: component.enabled,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                backgroundOpacity: value,
-              ),
-            );
+            onChanged(component.copyWith(backgroundOpacity: value));
           },
         ),
 
@@ -178,29 +151,20 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: component.enabled,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                borderRadius: value,
-              ),
-            );
+            onChanged(component.copyWith(borderRadius: value));
           },
         ),
 
         // ----------------------------------------------------------------------
         // BORDER
         // ----------------------------------------------------------------------
-
         AppearanceSwitch(
           label: 'Bordure',
           description: 'Affiche le contour du composant',
           icon: Icons.border_style_rounded,
           value: component.enableBorder,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                enableBorder: value,
-              ),
-            );
+            onChanged(component.copyWith(enableBorder: value));
           },
         ),
 
@@ -213,11 +177,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 2,
           enabled: component.enabled && component.enableBorder,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                borderOpacity: value,
-              ),
-            );
+            onChanged(component.copyWith(borderOpacity: value));
           },
         ),
 
@@ -231,29 +191,20 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 1,
           enabled: component.enabled && component.enableBorder,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                borderWidth: value,
-              ),
-            );
+            onChanged(component.copyWith(borderWidth: value));
           },
         ),
 
         // ----------------------------------------------------------------------
         // SHADOW
         // ----------------------------------------------------------------------
-
         AppearanceSwitch(
           label: 'Ombre',
           description: 'Ajoute une profondeur discrète',
           icon: Icons.layers_rounded,
           value: component.enableShadow,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                enableShadow: value,
-              ),
-            );
+            onChanged(component.copyWith(enableShadow: value));
           },
         ),
 
@@ -266,11 +217,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 2,
           enabled: component.enabled && component.enableShadow,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                shadowOpacity: value,
-              ),
-            );
+            onChanged(component.copyWith(shadowOpacity: value));
           },
         ),
 
@@ -284,11 +231,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: component.enabled && component.enableShadow,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                shadowBlur: value,
-              ),
-            );
+            onChanged(component.copyWith(shadowBlur: value));
           },
         ),
 
@@ -302,18 +245,13 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: component.enabled && component.enableShadow,
           onChanged: (value) {
-            onChanged(
-              component.copyWith(
-                shadowOffsetY: value,
-              ),
-            );
+            onChanged(component.copyWith(shadowOffsetY: value));
           },
         ),
 
         // ----------------------------------------------------------------------
         // HOVER
         // ----------------------------------------------------------------------
-
         if (showHover) ...[
           AppearanceSwitch(
             label: 'Survol',
@@ -321,11 +259,7 @@ class AppearanceStyleControls extends StatelessWidget {
             icon: Icons.mouse_rounded,
             value: component.enableHover,
             onChanged: (value) {
-              onChanged(
-                component.copyWith(
-                  enableHover: value,
-                ),
-              );
+              onChanged(component.copyWith(enableHover: value));
             },
           ),
 
@@ -339,11 +273,7 @@ class AppearanceStyleControls extends StatelessWidget {
             decimalPlaces: 1,
             enabled: component.enabled && component.enableHover,
             onChanged: (value) {
-              onChanged(
-                component.copyWith(
-                  hoverLift: value,
-                ),
-              );
+              onChanged(component.copyWith(hoverLift: value));
             },
           ),
         ],
@@ -367,13 +297,7 @@ class AppearanceStyleControls extends StatelessWidget {
           icon: Icons.input_rounded,
           value: input.enabled,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  enabled: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(input: input.copyWith(enabled: value)));
           },
         ),
 
@@ -384,11 +308,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: input.enableBlur,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  enableBlur: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(enableBlur: value)),
             );
           },
         ),
@@ -403,13 +323,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: input.enabled && input.enableBlur,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  blur: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(input: input.copyWith(blur: value)));
           },
         ),
 
@@ -424,9 +338,7 @@ class AppearanceStyleControls extends StatelessWidget {
           onChanged: (value) {
             _update(
               settings.copyWith(
-                input: input.copyWith(
-                  backgroundOpacity: value,
-                ),
+                input: input.copyWith(backgroundOpacity: value),
               ),
             );
           },
@@ -443,11 +355,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: input.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  borderRadius: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(borderRadius: value)),
             );
           },
         ),
@@ -455,7 +363,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ----------------------------------------------------------------------
         // BORDER
         // ----------------------------------------------------------------------
-
         AppearanceSwitch(
           label: 'Bordure',
           description: 'Contour des champs',
@@ -463,11 +370,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: input.enableBorder,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  enableBorder: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(enableBorder: value)),
             );
           },
         ),
@@ -482,11 +385,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: input.enabled && input.enableBorder,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  borderOpacity: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(borderOpacity: value)),
             );
           },
         ),
@@ -502,11 +401,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: input.enabled && input.enableBorder,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  borderWidth: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(borderWidth: value)),
             );
           },
         ),
@@ -514,7 +409,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ----------------------------------------------------------------------
         // SHADOW
         // ----------------------------------------------------------------------
-
         AppearanceSwitch(
           label: 'Ombre',
           description: 'Profondeur discrète des champs',
@@ -522,11 +416,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: input.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  enableShadow: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(enableShadow: value)),
             );
           },
         ),
@@ -541,11 +431,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: input.enabled && input.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  shadowOpacity: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(shadowOpacity: value)),
             );
           },
         ),
@@ -561,11 +447,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: input.enabled && input.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  shadowBlur: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(shadowBlur: value)),
             );
           },
         ),
@@ -581,11 +463,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: input.enabled && input.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  shadowOffsetY: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(shadowOffsetY: value)),
             );
           },
         ),
@@ -593,7 +471,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ----------------------------------------------------------------------
         // DIMENSIONS
         // ----------------------------------------------------------------------
-
         AppearanceSlider(
           label: 'Hauteur du champ',
           value: input.fieldHeight,
@@ -605,11 +482,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: input.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  fieldHeight: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(fieldHeight: value)),
             );
           },
         ),
@@ -626,9 +499,7 @@ class AppearanceStyleControls extends StatelessWidget {
           onChanged: (value) {
             _update(
               settings.copyWith(
-                input: input.copyWith(
-                  horizontalPadding: value,
-                ),
+                input: input.copyWith(horizontalPadding: value),
               ),
             );
           },
@@ -645,11 +516,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: input.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                input: input.copyWith(
-                  verticalPadding: value,
-                ),
-              ),
+              settings.copyWith(input: input.copyWith(verticalPadding: value)),
             );
           },
         ),
@@ -673,13 +540,7 @@ class AppearanceStyleControls extends StatelessWidget {
           icon: Icons.assignment_rounded,
           value: form.enabled,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  enabled: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(form: form.copyWith(enabled: value)));
           },
         ),
 
@@ -689,13 +550,7 @@ class AppearanceStyleControls extends StatelessWidget {
           icon: Icons.blur_on,
           value: form.enableBlur,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  enableBlur: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(form: form.copyWith(enableBlur: value)));
           },
         ),
 
@@ -709,13 +564,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: form.enabled && form.enableBlur,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  blur: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(form: form.copyWith(blur: value)));
           },
         ),
 
@@ -729,11 +578,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: form.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  backgroundOpacity: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(backgroundOpacity: value)),
             );
           },
         ),
@@ -749,11 +594,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: form.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  borderRadius: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(borderRadius: value)),
             );
           },
         ),
@@ -765,11 +606,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: form.enableBorder,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  enableBorder: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(enableBorder: value)),
             );
           },
         ),
@@ -784,11 +621,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: form.enabled && form.enableBorder,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  borderOpacity: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(borderOpacity: value)),
             );
           },
         ),
@@ -803,13 +636,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 1,
           enabled: form.enabled && form.enableBorder,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  borderWidth: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(form: form.copyWith(borderWidth: value)));
           },
         ),
 
@@ -820,11 +647,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: form.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  enableShadow: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(enableShadow: value)),
             );
           },
         ),
@@ -839,11 +662,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: form.enabled && form.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  shadowOpacity: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(shadowOpacity: value)),
             );
           },
         ),
@@ -858,13 +677,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: form.enabled && form.enableShadow,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  shadowBlur: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(form: form.copyWith(shadowBlur: value)));
           },
         ),
 
@@ -879,11 +692,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: form.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  fieldSpacing: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(fieldSpacing: value)),
             );
           },
         ),
@@ -899,11 +708,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: form.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  sectionSpacing: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(sectionSpacing: value)),
             );
           },
         ),
@@ -919,11 +724,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: form.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  actionsSpacing: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(actionsSpacing: value)),
             );
           },
         ),
@@ -939,11 +740,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: form.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  horizontalPadding: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(horizontalPadding: value)),
             );
           },
         ),
@@ -959,11 +756,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: form.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                form: form.copyWith(
-                  verticalPadding: value,
-                ),
-              ),
+              settings.copyWith(form: form.copyWith(verticalPadding: value)),
             );
           },
         ),
@@ -987,13 +780,7 @@ class AppearanceStyleControls extends StatelessWidget {
           icon: Icons.notifications_none_rounded,
           value: toast.enabled,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  enabled: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(toast: toast.copyWith(enabled: value)));
           },
         ),
 
@@ -1004,11 +791,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: toast.enableBlur,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  enableBlur: value,
-                ),
-              ),
+              settings.copyWith(toast: toast.copyWith(enableBlur: value)),
             );
           },
         ),
@@ -1023,13 +806,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: toast.enabled && toast.enableBlur,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  blur: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(toast: toast.copyWith(blur: value)));
           },
         ),
 
@@ -1044,9 +821,7 @@ class AppearanceStyleControls extends StatelessWidget {
           onChanged: (value) {
             _update(
               settings.copyWith(
-                toast: toast.copyWith(
-                  backgroundOpacity: value,
-                ),
+                toast: toast.copyWith(backgroundOpacity: value),
               ),
             );
           },
@@ -1063,11 +838,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: toast.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  borderRadius: value,
-                ),
-              ),
+              settings.copyWith(toast: toast.copyWith(borderRadius: value)),
             );
           },
         ),
@@ -1079,11 +850,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: toast.enableBorder,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  enableBorder: value,
-                ),
-              ),
+              settings.copyWith(toast: toast.copyWith(enableBorder: value)),
             );
           },
         ),
@@ -1098,11 +865,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: toast.enabled && toast.enableBorder,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  borderOpacity: value,
-                ),
-              ),
+              settings.copyWith(toast: toast.copyWith(borderOpacity: value)),
             );
           },
         ),
@@ -1118,11 +881,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: toast.enabled && toast.enableBorder,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  borderWidth: value,
-                ),
-              ),
+              settings.copyWith(toast: toast.copyWith(borderWidth: value)),
             );
           },
         ),
@@ -1134,11 +893,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: toast.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  enableShadow: value,
-                ),
-              ),
+              settings.copyWith(toast: toast.copyWith(enableShadow: value)),
             );
           },
         ),
@@ -1153,11 +908,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: toast.enabled && toast.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  shadowOpacity: value,
-                ),
-              ),
+              settings.copyWith(toast: toast.copyWith(shadowOpacity: value)),
             );
           },
         ),
@@ -1173,11 +924,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: toast.enabled && toast.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  shadowBlur: value,
-                ),
-              ),
+              settings.copyWith(toast: toast.copyWith(shadowBlur: value)),
             );
           },
         ),
@@ -1192,13 +939,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 1,
           enabled: toast.enabled,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  duration: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(toast: toast.copyWith(duration: value)));
           },
         ),
 
@@ -1212,13 +953,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: toast.enabled,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  maxWidth: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(toast: toast.copyWith(maxWidth: value)));
           },
         ),
 
@@ -1234,9 +969,7 @@ class AppearanceStyleControls extends StatelessWidget {
           onChanged: (value) {
             _update(
               settings.copyWith(
-                toast: toast.copyWith(
-                  horizontalPadding: value,
-                ),
+                toast: toast.copyWith(horizontalPadding: value),
               ),
             );
           },
@@ -1253,11 +986,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: toast.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                toast: toast.copyWith(
-                  verticalPadding: value,
-                ),
-              ),
+              settings.copyWith(toast: toast.copyWith(verticalPadding: value)),
             );
           },
         ),
@@ -1282,11 +1011,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: tooltip.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  enabled: value,
-                ),
-              ),
+              settings.copyWith(tooltip: tooltip.copyWith(enabled: value)),
             );
           },
         ),
@@ -1298,11 +1023,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: tooltip.enableBlur,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  enableBlur: value,
-                ),
-              ),
+              settings.copyWith(tooltip: tooltip.copyWith(enableBlur: value)),
             );
           },
         ),
@@ -1317,13 +1038,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: tooltip.enabled && tooltip.enableBlur,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  blur: value,
-                ),
-              ),
-            );
+            _update(settings.copyWith(tooltip: tooltip.copyWith(blur: value)));
           },
         ),
 
@@ -1338,9 +1053,7 @@ class AppearanceStyleControls extends StatelessWidget {
           onChanged: (value) {
             _update(
               settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  backgroundOpacity: value,
-                ),
+                tooltip: tooltip.copyWith(backgroundOpacity: value),
               ),
             );
           },
@@ -1357,11 +1070,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: tooltip.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  borderRadius: value,
-                ),
-              ),
+              settings.copyWith(tooltip: tooltip.copyWith(borderRadius: value)),
             );
           },
         ),
@@ -1373,11 +1082,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: tooltip.enableBorder,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  enableBorder: value,
-                ),
-              ),
+              settings.copyWith(tooltip: tooltip.copyWith(enableBorder: value)),
             );
           },
         ),
@@ -1393,9 +1098,7 @@ class AppearanceStyleControls extends StatelessWidget {
           onChanged: (value) {
             _update(
               settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  borderOpacity: value,
-                ),
+                tooltip: tooltip.copyWith(borderOpacity: value),
               ),
             );
           },
@@ -1412,11 +1115,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: tooltip.enabled && tooltip.enableBorder,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  borderWidth: value,
-                ),
-              ),
+              settings.copyWith(tooltip: tooltip.copyWith(borderWidth: value)),
             );
           },
         ),
@@ -1428,11 +1127,7 @@ class AppearanceStyleControls extends StatelessWidget {
           value: tooltip.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  enableShadow: value,
-                ),
-              ),
+              settings.copyWith(tooltip: tooltip.copyWith(enableShadow: value)),
             );
           },
         ),
@@ -1448,9 +1143,7 @@ class AppearanceStyleControls extends StatelessWidget {
           onChanged: (value) {
             _update(
               settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  shadowOpacity: value,
-                ),
+                tooltip: tooltip.copyWith(shadowOpacity: value),
               ),
             );
           },
@@ -1467,11 +1160,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: tooltip.enabled && tooltip.enableShadow,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  shadowBlur: value,
-                ),
-              ),
+              settings.copyWith(tooltip: tooltip.copyWith(shadowBlur: value)),
             );
           },
         ),
@@ -1487,11 +1176,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: tooltip.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  showDuration: value,
-                ),
-              ),
+              settings.copyWith(tooltip: tooltip.copyWith(showDuration: value)),
             );
           },
         ),
@@ -1507,11 +1192,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: tooltip.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  waitDuration: value,
-                ),
-              ),
+              settings.copyWith(tooltip: tooltip.copyWith(waitDuration: value)),
             );
           },
         ),
@@ -1527,11 +1208,7 @@ class AppearanceStyleControls extends StatelessWidget {
           enabled: tooltip.enabled,
           onChanged: (value) {
             _update(
-              settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  maxWidth: value,
-                ),
-              ),
+              settings.copyWith(tooltip: tooltip.copyWith(maxWidth: value)),
             );
           },
         ),
@@ -1548,9 +1225,7 @@ class AppearanceStyleControls extends StatelessWidget {
           onChanged: (value) {
             _update(
               settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  horizontalPadding: value,
-                ),
+                tooltip: tooltip.copyWith(horizontalPadding: value),
               ),
             );
           },
@@ -1568,9 +1243,7 @@ class AppearanceStyleControls extends StatelessWidget {
           onChanged: (value) {
             _update(
               settings.copyWith(
-                tooltip: tooltip.copyWith(
-                  verticalPadding: value,
-                ),
+                tooltip: tooltip.copyWith(verticalPadding: value),
               ),
             );
           },
@@ -1591,24 +1264,18 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // GLOBAL
         // ======================================================================
-
         _sectionTitle('Effets globaux'),
 
         // ----------------------------------------------------------------------
         // BLUR
         // ----------------------------------------------------------------------
-
         AppearanceSwitch(
           label: 'Blur',
           description: 'Flou de l’arrière-plan',
           icon: Icons.blur_on,
           value: settings.enableBlur,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                enableBlur: value,
-              ),
-            );
+            _update(settings.copyWith(enableBlur: value));
           },
         ),
 
@@ -1622,29 +1289,20 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: settings.enableBlur,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                blur: value,
-              ),
-            );
+            _update(settings.copyWith(blur: value));
           },
         ),
 
         // ----------------------------------------------------------------------
         // NOISE
         // ----------------------------------------------------------------------
-
         AppearanceSwitch(
           label: 'Noise',
           description: 'Texture très subtile du verre',
           icon: Icons.grain,
           value: settings.enableNoise,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                enableNoise: value,
-              ),
-            );
+            _update(settings.copyWith(enableNoise: value));
           },
         ),
 
@@ -1657,29 +1315,20 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 2,
           enabled: settings.enableNoise,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                noise: value,
-              ),
-            );
+            _update(settings.copyWith(noise: value));
           },
         ),
 
         // ----------------------------------------------------------------------
         // GRADIENT
         // ----------------------------------------------------------------------
-
         AppearanceSwitch(
           label: 'Gradient',
           description: 'Variation douce de la surface',
           icon: Icons.gradient,
           value: settings.enableGradient,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                enableGradient: value,
-              ),
-            );
+            _update(settings.copyWith(enableGradient: value));
           },
         ),
 
@@ -1692,11 +1341,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 2,
           enabled: settings.enableGradient,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                gradientOpacity: value,
-              ),
-            );
+            _update(settings.copyWith(gradientOpacity: value));
           },
         ),
 
@@ -1709,11 +1354,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: settings.enableGradient,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                gradientDensity: value,
-              ),
-            );
+            _update(settings.copyWith(gradientDensity: value));
           },
         ),
 
@@ -1722,7 +1363,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // SURFACE
         // ======================================================================
-
         _sectionTitle('Surface'),
 
         AppearanceSlider(
@@ -1733,11 +1373,7 @@ class AppearanceStyleControls extends StatelessWidget {
           divisions: 30,
           decimalPlaces: 2,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                surfaceOpacity: value,
-              ),
-            );
+            _update(settings.copyWith(surfaceOpacity: value));
           },
         ),
 
@@ -1750,11 +1386,7 @@ class AppearanceStyleControls extends StatelessWidget {
           suffix: ' px',
           decimalPlaces: 0,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                borderRadius: value,
-              ),
-            );
+            _update(settings.copyWith(borderRadius: value));
           },
         ),
 
@@ -1763,7 +1395,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // BORDER
         // ======================================================================
-
         _sectionTitle('Bordure'),
 
         AppearanceSwitch(
@@ -1772,11 +1403,7 @@ class AppearanceStyleControls extends StatelessWidget {
           icon: Icons.border_style,
           value: settings.enableBorder,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                enableBorder: value,
-              ),
-            );
+            _update(settings.copyWith(enableBorder: value));
           },
         ),
 
@@ -1789,11 +1416,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 2,
           enabled: settings.enableBorder,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                borderOpacity: value,
-              ),
-            );
+            _update(settings.copyWith(borderOpacity: value));
           },
         ),
 
@@ -1807,11 +1430,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 1,
           enabled: settings.enableBorder,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                borderWidth: value,
-              ),
-            );
+            _update(settings.copyWith(borderWidth: value));
           },
         ),
 
@@ -1820,7 +1439,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // GLOW
         // ======================================================================
-
         _sectionTitle('Glow'),
 
         AppearanceSwitch(
@@ -1829,11 +1447,7 @@ class AppearanceStyleControls extends StatelessWidget {
           icon: Icons.auto_awesome,
           value: settings.enableGlow,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                enableGlow: value,
-              ),
-            );
+            _update(settings.copyWith(enableGlow: value));
           },
         ),
 
@@ -1846,11 +1460,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 2,
           enabled: settings.enableGlow,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                glowOpacity: value,
-              ),
-            );
+            _update(settings.copyWith(glowOpacity: value));
           },
         ),
 
@@ -1864,11 +1474,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: settings.enableGlow,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                glowBlur: value,
-              ),
-            );
+            _update(settings.copyWith(glowBlur: value));
           },
         ),
 
@@ -1877,7 +1483,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // SHADOW
         // ======================================================================
-
         _sectionTitle('Ombre'),
 
         AppearanceSwitch(
@@ -1886,11 +1491,7 @@ class AppearanceStyleControls extends StatelessWidget {
           icon: Icons.layers,
           value: settings.enableShadow,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                enableShadow: value,
-              ),
-            );
+            _update(settings.copyWith(enableShadow: value));
           },
         ),
 
@@ -1903,11 +1504,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 2,
           enabled: settings.enableShadow,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                shadowOpacity: value,
-              ),
-            );
+            _update(settings.copyWith(shadowOpacity: value));
           },
         ),
 
@@ -1921,11 +1518,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: settings.enableShadow,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                shadowBlur: value,
-              ),
-            );
+            _update(settings.copyWith(shadowBlur: value));
           },
         ),
 
@@ -1939,11 +1532,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 0,
           enabled: settings.enableShadow,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                shadowOffsetY: value,
-              ),
-            );
+            _update(settings.copyWith(shadowOffsetY: value));
           },
         ),
 
@@ -1952,7 +1541,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // INTERACTION
         // ======================================================================
-
         _sectionTitle('Interaction'),
 
         AppearanceSwitch(
@@ -1962,11 +1550,7 @@ class AppearanceStyleControls extends StatelessWidget {
           icon: Icons.mouse,
           value: settings.enableHover,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                enableHover: value,
-              ),
-            );
+            _update(settings.copyWith(enableHover: value));
           },
         ),
 
@@ -1980,11 +1564,7 @@ class AppearanceStyleControls extends StatelessWidget {
           decimalPlaces: 1,
           enabled: settings.enableHover,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                hoverLift: value,
-              ),
-            );
+            _update(settings.copyWith(hoverLift: value));
           },
         ),
 
@@ -1993,18 +1573,13 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // COMPONENTS
         // ======================================================================
-
         _sectionTitle('Composants Glass'),
 
         _componentControls(
           component: settings.component,
           showHover: true,
           onChanged: (value) {
-            _update(
-              settings.copyWith(
-                component: value,
-              ),
-            );
+            _update(settings.copyWith(component: value));
           },
         ),
 
@@ -2013,7 +1588,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // INPUTS
         // ======================================================================
-
         _sectionTitle('Inputs'),
 
         _inputControls(),
@@ -2023,7 +1597,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // FORMS
         // ======================================================================
-
         _sectionTitle('Forms'),
 
         _formControls(),
@@ -2033,7 +1606,6 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // TOAST
         // ======================================================================
-
         _sectionTitle('Toast / Snackbar'),
 
         _toastControls(),
@@ -2043,14 +1615,11 @@ class AppearanceStyleControls extends StatelessWidget {
         // ======================================================================
         // TOOLTIP
         // ======================================================================
-
         _sectionTitle('Tooltip'),
 
         _tooltipControls(),
 
-        const SizedBox(
-          height: 12,
-        ),
+        const SizedBox(height: 12),
       ],
     );
   }

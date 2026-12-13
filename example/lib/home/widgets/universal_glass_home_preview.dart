@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:universal_glass/components/universal_glass_button.dart';
-import 'package:universal_glass/enums/glass_enums.dart';
-import 'package:universal_glass/provider/glass_button_provider.dart';
-import 'package:universal_glass/core/layout/glass_layout_context.dart';
-import 'package:universal_glass/core/layout/glass_layout_scope.dart'; // <- AJOUT
+import 'package:universal_glass/glass.dart';
+import 'package:universal_glass_example/previews/form/afir_button.dart';
+
 
 /// ============================================================================
 /// UNIVERSAL GLASS BUTTON PREVIEW
@@ -49,53 +47,143 @@ class UniversalGlassHomePreview extends ConsumerWidget {
         Wrap(
           spacing: 12,
           runSpacing: 12,
-          children: [
-            UniversalGlassButton(
-              buttonId: 'btn_transparent',
-              width: 150,
-              height: 48,
-              effects: glass.effects, // <- UTILISE CEUX DU CONTEXTE
-              shape: GlassShapeType.squareRounded,
-              style: GlassStyle.transparentAqua,
-              label: 'Transparent',
-              icon: Icons.blur_on,
-              simpleOnTap: () => _toast(context, 'Transparent'),
-            ),
-            UniversalGlassButton(
-              buttonId: 'btn_solid',
-              width: 150,
-              height: 48,
-              effects: glass.effects,
-              shape: GlassShapeType.squareRounded,
-              style: GlassStyle.solidAqua,
-              label: 'Solid Aqua',
-              icon: Icons.water_drop,
-              simpleOnTap: () => _toast(context, 'Solid'),
-            ),
-            UniversalGlassButton(
-              buttonId: 'btn_opaque',
-              width: 150,
-              height: 48,
-              effects: glass.effects,
-              shape: GlassShapeType.squareRounded,
-              style: GlassStyle.opaqueHeavy,
-              label: 'Opaque',
-              icon: Icons.layers,
-              simpleOnTap: () => _toast(context, 'Opaque'),
-            ),
-            UniversalGlassButton(
-              buttonId: 'btn_gradient',
-              width: 150,
-              height: 48,
-              effects: glass.effects,
-              shape: GlassShapeType.squareRounded,
-              style: GlassStyle.gradientOpaque,
-              label: 'Gradient',
-              icon: Icons.gradient,
-              iconColor: const Color(0xFFFF5252),
-              simpleOnTap: () => _toast(context, 'Gradient'),
-            ),
-          ],
+         children: [
+  UniversalGlassButton(
+    buttonId: 'btn_transparent',
+    width: 150,
+    height: 48,
+    effects: glass.effects,
+    shape: GlassShapeType.squareRounded,
+    style: GlassStyle.transparentAqua,
+    label: 'Transparent',
+    icon: Icons.blur_on,
+    simpleOnTap: () {
+      UniversalGlassToast.show(
+        context,
+        title: 'Transparent',
+        message: 'Toast avec une surface transparente.',
+        style: GlassStyle.transparentAqua,
+      );
+    },
+  ),
+
+AfirButton(
+  label: 'Custom',
+  style: GlassStyle.transparentAqua, // force aqua même si profil est classic
+  shape: GlassShapeType.pill,
+  borderRadius: 12.0,
+  backgroundColor: Colors.red,
+  onTap: () {},
+),
+
+  UniversalGlassButton(
+    buttonId: 'btn_solid',
+    width: 150,
+    height: 48,
+    effects: glass.effects,
+    shape: GlassShapeType.squareRounded,
+    style: GlassStyle.solidAqua,
+    label: 'Solid Aqua',
+    icon: Icons.water_drop,
+    simpleOnTap: () {
+      UniversalGlassToast.show(
+        context,
+        title: 'Solid Aqua',
+        message: 'Toast avec une surface Aqua solide.',
+        style: GlassStyle.solidAqua,
+      );
+    },
+  ),
+
+  UniversalGlassButton(
+    buttonId: 'btn_opaque',
+    width: 150,
+    height: 48,
+    effects: glass.effects,
+    shape: GlassShapeType.squareRounded,
+    style: GlassStyle.opaqueHeavy,
+    label: 'Opaque',
+    icon: Icons.layers,
+    simpleOnTap: () {
+      UniversalGlassToast.show(
+        context,
+        title: 'Opaque',
+        message: 'Toast avec une surface fortement opaque.',
+        style: GlassStyle.opaqueHeavy,
+        backgroundOpacity: 0.96,
+      );
+    },
+  ),
+
+  UniversalGlassButton(
+    buttonId: 'btn_gradient',
+    width: 150,
+    height: 48,
+    effects: glass.effects,
+    shape: GlassShapeType.squareRounded,
+    style: GlassStyle.gradientOpaque,
+    label: 'Gradient',
+    icon: Icons.gradient,
+    iconColor: const Color(0xFFFF5252),
+    simpleOnTap: () {
+      UniversalGlassToast.show(
+        context,
+        title: 'Gradient',
+        message: 'Toast avec une surface en gradient.',
+        style: GlassStyle.gradientOpaque,
+      );
+    },
+  ),
+
+  UniversalGlassButton(
+  buttonId: 'action',
+  height: 48,
+  width: 190,
+  effects: glass.effects,
+  shape: GlassShapeType.pill,
+  label: 'Action',
+  icon: Icons.ac_unit,
+  simpleOnTap: () {
+    UniversalGlassToast.show(
+      context,
+      title: 'Action',
+      message: 'Action exécutée avec succès.',
+      type: GlassToastType.success,
+       backgroundColor: Colors.blue,
+      duration: const Duration(seconds: 4),
+      showCloseButton: true,
+      showProgress: true,
+    );
+  },
+  tooltipTitle: 'Action',
+  tooltipBody: 'Description de l’action. Exemple de tooltip.',
+  showTooltip: true,
+),
+
+  GlassButton(
+    effects: glass.effects,
+    shape: GlassShapeType.squareRounded,
+    label: 'Enregistrer',
+    onTap: () {
+      UniversalGlassToast.show(
+  context,
+  title: 'Document supprimé',
+  message: 'Le document a été placé dans la corbeille.',
+  type: GlassToastType.success,
+  duration: const Duration(seconds: 5),
+  action: GlassToastAction(
+    label: 'ANNULER',
+    onPressed: () {
+      debugPrint('Restauration du document');
+    },
+  ),
+);
+    },
+    tooltipTitle: 'Enregistrer',
+    tooltipBody: 'Enregistre les modifications.',
+    tooltipPosition: GlassTooltipPosition.bottom,
+  ),
+],
         ),
         const SizedBox(height: 28),
 
@@ -148,39 +236,41 @@ class UniversalGlassHomePreview extends ConsumerWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
-  UniversalGlassButton(
-    buttonId: 'btn_loading_left',
-    width: 170,
-    height: 48,
-    effects: glass.effects,
-    shape: GlassShapeType.squareRounded,
-    style: GlassStyle.solidAqua,
-    label: 'Loading Gauche',
-    icon: Icons.download,
-    spinnerPosition: SpinnerPosition.left,
-    iconColor: const Color(0xFF4DD0E1),
-    futureOnTap: () async { // <- ENLEVE (ref)
-      await Future.delayed(const Duration(seconds: 2));
-      if (context.mounted) _toast(context, 'Terminé !');
-    },
-  ),
-  UniversalGlassButton(
-    buttonId: 'btn_loading_right',
-    width: 170,
-    height: 48,
-    effects: glass.effects,
-    shape: GlassShapeType.squareRounded,
-    style: GlassStyle.solidAqua,
-    label: 'Loading Droite',
-    icon: Icons.upload,
-    spinnerPosition: SpinnerPosition.right,
-    iconColor: const Color(0xFFFF5252),
-    futureOnTap: () async { // <- ENLEVE (ref)
-      await Future.delayed(const Duration(seconds: 2));
-      if (context.mounted) _toast(context, 'Upload OK');
-    },
-  ),
-],
+            UniversalGlassButton(
+              buttonId: 'btn_loading_left',
+              width: 170,
+              height: 48,
+              effects: glass.effects,
+              shape: GlassShapeType.squareRounded,
+              style: GlassStyle.solidAqua,
+              label: 'Loading Gauche',
+              icon: Icons.download,
+              spinnerPosition: SpinnerPosition.left,
+              iconColor: const Color(0xFF4DD0E1),
+              futureOnTap: () async {
+                // <- ENLEVE (ref)
+                await Future.delayed(const Duration(seconds: 2));
+                if (context.mounted) _toast(context, 'Terminé !');
+              },
+            ),
+            UniversalGlassButton(
+              buttonId: 'btn_loading_right',
+              width: 170,
+              height: 48,
+              effects: glass.effects,
+              shape: GlassShapeType.squareRounded,
+              style: GlassStyle.solidAqua,
+              label: 'Loading Droite',
+              icon: Icons.upload,
+              spinnerPosition: SpinnerPosition.right,
+              iconColor: const Color(0xFFFF5252),
+              futureOnTap: () async {
+                // <- ENLEVE (ref)
+                await Future.delayed(const Duration(seconds: 2));
+                if (context.mounted) _toast(context, 'Upload OK');
+              },
+            ),
+          ],
         ),
         const SizedBox(height: 28),
 
@@ -248,8 +338,69 @@ class UniversalGlassHomePreview extends ConsumerWidget {
           simpleOnTap: () {},
         ),
         const SizedBox(height: 40),
+
+        GlassGrid(
+          children: [
+            GlassCard(title: 'Carte 1', child: const Text('Contenu 1')),
+            GlassCard(title: 'Carte 2', child: const Text('Contenu 2')),
+            GlassCard(title: 'Carte 3', child: const Text('Contenu 3')),
+            GlassCard(title: 'Carte 4', child: const Text('Contenu 4')),
+          ],
+        ),
+ const SizedBox(height: 28),
+ GlassCard(
+  image: 'assets/images/home/glass_components.jpeg',
+  imagePosition: GlassCardImagePosition.left,
+  title: 'Universal Glass',
+  icon: Icons.computer_outlined,
+  subtitle: "Une bibliothèque d'interface moderne.",
+  config: const GlassCardConfig(
+    minHeight: 180,
+    padding: EdgeInsets.all(20),
+    backgroundImageOpacity: 0.65,
+    backgroundOverlayColor: Colors.black,
+    backgroundOverlayOpacity: 0.35,
+    
+  ),
+  onTap:() {
+    
+  },
+  showChevron: true,
+),
+ const SizedBox(height: 28),
+ GlassCard(
+  image: 'assets/images/home/glass_components.jpeg',
+  imagePosition: GlassCardImagePosition.background,
+  title: 'Composants',
+  subtitle: 'Découvrez les composants Universal Glass.',
+
+  icon: Icons.abc_sharp,
+  showChevron: true,
+  onTap: () {
+    debugPrint('Composants');
+  },
+  config: const GlassCardConfig(
+    imageWidth: 220,
+     borderRadius: 20,
+    padding: EdgeInsets.all(16),
+    minHeight: 250,
+  ),
+),
+const SizedBox(height: 28),
+GenericCard(
+  imageUrl: 'https://example.com/article.jpg',
+  title: 'Mon article',
+  subtitle: 'Description de mon article',
+  category: 'Culture',
+  height: 200,
+  effects: CardEffectsPreset.standard,
+  onTap: () {
+    debugPrint('Article sélectionné');
+  },
+)
       ],
     );
+    //assets/images/home/glass_components.jpeg
   }
 
   Widget _sectionTitle(GlassLayoutContext glass, String title) => Text(

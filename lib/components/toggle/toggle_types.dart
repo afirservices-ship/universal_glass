@@ -1,6 +1,7 @@
 // lib/components/toggle/toggle_types.dart
 
 import 'package:flutter/material.dart';
+import 'package:universal_glass/enums/glass_enums.dart';
 
 /// ============================================================================
 /// ORIENTATION COMMUNE À TOUS LES TOGGLES
@@ -12,7 +13,6 @@ import 'package:flutter/material.dart';
 /// - Ne pas redéclarer ToggleOrientation ailleurs.
 /// - Les widgets de toggle importent ce fichier.
 ///
-enum ToggleOrientation { horizontal, vertical }
 
 /// ============================================================================
 /// TYPE DE TOGGLE PHYSIQUE
@@ -25,15 +25,6 @@ enum ToggleOrientation { horizontal, vertical }
 /// - Aucune dépendance vers un widget particulier.
 /// - Peut être utilisé par des registres, factories ou adaptateurs.
 ///
-enum PhysicalToggleType {
-  metal,
-  rocker,
-  rotary,
-  push,
-  guarded,
-  slider,
-  glass,
-}
 
 /// ============================================================================
 /// UTILITAIRES D'ORIENTATION

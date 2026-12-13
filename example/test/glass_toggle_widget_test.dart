@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:universal_glass/glass.dart';
 
-
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -63,7 +61,9 @@ void main() {
   // 3. DIMENSIONS PAR DÉFAUT - MEDIUM
   // ==========================================================================
 
-  testWidgets('GlassToggle respecte ses dimensions par défaut medium', (tester) async {
+  testWidgets('GlassToggle respecte ses dimensions par défaut medium', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       buildTestApp(child: GlassToggle(value: false, onChanged: (_) {})),
     );
@@ -119,7 +119,9 @@ void main() {
   // 5. TAP RÉEL OFF → ON
   // ==========================================================================
 
-  testWidgets('GlassToggle déclenche onChanged lors du tap OFF → ON', (tester) async {
+  testWidgets('GlassToggle déclenche onChanged lors du tap OFF → ON', (
+    tester,
+  ) async {
     bool? changedValue;
 
     await tester.pumpWidget(
@@ -144,7 +146,9 @@ void main() {
   // 6. TAP RÉEL ON → OFF
   // ==========================================================================
 
-  testWidgets('GlassToggle déclenche onChanged lors du tap ON → OFF', (tester) async {
+  testWidgets('GlassToggle déclenche onChanged lors du tap ON → OFF', (
+    tester,
+  ) async {
     bool? changedValue;
 
     await tester.pumpWidget(
@@ -169,7 +173,9 @@ void main() {
   // 7. VRAI CYCLE OFF → ON → OFF
   // ==========================================================================
 
-  testWidgets('GlassToggle fonctionne sur un cycle complet OFF → ON → OFF', (tester) async {
+  testWidgets('GlassToggle fonctionne sur un cycle complet OFF → ON → OFF', (
+    tester,
+  ) async {
     bool value = false;
 
     await tester.pumpWidget(
@@ -302,7 +308,9 @@ void main() {
     );
 
     await tester.pump();
-    final track = tester.widget<GlassToggleTrack>(find.byType(GlassToggleTrack));
+    final track = tester.widget<GlassToggleTrack>(
+      find.byType(GlassToggleTrack),
+    );
     final knob = tester.widget<GlassToggleKnob>(find.byType(GlassToggleKnob));
     expect(track.value, isTrue);
     expect(knob.value, isTrue);
@@ -312,7 +320,9 @@ void main() {
   // 12. TRACK ET KNOB REÇOIVENT ACTIVE COLOR
   // ==========================================================================
 
-  testWidgets('GlassToggle transmet activeColor au Track et Knob', (tester) async {
+  testWidgets('GlassToggle transmet activeColor au Track et Knob', (
+    tester,
+  ) async {
     const customColor = Colors.orange;
 
     await tester.pumpWidget(
@@ -326,7 +336,9 @@ void main() {
     );
 
     await tester.pump();
-    final track = tester.widget<GlassToggleTrack>(find.byType(GlassToggleTrack));
+    final track = tester.widget<GlassToggleTrack>(
+      find.byType(GlassToggleTrack),
+    );
     final knob = tester.widget<GlassToggleKnob>(find.byType(GlassToggleKnob));
     expect(track.activeColor, customColor);
     expect(knob.activeColor, customColor);
@@ -338,7 +350,9 @@ void main() {
 
   testWidgets('GlassToggleTrack contient GlassHighlight', (tester) async {
     await tester.pumpWidget(
-      buildTestApp(child: const GlassToggle(value: false, onChanged: _dummyOnChanged)),
+      buildTestApp(
+        child: const GlassToggle(value: false, onChanged: _dummyOnChanged),
+      ),
     );
     await tester.pump();
     expect(find.byType(GlassHighlight), findsOneWidget);
@@ -359,7 +373,10 @@ void main() {
             children: [
               GlassToggle(value: firstValue, onChanged: (v) => firstValue = v),
               const SizedBox(width: 20),
-              GlassToggle(value: secondValue, onChanged: (v) => secondValue = v),
+              GlassToggle(
+                value: secondValue,
+                onChanged: (v) => secondValue = v,
+              ),
             ],
           ),
         ),
@@ -384,7 +401,9 @@ void main() {
     final receivedValues = <bool>[];
 
     await tester.pumpWidget(
-      buildTestApp(child: GlassToggle(value: false, onChanged: receivedValues.add)),
+      buildTestApp(
+        child: GlassToggle(value: false, onChanged: receivedValues.add),
+      ),
     );
     await tester.pump();
     await tester.tap(find.byType(GlassToggle));
@@ -392,7 +411,9 @@ void main() {
     expect(receivedValues, [true]);
 
     await tester.pumpWidget(
-      buildTestApp(child: GlassToggle(value: true, onChanged: receivedValues.add)),
+      buildTestApp(
+        child: GlassToggle(value: true, onChanged: receivedValues.add),
+      ),
     );
     await tester.pump();
     await tester.tap(find.byType(GlassToggle));

@@ -1,0 +1,396 @@
+
+{
+  "title": "FICHE DE RENSEIGNEMENT CLIENT",
+  "subtitle": "Contacts : 71 13 76 75 / 65 52 53 55",
+  "icon": "home",
+  "headerImage": null,
+  "types": [
+    {
+      "code": "F2_SOCIAL",
+      "label": "VILLA F2 - 2 PIÈCES",
+      "category": "SOCIAL",
+      "isSocial": true,
+      "prix": {
+        "min": 7500000,
+        "max": 12500000
+      },
+      "terrain": "240 m²",
+      "bati": "60 m²",
+      "images": [
+        "asset:assets/villas/f2.png"
+      ],
+      "composition": [
+        {
+          "label": "1 Chambre",
+          "icon": "material:bed",
+          "checked": true
+        },
+        {
+          "label": "1 Salon",
+          "icon": "material:sofa",
+          "checked": false
+        },
+        {
+          "label": "1 Toilette interne",
+          "icon": "material:toilet",
+          "checked": false
+        },
+        {
+          "label": "1 Cuisine externe",
+          "icon": "asset:assets/icons/kitchen.png",
+          "checked": false
+        }
+      ],
+      "finition": [
+        {
+          "label": "Dallage lissé",
+          "icon": "material:grid_on",
+          "checked": false
+        },
+        {
+          "label": "Clôture",
+          "icon": "material:fence",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "code": "F3_SOCIAL",
+      "label": "VILLA F3 - 3 PIÈCES",
+      "category": "SOCIAL",
+      "isSocial": true,
+      "prix": {
+        "min": 9500000,
+        "max": 14500000
+      },
+      "terrain": "240 m²",
+      "bati": "85 m²",
+      "images": [
+        "asset:assets/villas/f31.png"
+      ],
+      "composition": [
+        {
+          "label": "2 Chambres",
+          "icon": "material:bed",
+          "checked": false
+        },
+        {
+          "label": "1 Salon",
+          "icon": "material:sofa",
+          "checked": false
+        },
+        {
+          "label": "1 Toilette",
+          "icon": "material:toilet",
+          "checked": false
+        },
+        {
+          "label": "1 Cuisine externe",
+          "icon": "asset:assets/icons/kitchen.png",
+          "checked": false
+        }
+      ],
+      "finition": [
+        {
+          "label": "Dallage lissé",
+          "icon": "material:grid_on",
+          "checked": false
+        },
+        {
+          "label": "Clôture",
+          "icon": "material:fence",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "code": "F3_STANDARD",
+      "label": "VILLA F3 - 3 PIÈCES",
+      "category": "STANDARD",
+      "isSocial": false,
+      "prix": {
+        "min": 12500000,
+        "max": 22500000
+      },
+      "terrain": "240 m²",
+      "bati": "85 m²",
+      "images": [
+        "asset:assets/villas/f3_standard.png"
+      ],
+      "composition": [
+        {
+          "label": "2 Chambres",
+          "icon": "material:bed",
+          "checked": false
+        },
+        {
+          "label": "1 Salon",
+          "icon": "material:sofa",
+          "checked": false
+        },
+        {
+          "label": "1 Toilette interne",
+          "icon": "material:toilet",
+          "checked": false
+        },
+        {
+          "label": "1 Cuisine externe",
+          "icon": "asset:assets/icons/kitchen.png",
+          "checked": false
+        }
+      ],
+      "finition": [
+        {
+          "label": "Carrelage 30x30",
+          "icon": "material:grid_on",
+          "checked": false
+        },
+        {
+          "label": "Peinture standard",
+          "icon": "material:format_paint",
+          "checked": false
+        },
+        {
+          "label": "Faux plafond (Bois)",
+          "icon": "material:roofing",
+          "checked": false
+        },
+        {
+          "label": "Ouvertures en persienne/vitre",
+          "icon": "material:window",
+          "checked": false
+        },
+        {
+          "label": "Clôture",
+          "icon": "material:fence",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "code": "F4_STANDARD",
+      "label": "VILLA F4 - 4 PIÈCES",
+      "category": "STANDARD",
+      "isSocial": false,
+      "prix": {
+        "min": 16000000,
+        "max": 26000000
+      },
+      "terrain": "240 m²",
+      "bati": "105 m²",
+      "images": [
+        "asset:assets/villas/f4_standard.png"
+      ],
+      "composition": [
+        {
+          "label": "3 Chambres",
+          "icon": "material:bed",
+          "checked": false
+        },
+        {
+          "label": "1 Salon",
+          "icon": "material:sofa",
+          "checked": false
+        },
+        {
+          "label": "2 Toilettes internes",
+          "icon": "material:toilet",
+          "checked": false
+        },
+        {
+          "label": "1 Cuisine externe",
+          "icon": "asset:assets/icons/kitchen.png",
+          "checked": false
+        }
+      ],
+      "finition": [
+        {
+          "label": "Carrelage 30x30",
+          "icon": "material:grid_on",
+          "checked": false
+        },
+        {
+          "label": "Peinture standard",
+          "icon": "material:format_paint",
+          "checked": false
+        },
+        {
+          "label": "Faux plafond (Bois)",
+          "icon": "material:roofing",
+          "checked": false
+        },
+        {
+          "label": "Ouvertures en persienne/vitre",
+          "icon": "material:window",
+          "checked": false
+        },
+        {
+          "label": "Clôture",
+          "icon": "material:fence",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "code": "F3_LUXE",
+      "label": "VILLA F3 - 3 PIÈCES",
+      "category": "LUXE",
+      "isSocial": false,
+      "prix": {
+        "min": 19000000,
+        "max": 35000000
+      },
+      "terrain": "240 à 300 m²",
+      "bati": "85 m²",
+      "images": [
+        "asset:assets/villas/f3_luxe.png"
+      ],
+      "composition": [
+        {
+          "label": "2 Chambres",
+          "icon": "material:bed",
+          "checked": false
+        },
+        {
+          "label": "1 Salon + 1 Salle à manger",
+          "icon": "material:chair",
+          "checked": false
+        },
+        {
+          "label": "1 Cuisine interne",
+          "icon": "asset:assets/icons/kitchen.png",
+          "checked": false
+        },
+        {
+          "label": "2 toilettes internes + 1 externe",
+          "icon": "material:toilet",
+          "checked": false
+        }
+      ],
+      "finition": [
+        {
+          "label": "Carrelage 60x60",
+          "icon": "material:grid_on",
+          "checked": false
+        },
+        {
+          "label": "Plafond staff",
+          "icon": "material:roofing",
+          "checked": false
+        },
+        {
+          "label": "Ouvertures vitrées",
+          "icon": "material:window",
+          "checked": false
+        },
+        {
+          "label": "Appareillages électriques et plomberie de luxe (Prémium)",
+          "icon": "material:plumbing",
+          "checked": false
+        }
+      ]
+    },
+    {
+      "code": "F4_LUXE",
+      "label": "VILLA F4 - 4 PIÈCES",
+      "category": "LUXE",
+      "isSocial": false,
+      "prix": {
+        "min": 22000000,
+        "max": 37000000
+      },
+      "terrain": "240 à 600 m²",
+      "bati": "105 m²",
+      "images": [
+        "asset:assets/villas/f4_luxe.png"
+      ],
+      "composition": [
+        {
+          "label": "3 Chambres",
+          "icon": "material:bed",
+          "checked": false
+        },
+        {
+          "label": "1 Salon + Salle à manger",
+          "icon": "material:chair",
+          "checked": false
+        },
+        {
+          "label": "1 Cuisine interne",
+          "icon": "asset:assets/icons/kitchen.png",
+          "checked": false
+        },
+        {
+          "label": "3 toilettes internes + 1 externe",
+          "icon": "material:toilet",
+          "checked": false
+        }
+      ],
+      "finition": [
+        {
+          "label": "Carrelage 60x60",
+          "icon": "material:grid_on",
+          "checked": false
+        },
+        {
+          "label": "Plafond staff",
+          "icon": "material:roofing",
+          "checked": false
+        },
+        {
+          "label": "Ouvertures vitrées",
+          "icon": "material:window",
+          "checked": false
+        },
+        {
+          "label": "Appareillages électriques et plomberie de luxe (Prémium)",
+          "icon": "material:plumbing",
+          "checked": false
+        }
+      ]
+    }
+  ],
+  "zones": [
+    "BASSEM YAM",
+    "BASSINKO",
+    "BOASSA",
+    "GONSIN",
+    "GARGHIN",
+    "LOUMBILA",
+    "PABRE",
+    "SAABA",
+    "SILMIOUGOU",
+    "ZAGTOULI",
+    "TABTENGA",
+    "TANGHIN DASSOURI",
+    "GAMPELA",
+    "KOUBRI",
+    "TAMSSIN",
+    "DONSIN",
+    "NAGRINGO",
+    "RAGNOGO"
+  ],
+  "conditions": [
+    {
+      "label": "Paiement Cash - Remise 2,5%",
+      "icon": "material:pay",
+      "checked": true
+    },
+    {
+      "label": "Apport 50% + Paiement 12 mois",
+      "icon": "material:pay",
+      "checked": true
+    },
+    {
+      "label": "Apport 30% + Crédit Bancaire",
+      "icon": "material:pay",
+      "checked": true
+    },
+    {
+      "label": "Crédit Bancaire",
+      "icon": "material:pay",
+      "checked": true
+    }
+  ]
+}
+

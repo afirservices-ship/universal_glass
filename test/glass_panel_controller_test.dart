@@ -46,9 +46,7 @@ void main() {
   // HELPER
   // ==========================================================================
 
-  Future<GlassPanelController> createController(
-    WidgetTester tester,
-  ) async {
+  Future<GlassPanelController> createController(WidgetTester tester) async {
     late GlassPanelController controller;
 
     // ------------------------------------------------------------------------
@@ -57,8 +55,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues({});
 
-    final SharedPreferences prefs =
-        await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
 
     // ------------------------------------------------------------------------
     // APPLICATION DE TEST
@@ -66,18 +63,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(
-            prefs,
-          ),
-        ],
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
         child: MaterialApp(
           home: Consumer(
-            builder: (
-              BuildContext context,
-              WidgetRef ref,
-              Widget? child,
-            ) {
+            builder: (BuildContext context, WidgetRef ref, Widget? child) {
               controller = GlassPanelController(ref);
 
               return const SizedBox.shrink();
@@ -93,9 +82,7 @@ void main() {
 
     // Laisse également le microtask lancé par GlassThemeNotifier.build()
     // terminer avant de retourner le controller.
-    await tester.pump(
-      const Duration(milliseconds: 10),
-    );
+    await tester.pump(const Duration(milliseconds: 10));
 
     return controller;
   }
@@ -104,550 +91,313 @@ void main() {
   // 1. CONSTRUCTION
   // ==========================================================================
 
-  testWidgets(
-    'GlassPanelController peut être créé avec un WidgetRef',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('GlassPanelController peut être créé avec un WidgetRef', (
+    tester,
+  ) async {
+    final GlassPanelController controller = await createController(tester);
 
-      expect(
-        controller,
-        isA<GlassPanelController>(),
-      );
-    },
-  );
+    expect(controller, isA<GlassPanelController>());
+  });
 
   // ==========================================================================
   // 2. NOTIFIER DES BOUTONS
   // ==========================================================================
 
-  testWidgets(
-    'GlassPanelController expose le notifier GlassButton',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('GlassPanelController expose le notifier GlassButton', (
+    tester,
+  ) async {
+    final GlassPanelController controller = await createController(tester);
 
-      expect(
-        controller.notifier,
-        isA<GlassButtonNotifier>(),
-      );
-    },
-  );
+    expect(controller.notifier, isA<GlassButtonNotifier>());
+  });
 
   // ==========================================================================
   // 3. THÈME
   // ==========================================================================
 
-  testWidgets(
-    'GlassPanelController expose le thème Glass',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('GlassPanelController expose le thème Glass', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      expect(
-        controller.theme,
-        isA<GlassThemeState>(),
-      );
-    },
-  );
+    expect(controller.theme, isA<GlassThemeState>());
+  });
 
   // ==========================================================================
   // 4. STYLE AQUA
   // ==========================================================================
 
-  testWidgets(
-    'useAquaStyle correspond au thème actuel',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('useAquaStyle correspond au thème actuel', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      expect(
-        controller.useAquaStyle,
-        controller.theme.useAquaStyle,
-      );
-    },
-  );
+    expect(controller.useAquaStyle, controller.theme.useAquaStyle);
+  });
 
   // ==========================================================================
   // 5. STYLE GLASS
   // ==========================================================================
 
-  testWidgets(
-    'currentStyle retourne le style Glass actuel',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('currentStyle retourne le style Glass actuel', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      expect(
-        controller.currentStyle,
-        controller.theme.style,
-      );
+    expect(controller.currentStyle, controller.theme.style);
 
-      expect(
-        controller.currentStyle,
-        isA<GlassStyle>(),
-      );
-    },
-  );
+    expect(controller.currentStyle, isA<GlassStyle>());
+  });
 
   // ==========================================================================
   // 6. STYLE AQUA PAR DÉFAUT
   // ==========================================================================
 
-  testWidgets(
-    'le style Aqua est actif par défaut',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('le style Aqua est actif par défaut', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      expect(
-        controller.useAquaStyle,
-        isTrue,
-      );
+    expect(controller.useAquaStyle, isTrue);
 
-      expect(
-        controller.currentStyle,
-        GlassStyle.transparentAqua,
-      );
-    },
-  );
+    expect(controller.currentStyle, GlassStyle.transparentAqua);
+  });
 
   // ==========================================================================
   // 7. CHANGEMENT VERS CLASSIC
   // ==========================================================================
 
-  testWidgets(
-    'changeStyle(false) active le style Classic',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('changeStyle(false) active le style Classic', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      await controller.changeStyle(false);
+    await controller.changeStyle(false);
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.useAquaStyle,
-        isFalse,
-      );
+    expect(controller.useAquaStyle, isFalse);
 
-      expect(
-        controller.currentStyle,
-        GlassStyle.opaqueMat,
-      );
-    },
-  );
+    expect(controller.currentStyle, GlassStyle.opaqueMat);
+  });
 
   // ==========================================================================
   // 8. CHANGEMENT VERS AQUA
   // ==========================================================================
 
-  testWidgets(
-    'changeStyle(true) active le style Aqua',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('changeStyle(true) active le style Aqua', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      await controller.changeStyle(false);
+    await controller.changeStyle(false);
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.useAquaStyle,
-        isFalse,
-      );
+    expect(controller.useAquaStyle, isFalse);
 
-      await controller.changeStyle(true);
+    await controller.changeStyle(true);
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.useAquaStyle,
-        isTrue,
-      );
+    expect(controller.useAquaStyle, isTrue);
 
-      expect(
-        controller.currentStyle,
-        GlassStyle.transparentAqua,
-      );
-    },
-  );
+    expect(controller.currentStyle, GlassStyle.transparentAqua);
+  });
 
   // ==========================================================================
   // 9. TOGGLE STYLE
   // ==========================================================================
 
-  testWidgets(
-    'toggleStyle inverse le style Aqua',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('toggleStyle inverse le style Aqua', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      final bool initialValue =
-          controller.useAquaStyle;
+    final bool initialValue = controller.useAquaStyle;
 
-      await controller.toggleStyle();
+    await controller.toggleStyle();
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.useAquaStyle,
-        isNot(initialValue),
-      );
+    expect(controller.useAquaStyle, isNot(initialValue));
 
-      await controller.toggleStyle();
+    await controller.toggleStyle();
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.useAquaStyle,
-        initialValue,
-      );
-    },
-  );
+    expect(controller.useAquaStyle, initialValue);
+  });
 
   // ==========================================================================
   // 10. PERSISTANCE DU STYLE
   // ==========================================================================
 
-  testWidgets(
-    'le changement de style est persisté',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('le changement de style est persisté', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      await controller.changeStyle(false);
+    await controller.changeStyle(false);
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.useAquaStyle,
-        isFalse,
-      );
-    },
-  );
+    expect(controller.useAquaStyle, isFalse);
+  });
 
   // ==========================================================================
   // 11. RESET THÈME
   // ==========================================================================
 
-  testWidgets(
-    'resetTheme restaure le style Aqua',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('resetTheme restaure le style Aqua', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      await controller.changeStyle(false);
+    await controller.changeStyle(false);
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.useAquaStyle,
-        isFalse,
-      );
+    expect(controller.useAquaStyle, isFalse);
 
-      await controller.resetTheme();
+    await controller.resetTheme();
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.useAquaStyle,
-        isTrue,
-      );
+    expect(controller.useAquaStyle, isTrue);
 
-      expect(
-        controller.currentStyle,
-        GlassStyle.transparentAqua,
-      );
-    },
-  );
+    expect(controller.currentStyle, GlassStyle.transparentAqua);
+  });
 
   // ==========================================================================
   // 12. INITIALISATION
   // ==========================================================================
 
-  testWidgets(
-    'initialize crée tous les boutons Glass par défaut',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('initialize crée tous les boutons Glass par défaut', (
+    tester,
+  ) async {
+    final GlassPanelController controller = await createController(tester);
 
-      controller.initialize();
+    controller.initialize();
 
-      await tester.pump();
+    await tester.pump();
 
-      for (final String id in defaultGlassButtonIds) {
-        expect(
-          controller.isActive(id),
-          isFalse,
-          reason:
-              'Le bouton "$id" doit être OFF après initialize().',
-        );
+    for (final String id in defaultGlassButtonIds) {
+      expect(
+        controller.isActive(id),
+        isFalse,
+        reason: 'Le bouton "$id" doit être OFF après initialize().',
+      );
 
-        expect(
-          controller.isLoading(id),
-          isFalse,
-          reason:
-              'Le bouton "$id" ne doit pas être en loading.',
-        );
-      }
-    },
-  );
+      expect(
+        controller.isLoading(id),
+        isFalse,
+        reason: 'Le bouton "$id" ne doit pas être en loading.',
+      );
+    }
+  });
 
   // ==========================================================================
   // 13. ÉTAT D'UN BOUTON INCONNU
   // ==========================================================================
 
-  testWidgets(
-    'stateOf retourne un état par défaut pour un bouton inconnu',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('stateOf retourne un état par défaut pour un bouton inconnu', (
+    tester,
+  ) async {
+    final GlassPanelController controller = await createController(tester);
 
-      final GlassButtonState state =
-          controller.stateOf(
-        'unknown',
-      );
+    final GlassButtonState state = controller.stateOf('unknown');
 
-      expect(
-        state,
-        isA<GlassButtonState>(),
-      );
+    expect(state, isA<GlassButtonState>());
 
-      expect(
-        state.isActive,
-        isFalse,
-      );
+    expect(state.isActive, isFalse);
 
-      expect(
-        state.isLoading,
-        isFalse,
-      );
+    expect(state.isLoading, isFalse);
 
-      expect(
-        state.customText,
-        isNull,
-      );
-    },
-  );
+    expect(state.customText, isNull);
+  });
 
   // ==========================================================================
   // 14. BOUTON ACTIF
   // ==========================================================================
 
-  testWidgets(
-    'activate active réellement un bouton',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('activate active réellement un bouton', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      controller.initialize();
+    controller.initialize();
 
-      controller.activate(
-        'rotation',
-      );
+    controller.activate('rotation');
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.isActive(
-          'rotation',
-        ),
-        isTrue,
-      );
-    },
-  );
+    expect(controller.isActive('rotation'), isTrue);
+  });
 
   // ==========================================================================
   // 15. DÉSACTIVATION
   // ==========================================================================
 
-  testWidgets(
-    'deactivate désactive réellement un bouton',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('deactivate désactive réellement un bouton', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      controller.initialize();
+    controller.initialize();
 
-      controller.activate(
-        'rotation',
-      );
+    controller.activate('rotation');
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.isActive(
-          'rotation',
-        ),
-        isTrue,
-      );
+    expect(controller.isActive('rotation'), isTrue);
 
-      controller.deactivate(
-        'rotation',
-      );
+    controller.deactivate('rotation');
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.isActive(
-          'rotation',
-        ),
-        isFalse,
-      );
-    },
-  );
+    expect(controller.isActive('rotation'), isFalse);
+  });
 
   // ==========================================================================
   // 16. TOGGLE BOUTON
   // ==========================================================================
 
-  testWidgets(
-    'toggle inverse réellement l’état du bouton',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('toggle inverse réellement l’état du bouton', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      controller.initialize();
+    controller.initialize();
 
-      expect(
-        controller.isActive(
-          'volume',
-        ),
-        isFalse,
-      );
+    expect(controller.isActive('volume'), isFalse);
 
-      controller.toggle(
-        'volume',
-      );
+    controller.toggle('volume');
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.isActive(
-          'volume',
-        ),
-        isTrue,
-      );
+    expect(controller.isActive('volume'), isTrue);
 
-      controller.toggle(
-        'volume',
-      );
+    controller.toggle('volume');
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.isActive(
-          'volume',
-        ),
-        isFalse,
-      );
-    },
-  );
+    expect(controller.isActive('volume'), isFalse);
+  });
 
   // ==========================================================================
   // 17. RESET BOUTON
   // ==========================================================================
 
-  testWidgets(
-    'resetButton remet un bouton à OFF',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('resetButton remet un bouton à OFF', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      controller.initialize();
+    controller.initialize();
 
-      controller.activate(
-        'brightness',
-      );
+    controller.activate('brightness');
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.isActive(
-          'brightness',
-        ),
-        isTrue,
-      );
+    expect(controller.isActive('brightness'), isTrue);
 
-      controller.resetButton(
-        'brightness',
-      );
+    controller.resetButton('brightness');
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.isActive(
-          'brightness',
-        ),
-        isFalse,
-      );
-    },
-  );
+    expect(controller.isActive('brightness'), isFalse);
+  });
 
   // ==========================================================================
   // 18. RESET BOUTON ACTIF
   // ==========================================================================
 
-  testWidgets(
-    'resetButton peut restaurer un bouton à ON',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('resetButton peut restaurer un bouton à ON', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      controller.initialize();
+    controller.initialize();
 
-      controller.resetButton(
-        'notification',
-        active: true,
-      );
+    controller.resetButton('notification', active: true);
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.isActive(
-          'notification',
-        ),
-        isTrue,
-      );
-    },
-  );
+    expect(controller.isActive('notification'), isTrue);
+  });
 
   // ==========================================================================
   // 19. CUSTOM TEXT
@@ -655,20 +405,12 @@ void main() {
 
   testWidgets(
     'customText retourne null lorsqu’aucun texte personnalisé n’existe',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+    (tester) async {
+      final GlassPanelController controller = await createController(tester);
 
       controller.initialize();
 
-      expect(
-        controller.customText(
-          'custom_unique',
-        ),
-        isNull,
-      );
+      expect(controller.customText('custom_unique'), isNull);
     },
   );
 
@@ -676,36 +418,21 @@ void main() {
   // 20. RESET CONSERVE LE TYPE DU THÈME
   // ==========================================================================
 
-  testWidgets(
-    'resetTheme conserve un GlassThemeState valide',
-    (
-      tester,
-    ) async {
-      final GlassPanelController controller =
-          await createController(tester);
+  testWidgets('resetTheme conserve un GlassThemeState valide', (tester) async {
+    final GlassPanelController controller = await createController(tester);
 
-      await controller.changeStyle(false);
+    await controller.changeStyle(false);
 
-      await tester.pump();
+    await tester.pump();
 
-      await controller.resetTheme();
+    await controller.resetTheme();
 
-      await tester.pump();
+    await tester.pump();
 
-      expect(
-        controller.theme,
-        isA<GlassThemeState>(),
-      );
+    expect(controller.theme, isA<GlassThemeState>());
 
-      expect(
-        controller.theme.useAquaStyle,
-        isTrue,
-      );
+    expect(controller.theme.useAquaStyle, isTrue);
 
-      expect(
-        controller.currentStyle,
-        GlassStyle.transparentAqua,
-      );
-    },
-  );
+    expect(controller.currentStyle, GlassStyle.transparentAqua);
+  });
 }

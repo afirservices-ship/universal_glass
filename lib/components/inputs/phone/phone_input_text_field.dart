@@ -89,10 +89,7 @@ class PhoneInputTextField extends StatelessWidget {
 
         hintText: hintText,
 
-        hintStyle: TextStyle(
-          color: hintColor,
-          fontSize: hintFontSize,
-        ),
+        hintStyle: TextStyle(color: hintColor, fontSize: hintFontSize),
 
         errorText: null,
 
@@ -100,10 +97,7 @@ class PhoneInputTextField extends StatelessWidget {
 
         suffixIcon: suffixIcon,
 
-        suffixIconConstraints: const BoxConstraints(
-          minWidth: 0,
-          minHeight: 0,
-        ),
+        suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
 
         border: InputBorder.none,
         enabledBorder: InputBorder.none,

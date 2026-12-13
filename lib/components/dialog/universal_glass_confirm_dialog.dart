@@ -247,52 +247,54 @@ class _UniversalGlassConfirmDialogViewState
                 // CONFIRMER
                 // ==============================================================
                 Expanded(
-                 child: UniversalGlassButton(
-  buttonId: '${baseId}_confirm',
-  height: isSmallMobile ? 44 : 48,
-  borderRadius: 14,
-  shape: widget.shape,
-  style: effectiveStyle,
+                  child: UniversalGlassButton(
+                    buttonId: '${baseId}_confirm',
+                    height: isSmallMobile ? 44 : 48,
+                    borderRadius: 14,
+                    shape: widget.shape,
+                    style: effectiveStyle,
 
-  // ----------------------------------------------------------
-  // EFFETS DU BOUTON CONFIRMER
-  // ----------------------------------------------------------
-  effects: GlassEffects(
-    blur: effectiveEffects.blur,
-    noise: effectiveEffects.noise,
-    surfaceOpacity: (effectiveEffects.surfaceOpacity + 0.1).clamp(0.0, 1.0),
-    bgGradient: [
-      effectiveConfirmColor.withValues(alpha: 0.90),
-      effectiveConfirmColor.withValues(alpha: 0.80),
-    ],
-    borderGradient: [
-      effectiveConfirmColor.withValues(alpha: 0.95),
-      effectiveConfirmColor.withValues(alpha: 0.85),
-    ],
-    enableGlow: effectiveEffects.enableGlow,
-    glowOpacity: effectiveEffects.glowOpacity,
-    glowBlur: effectiveEffects.glowBlur,
-    enableShadow: effectiveEffects.enableShadow,
-    shadowOpacity: effectiveEffects.shadowOpacity,
-    shadowBlur: effectiveEffects.shadowBlur,
-    shadowOffsetY: effectiveEffects.shadowOffsetY,
-  ),
+                    // ----------------------------------------------------------
+                    // EFFETS DU BOUTON CONFIRMER
+                    // ----------------------------------------------------------
+                    effects: GlassEffects(
+                      blur: effectiveEffects.blur,
+                      noise: effectiveEffects.noise,
+                      surfaceOpacity: (effectiveEffects.surfaceOpacity + 0.1)
+                          .clamp(0.0, 1.0),
+                      bgGradient: [
+                        effectiveConfirmColor.withValues(alpha: 0.90),
+                        effectiveConfirmColor.withValues(alpha: 0.80),
+                      ],
+                      borderGradient: [
+                        effectiveConfirmColor.withValues(alpha: 0.95),
+                        effectiveConfirmColor.withValues(alpha: 0.85),
+                      ],
+                      enableGlow: effectiveEffects.enableGlow,
+                      glowOpacity: effectiveEffects.glowOpacity,
+                      glowBlur: effectiveEffects.glowBlur,
+                      enableShadow: effectiveEffects.enableShadow,
+                      shadowOpacity: effectiveEffects.shadowOpacity,
+                      shadowBlur: effectiveEffects.shadowBlur,
+                      shadowOffsetY: effectiveEffects.shadowOffsetY,
+                    ),
 
-  label: widget.confirmText,
-  iconColor: Colors.white,
+                    label: widget.confirmText,
+                    iconColor: Colors.white,
 
-  // ----------------------------------------------------------
-  // CONFIRMATION
-  // ----------------------------------------------------------
-  futureOnTap: () async { // <- ENLEVE (buttonRef)
-    if (widget.onConfirm != null) {
-      await widget.onConfirm!();
-    }
-    if (context.mounted) {
-      Navigator.of(context).pop(true);
-    }
-  },
-),
+                    // ----------------------------------------------------------
+                    // CONFIRMATION
+                    // ----------------------------------------------------------
+                    futureOnTap: () async {
+                      // <- ENLEVE (buttonRef)
+                      if (widget.onConfirm != null) {
+                        await widget.onConfirm!();
+                      }
+                      if (context.mounted) {
+                        Navigator.of(context).pop(true);
+                      }
+                    },
+                  ),
                 ),
               ],
             ),

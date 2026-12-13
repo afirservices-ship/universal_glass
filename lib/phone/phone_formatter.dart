@@ -1,4 +1,3 @@
-
 import 'phone_country.dart';
 
 /// ============================================================================
@@ -24,13 +23,8 @@ abstract final class PhoneFormatter {
   // ==========================================================================
 
   /// Supprime tout ce qui n'est pas un chiffre.
-  static String digitsOnly(
-    String value,
-  ) {
-    return value.replaceAll(
-      RegExp(r'\D'),
-      '',
-    );
+  static String digitsOnly(String value) {
+    return value.replaceAll(RegExp(r'\D'), '');
   }
 
   // ==========================================================================
@@ -42,9 +36,7 @@ abstract final class PhoneFormatter {
   /// Exemple :
   ///
   /// "71 20 00 00" → "71200000"
-  static String normalizeNational(
-    String value,
-  ) {
+  static String normalizeNational(String value) {
     return digitsOnly(value);
   }
 
@@ -57,21 +49,13 @@ abstract final class PhoneFormatter {
   /// Exemple :
   ///
   /// +22671200000 → 71200000
-  static String removeDialCode(
-    String value,
-    PhoneCountry country,
-  ) {
-    String digits =
-        digitsOnly(value);
+  static String removeDialCode(String value, PhoneCountry country) {
+    String digits = digitsOnly(value);
 
-    final String dialCode =
-        digitsOnly(country.dialCode);
+    final String dialCode = digitsOnly(country.dialCode);
 
-    if (dialCode.isNotEmpty &&
-        digits.startsWith(dialCode)) {
-      digits = digits.substring(
-        dialCode.length,
-      );
+    if (dialCode.isNotEmpty && digits.startsWith(dialCode)) {
+      digits = digits.substring(dialCode.length);
     }
 
     return digits;
@@ -90,12 +74,8 @@ abstract final class PhoneFormatter {
   /// devient :
   ///
   /// 71 20 00 00
-  static String formatNational(
-    String value,
-    PhoneCountry country,
-  ) {
-    final String digits =
-        normalizeNational(value);
+  static String formatNational(String value, PhoneCountry country) {
+    final String digits = normalizeNational(value);
 
     if (digits.isEmpty) {
       return '';
@@ -105,30 +85,18 @@ abstract final class PhoneFormatter {
       return digits;
     }
 
-    final List<String> groups =
-        <String>[];
+    final List<String> groups = <String>[];
 
     int offset = 0;
 
-    for (final int groupLength
-        in country.formatGroups) {
+    for (final int groupLength in country.formatGroups) {
       if (offset >= digits.length) {
         break;
       }
 
-      final int end =
-          (offset + groupLength)
-              .clamp(
-        0,
-        digits.length,
-      );
+      final int end = (offset + groupLength).clamp(0, digits.length);
 
-      groups.add(
-        digits.substring(
-          offset,
-          end,
-        ),
-      );
+      groups.add(digits.substring(offset, end));
 
       offset = end;
     }
@@ -136,9 +104,7 @@ abstract final class PhoneFormatter {
     // Si des chiffres restent après les
     // groupes définis, on les conserve.
     if (offset < digits.length) {
-      groups.add(
-        digits.substring(offset),
-      );
+      groups.add(digits.substring(offset));
     }
 
     return groups.join(' ');
@@ -153,16 +119,9 @@ abstract final class PhoneFormatter {
   /// Exemple :
   ///
   /// +226 71 20 00 00
-  static String formatInternational(
-    String value,
-    PhoneCountry country,
-  ) {
-    final String national =
-        formatNational(
-      removeDialCode(
-        value,
-        country,
-      ),
+  static String formatInternational(String value, PhoneCountry country) {
+    final String national = formatNational(
+      removeDialCode(value, country),
       country,
     );
 
@@ -178,15 +137,10 @@ abstract final class PhoneFormatter {
   // ==========================================================================
 
   /// Limite le numéro au nombre maximal de chiffres autorisés.
-  static String limitDigits(
-    String value,
-    PhoneCountry country,
-  ) {
-    final String digits =
-        normalizeNational(value);
+  static String limitDigits(String value, PhoneCountry country) {
+    final String digits = normalizeNational(value);
 
-    final int max =
-        country.maxNationalDigits;
+    final int max = country.maxNationalDigits;
 
     if (max <= 0) {
       return digits;
@@ -196,10 +150,7 @@ abstract final class PhoneFormatter {
       return digits;
     }
 
-    return digits.substring(
-      0,
-      max,
-    );
+    return digits.substring(0, max);
   }
 
   // ==========================================================================
@@ -207,29 +158,18 @@ abstract final class PhoneFormatter {
   // ==========================================================================
 
   /// Vérifie la longueur du numéro.
-  static bool hasValidLength(
-    String value,
-    PhoneCountry country,
-  ) {
-    final String digits =
-        normalizeNational(value);
+  static bool hasValidLength(String value, PhoneCountry country) {
+    final String digits = normalizeNational(value);
 
-    return country.acceptsLength(
-      digits.length,
-    );
+    return country.acceptsLength(digits.length);
   }
 
   // ==========================================================================
   // VALIDATE PREFIX
   // ==========================================================================
 
-  static bool hasValidPrefix(
-    String value,
-    PhoneCountry country,
-  ) {
-    return country.acceptsPrefix(
-      value,
-    );
+  static bool hasValidPrefix(String value, PhoneCountry country) {
+    return country.acceptsPrefix(value);
   }
 
   // ==========================================================================
@@ -243,33 +183,21 @@ abstract final class PhoneFormatter {
   static String? validate(
     String? value,
     PhoneCountry country, {
-    String emptyMessage =
-        'Veuillez saisir votre numéro',
-    String lengthMessage =
-        'Le numéro n’a pas une longueur valide',
-    String prefixMessage =
-        'Le préfixe du numéro n’est pas valide',
+    String emptyMessage = 'Veuillez saisir votre numéro',
+    String lengthMessage = 'Le numéro n’a pas une longueur valide',
+    String prefixMessage = 'Le préfixe du numéro n’est pas valide',
   }) {
-    final String digits =
-        normalizeNational(
-      value ?? '',
-    );
+    final String digits = normalizeNational(value ?? '');
 
     if (digits.isEmpty) {
       return emptyMessage;
     }
 
-    if (!hasValidLength(
-      digits,
-      country,
-    )) {
+    if (!hasValidLength(digits, country)) {
       return lengthMessage;
     }
 
-    if (!hasValidPrefix(
-      digits,
-      country,
-    )) {
+    if (!hasValidPrefix(digits, country)) {
       return prefixMessage;
     }
 
@@ -281,15 +209,11 @@ abstract final class PhoneFormatter {
   // ==========================================================================
 
   /// Retourne l'exemple configuré du pays.
-  static String example(
-    PhoneCountry country,
-  ) {
-    if (country.example != null &&
-        country.example!.trim().isNotEmpty) {
+  static String example(PhoneCountry country) {
+    if (country.example != null && country.example!.trim().isNotEmpty) {
       return country.example!;
     }
 
     return country.effectivePlaceholder;
   }
 }
-

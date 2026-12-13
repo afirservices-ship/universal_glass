@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -78,16 +77,12 @@ Future<String?> importJsonFromPlatform() async {
         return null;
       }
 
-      return await localFile.readAsString(
-        encoding: utf8,
-      );
+      return await localFile.readAsString(encoding: utf8);
     }
 
     return null;
   } catch (e, s) {
-    debugPrint(
-      '❌ Erreur import Appearance: $e',
-    );
+    debugPrint('❌ Erreur import Appearance: $e');
     debugPrint('$s');
 
     return null;
@@ -113,23 +108,15 @@ Future<String?> saveJsonToLocalFile({
   required String fileName,
 }) async {
   try {
-    final Directory appDir =
-        await getApplicationDocumentsDirectory();
+    final Directory appDir = await getApplicationDocumentsDirectory();
 
-    final File file = File(
-      '${appDir.path}/$fileName',
-    );
+    final File file = File('${appDir.path}/$fileName');
 
-    await file.writeAsString(
-      jsonString,
-      encoding: utf8,
-    );
+    await file.writeAsString(jsonString, encoding: utf8);
 
     return file.path;
   } catch (e, s) {
-    debugPrint(
-      '❌ Erreur sauvegarde Appearance: $e',
-    );
+    debugPrint('❌ Erreur sauvegarde Appearance: $e');
     debugPrint('$s');
 
     return null;
@@ -137,28 +124,19 @@ Future<String?> saveJsonToLocalFile({
 }
 
 /// Lit un fichier JSON local précédemment enregistré.
-Future<String?> readLocalJsonFile({
-  required String fileName,
-}) async {
+Future<String?> readLocalJsonFile({required String fileName}) async {
   try {
-    final Directory appDir =
-        await getApplicationDocumentsDirectory();
+    final Directory appDir = await getApplicationDocumentsDirectory();
 
-    final File file = File(
-      '${appDir.path}/$fileName',
-    );
+    final File file = File('${appDir.path}/$fileName');
 
     if (!await file.exists()) {
       return null;
     }
 
-    return await file.readAsString(
-      encoding: utf8,
-    );
+    return await file.readAsString(encoding: utf8);
   } catch (e, s) {
-    debugPrint(
-      '❌ Erreur lecture Appearance: $e',
-    );
+    debugPrint('❌ Erreur lecture Appearance: $e');
     debugPrint('$s');
 
     return null;
@@ -166,16 +144,11 @@ Future<String?> readLocalJsonFile({
 }
 
 /// Retourne la date de dernière modification du fichier local.
-Future<DateTime?> localJsonLastModified({
-  required String fileName,
-}) async {
+Future<DateTime?> localJsonLastModified({required String fileName}) async {
   try {
-    final Directory appDir =
-        await getApplicationDocumentsDirectory();
+    final Directory appDir = await getApplicationDocumentsDirectory();
 
-    final File file = File(
-      '${appDir.path}/$fileName',
-    );
+    final File file = File('${appDir.path}/$fileName');
 
     if (!await file.exists()) {
       return null;
@@ -183,33 +156,24 @@ Future<DateTime?> localJsonLastModified({
 
     return await file.lastModified();
   } catch (e) {
-    debugPrint(
-      '❌ Erreur date modification Appearance: $e',
-    );
+    debugPrint('❌ Erreur date modification Appearance: $e');
 
     return null;
   }
 }
 
 /// Supprime un fichier JSON local.
-Future<void> deleteLocalJsonFile({
-  required String fileName,
-}) async {
+Future<void> deleteLocalJsonFile({required String fileName}) async {
   try {
-    final Directory appDir =
-        await getApplicationDocumentsDirectory();
+    final Directory appDir = await getApplicationDocumentsDirectory();
 
-    final File file = File(
-      '${appDir.path}/$fileName',
-    );
+    final File file = File('${appDir.path}/$fileName');
 
     if (await file.exists()) {
       await file.delete();
     }
   } catch (e, s) {
-    debugPrint(
-      '❌ Erreur suppression Appearance: $e',
-    );
+    debugPrint('❌ Erreur suppression Appearance: $e');
     debugPrint('$s');
   }
 }
@@ -242,35 +206,25 @@ Future<String?> exportJsonToPlatform({
     // DESKTOP
     // ========================================================================
 
-    if (Platform.isWindows ||
-        Platform.isMacOS ||
-        Platform.isLinux) {
-      final String? selectedPath =
-          await FilePicker.saveFile(
+    if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+      final String? selectedPath = await FilePicker.saveFile(
         dialogTitle: 'Exporter Universal Glass Appearance',
         fileName: fileName,
         type: FileType.custom,
         allowedExtensions: <String>['json'],
       );
 
-      if (selectedPath == null ||
-          selectedPath.trim().isEmpty) {
+      if (selectedPath == null || selectedPath.trim().isEmpty) {
         return null;
       }
 
-      final String normalizedPath =
-          selectedPath.toLowerCase().endsWith('.json')
-              ? selectedPath
-              : '$selectedPath.json';
+      final String normalizedPath = selectedPath.toLowerCase().endsWith('.json')
+          ? selectedPath
+          : '$selectedPath.json';
 
-      final File exportFile = File(
-        normalizedPath,
-      );
+      final File exportFile = File(normalizedPath);
 
-      await exportFile.writeAsString(
-        jsonString,
-        encoding: utf8,
-      );
+      await exportFile.writeAsString(jsonString, encoding: utf8);
 
       // ----------------------------------------------------------------------
       // Copie également le chemin dans le presse-papiers.
@@ -278,11 +232,7 @@ Future<String?> exportJsonToPlatform({
       // Cela permet de retrouver facilement l'emplacement du preset.
       // ----------------------------------------------------------------------
 
-      await Clipboard.setData(
-        ClipboardData(
-          text: exportFile.path,
-        ),
-      );
+      await Clipboard.setData(ClipboardData(text: exportFile.path));
 
       return exportFile.path;
     }
@@ -291,25 +241,16 @@ Future<String?> exportJsonToPlatform({
     // MOBILE
     // ========================================================================
 
-    if (Platform.isAndroid ||
-        Platform.isIOS) {
-      final Directory appDir =
-          await getApplicationDocumentsDirectory();
+    if (Platform.isAndroid || Platform.isIOS) {
+      final Directory appDir = await getApplicationDocumentsDirectory();
 
-      final File exportFile = File(
-        '${appDir.path}/$fileName',
-      );
+      final File exportFile = File('${appDir.path}/$fileName');
 
-      await exportFile.writeAsString(
-        jsonString,
-        encoding: utf8,
-      );
+      await exportFile.writeAsString(jsonString, encoding: utf8);
 
       await SharePlus.instance.share(
         ShareParams(
-          files: <XFile>[
-            XFile(exportFile.path),
-          ],
+          files: <XFile>[XFile(exportFile.path)],
           text: 'Universal Glass Appearance',
         ),
       );
@@ -328,9 +269,7 @@ Future<String?> exportJsonToPlatform({
 
     return null;
   } catch (e, s) {
-    debugPrint(
-      '❌ Erreur export Appearance: $e',
-    );
+    debugPrint('❌ Erreur export Appearance: $e');
     debugPrint('$s');
 
     return null;

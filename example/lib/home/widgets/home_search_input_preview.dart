@@ -44,7 +44,9 @@ class _HomeSearchInputPreviewState extends State<HomeSearchInputPreview> {
   }
 
   // HARMONISATION AVEC PHONE INPUT
-  bool get _isAqua => Theme.of(context).brightness == Brightness.dark; // remplace par glassThemeProvider si tu l'as
+  bool get _isAqua =>
+      Theme.of(context).brightness ==
+      Brightness.dark; // remplace par glassThemeProvider si tu l'as
   Color get _focusColor => _isAqua ? Colors.cyanAccent : Colors.orangeAccent;
 
   @override
@@ -53,9 +55,23 @@ class _HomeSearchInputPreviewState extends State<HomeSearchInputPreview> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // TITRE
-        const Text('SEARCH INPUT', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.2)),
+        const Text(
+          'SEARCH INPUT',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+          ),
+        ),
         const SizedBox(height: 6),
-        Text('UniversalGlassSearchInput', style: TextStyle(color: Colors.white.withValues(alpha: 0.50), fontSize: 11)),
+        Text(
+          'UniversalGlassSearchInput',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.50),
+            fontSize: 11,
+          ),
+        ),
         const SizedBox(height: 16),
 
         // SEARCH INPUT AVEC GLOW PROJETE
@@ -71,8 +87,9 @@ class _HomeSearchInputPreviewState extends State<HomeSearchInputPreview> {
 
   Widget _buildSearchInputWithGlow() {
     // On calcule la taille du glow en fonction de la hauteur du champ
-    final double fieldHeight = 58; 
-    final double bubbleSize = fieldHeight * 0.6; // même ratio que dans le widget
+    final double fieldHeight = 58;
+    final double bubbleSize =
+        fieldHeight * 0.6; // même ratio que dans le widget
 
     return Stack(
       alignment: Alignment.center,
@@ -80,16 +97,20 @@ class _HomeSearchInputPreviewState extends State<HomeSearchInputPreview> {
         // 1. LUMIERE PROJETEE DERRIERE LE BUBBLE
         if (_showBubbleGlow && _hasFocus && _enabled)
           Container(
-            width: bubbleSize + 16, 
+            width: bubbleSize + 16,
             height: bubbleSize + 16,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               boxShadow: [
-                BoxShadow(color: _focusColor.withValues(alpha: 0.4), blurRadius: 20, spreadRadius: 2),
+                BoxShadow(
+                  color: _focusColor.withValues(alpha: 0.4),
+                  blurRadius: 20,
+                  spreadRadius: 2,
+                ),
               ],
             ),
           ),
-        
+
         // 2. L'INPUT NORMAL
         UniversalGlassSearchInput(
           controller: _controller,
@@ -108,18 +129,33 @@ class _HomeSearchInputPreviewState extends State<HomeSearchInputPreview> {
 
   Widget _buildControls() {
     return Wrap(
-      spacing: 8, runSpacing: 8,
+      spacing: 8,
+      runSpacing: 8,
       children: [
-        _buildChoiceButton(_showBubbleGlow ? 'Glow ON' : 'Glow OFF', _showBubbleGlow, () => setState(() => _showBubbleGlow = !_showBubbleGlow)),
-        _buildChoiceButton(_enabled ? 'Enabled' : 'Disabled', _enabled, () => setState(() => _enabled = !_enabled)),
-        _buildChoiceButton(_readOnly ? 'ReadOnly' : 'Editable', _readOnly, () => setState(() => _readOnly = !_readOnly)),
+        _buildChoiceButton(
+          _showBubbleGlow ? 'Glow ON' : 'Glow OFF',
+          _showBubbleGlow,
+          () => setState(() => _showBubbleGlow = !_showBubbleGlow),
+        ),
+        _buildChoiceButton(
+          _enabled ? 'Enabled' : 'Disabled',
+          _enabled,
+          () => setState(() => _enabled = !_enabled),
+        ),
+        _buildChoiceButton(
+          _readOnly ? 'ReadOnly' : 'Editable',
+          _readOnly,
+          () => setState(() => _readOnly = !_readOnly),
+        ),
       ],
     );
   }
 
   Widget _buildChoiceButton(String label, bool selected, VoidCallback onTap) {
-    final Color borderColor = selected ? _focusColor.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.08);
-    
+    final Color borderColor = selected
+        ? _focusColor.withValues(alpha: 0.4)
+        : Colors.white.withValues(alpha: 0.08);
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -128,14 +164,18 @@ class _HomeSearchInputPreviewState extends State<HomeSearchInputPreview> {
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? _focusColor.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.05),
+          color: selected
+              ? _focusColor.withValues(alpha: 0.14)
+              : Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(9),
           border: Border.all(color: borderColor),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? _focusColor : Colors.white.withValues(alpha: 0.60),
+            color: selected
+                ? _focusColor
+                : Colors.white.withValues(alpha: 0.60),
             fontSize: 11,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
           ),

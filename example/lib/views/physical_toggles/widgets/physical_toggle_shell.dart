@@ -1,4 +1,3 @@
-
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -150,69 +149,58 @@ class PhysicalToggleShell extends StatelessWidget {
     // ------------------------------------------------------------------------
     // CONTENU
     // ------------------------------------------------------------------------
-
     required this.child,
 
     // ------------------------------------------------------------------------
     // ÉTAT
     // ------------------------------------------------------------------------
-
     required this.value,
 
     // ------------------------------------------------------------------------
     // ACCENT
     // ------------------------------------------------------------------------
-
     required this.accent,
 
     // ------------------------------------------------------------------------
     // PALETTE
     // ------------------------------------------------------------------------
-
     required this.palette,
 
     // ------------------------------------------------------------------------
     // DIMENSIONS
     // ------------------------------------------------------------------------
-
     this.width,
     this.height,
 
     // ------------------------------------------------------------------------
     // RAYON
     // ------------------------------------------------------------------------
-
     this.borderRadius = 18,
 
     // ------------------------------------------------------------------------
     // PADDING
     // ------------------------------------------------------------------------
-
     this.padding = const EdgeInsets.all(12),
 
     // ------------------------------------------------------------------------
     // BLUR
     // ------------------------------------------------------------------------
-
     this.blur = 10,
 
     // ------------------------------------------------------------------------
     // OPACITÉ
     // ------------------------------------------------------------------------
-
     this.inactiveOpacity = .055,
     this.activeOpacity = .085,
 
     // ------------------------------------------------------------------------
     // BORDURE
     // ------------------------------------------------------------------------
-
     this.borderWidth = 1,
 
     // ------------------------------------------------------------------------
     // CALLBACK
     // ------------------------------------------------------------------------
-
     this.onTap,
   });
 
@@ -226,56 +214,41 @@ class PhysicalToggleShell extends StatelessWidget {
     // COULEURS DE LA PALETTE
     // =========================================================================
 
-    final Color glassLight =
-        palette.white;
+    final Color glassLight = palette.white;
 
-    final Color glassDark =
-        palette.black;
+    final Color glassDark = palette.black;
 
-    final Color borderColor =
-        palette.border;
+    final Color borderColor = palette.border;
 
     // =========================================================================
     // SHELL
     // =========================================================================
 
     final Widget shell = ClipRRect(
-      borderRadius:
-          BorderRadius.circular(
-        borderRadius,
-      ),
+      borderRadius: BorderRadius.circular(borderRadius),
 
       child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: blur,
-          sigmaY: blur,
-        ),
+        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
 
         child: AnimatedContainer(
-          duration:
-              const Duration(
-            milliseconds: 220,
-          ),
+          duration: const Duration(milliseconds: 220),
 
           curve: Curves.easeOut,
 
           // -------------------------------------------------------------------
           // DIMENSIONS
           // -------------------------------------------------------------------
-
           width: width,
           height: height,
 
           // -------------------------------------------------------------------
           // PADDING
           // -------------------------------------------------------------------
-
           padding: padding,
 
           // -------------------------------------------------------------------
           // DÉCORATION
           // -------------------------------------------------------------------
-
           decoration: BoxDecoration(
             // =================================================================
             // FOND GLASS
@@ -284,63 +257,43 @@ class PhysicalToggleShell extends StatelessWidget {
             // On utilise désormais la palette au lieu de Colors.white.
             //
             color: glassLight.withValues(
-              alpha: value
-                  ? activeOpacity
-                  : inactiveOpacity,
+              alpha: value ? activeOpacity : inactiveOpacity,
             ),
 
             // =================================================================
             // BORDURE
             // =================================================================
-
-            borderRadius:
-                BorderRadius.circular(
-              borderRadius,
-            ),
+            borderRadius: BorderRadius.circular(borderRadius),
 
             border: Border.all(
               width: borderWidth,
 
               color: value
-                  ? accent.withValues(
-                      alpha: .32,
-                    )
-                  : borderColor.withValues(
-                      alpha: .10,
-                    ),
+                  ? accent.withValues(alpha: .32)
+                  : borderColor.withValues(alpha: .10),
             ),
 
             // =================================================================
             // OMBRES
             // =================================================================
-
             boxShadow: [
               // ---------------------------------------------------------------
               // OMBRE PRINCIPALE
               // ---------------------------------------------------------------
-
               BoxShadow(
-                color: glassDark.withValues(
-                  alpha: .14,
-                ),
+                color: glassDark.withValues(alpha: .14),
 
                 blurRadius: 14,
 
-                offset: const Offset(
-                  0,
-                  6,
-                ),
+                offset: const Offset(0, 6),
               ),
 
               // ---------------------------------------------------------------
               // HALO ACTIF
               // ---------------------------------------------------------------
-
               if (value)
                 BoxShadow(
-                  color: accent.withValues(
-                    alpha: .10,
-                  ),
+                  color: accent.withValues(alpha: .10),
 
                   blurRadius: 18,
 
@@ -352,13 +305,11 @@ class PhysicalToggleShell extends StatelessWidget {
           // ===================================================================
           // CONTENU
           // ===================================================================
-
           child: Stack(
             children: [
               // ===============================================================
               // REFLET SUPÉRIEUR
               // ===============================================================
-
               Positioned(
                 top: 0,
                 left: 0,
@@ -367,33 +318,18 @@ class PhysicalToggleShell extends StatelessWidget {
 
                 child: IgnorePointer(
                   child: Container(
-                    decoration:
-                        BoxDecoration(
-                      gradient:
-                          LinearGradient(
-                        begin:
-                            Alignment
-                                .centerLeft,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
 
-                        end:
-                            Alignment
-                                .centerRight,
+                        end: Alignment.centerRight,
 
                         colors: [
-                          glassLight
-                              .withValues(
-                            alpha: .03,
-                          ),
+                          glassLight.withValues(alpha: .03),
 
-                          glassLight
-                              .withValues(
-                            alpha: .16,
-                          ),
+                          glassLight.withValues(alpha: .16),
 
-                          glassLight
-                              .withValues(
-                            alpha: .03,
-                          ),
+                          glassLight.withValues(alpha: .03),
                         ],
                       ),
                     ),
@@ -404,10 +340,7 @@ class PhysicalToggleShell extends StatelessWidget {
               // ===============================================================
               // CONTENU PRINCIPAL
               // ===============================================================
-
-              Center(
-                child: child,
-              ),
+              Center(child: child),
             ],
           ),
         ),
@@ -423,8 +356,7 @@ class PhysicalToggleShell extends StatelessWidget {
     }
 
     return GestureDetector(
-      behavior:
-          HitTestBehavior.opaque,
+      behavior: HitTestBehavior.opaque,
 
       onTap: onTap,
 
@@ -432,4 +364,3 @@ class PhysicalToggleShell extends StatelessWidget {
     );
   }
 }
-

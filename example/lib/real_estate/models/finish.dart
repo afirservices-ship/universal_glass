@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 /// ============================================================================
@@ -74,8 +73,7 @@ class Finish {
       finishId: finishId ?? this.finishId,
       code: code ?? this.code,
       name: name ?? this.name,
-      description:
-          clearDescription ? null : (description ?? this.description),
+      description: clearDescription ? null : (description ?? this.description),
       active: active ?? this.active,
       order: order ?? this.order,
     );
@@ -96,24 +94,14 @@ class Finish {
     };
   }
 
-  factory Finish.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory Finish.fromJson(Map<String, dynamic> json) {
     return Finish(
       finishId: _readString(json['finishId']) ?? '',
       code: _readString(json['code']) ?? '',
       name: _readString(json['name']) ?? '',
-      description: _readNullableString(
-        json['description'],
-      ),
-      active: _readBool(
-        json['active'],
-        fallback: true,
-      ),
-      order: _readInt(
-        json['order'],
-        fallback: 0,
-      ),
+      description: _readNullableString(json['description']),
+      active: _readBool(json['active'], fallback: true),
+      order: _readInt(json['order'], fallback: 0),
     );
   }
 
@@ -133,10 +121,7 @@ class Finish {
     return _readString(value);
   }
 
-  static int _readInt(
-    dynamic value, {
-    int fallback = 0,
-  }) {
+  static int _readInt(dynamic value, {int fallback = 0}) {
     if (value is int) {
       return value;
     }
@@ -145,16 +130,10 @@ class Finish {
       return value.toInt();
     }
 
-    return int.tryParse(
-          value?.toString() ?? '',
-        ) ??
-        fallback;
+    return int.tryParse(value?.toString() ?? '') ?? fallback;
   }
 
-  static bool _readBool(
-    dynamic value, {
-    bool fallback = false,
-  }) {
+  static bool _readBool(dynamic value, {bool fallback = false}) {
     if (value is bool) {
       return value;
     }
@@ -201,14 +180,7 @@ class Finish {
 
   @override
   int get hashCode {
-    return Object.hash(
-      finishId,
-      code,
-      name,
-      description,
-      active,
-      order,
-    );
+    return Object.hash(finishId, code, name, description, active, order);
   }
 
   // ==========================================================================

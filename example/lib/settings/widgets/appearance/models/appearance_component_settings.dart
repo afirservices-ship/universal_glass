@@ -78,36 +78,23 @@ class AppearanceComponentSettings {
     this.enableBlur = AppConstants.componentDefaultEnableBlur,
     this.blur = AppConstants.componentDefaultBlur,
 
-    this.backgroundOpacity =
-        AppConstants.componentDefaultBackgroundOpacity,
+    this.backgroundOpacity = AppConstants.componentDefaultBackgroundOpacity,
 
-    this.enableBorder =
-        AppConstants.componentDefaultEnableBorder,
-    this.borderOpacity =
-        AppConstants.componentDefaultBorderOpacity,
-    this.borderWidth =
-        AppConstants.componentDefaultBorderWidth,
-    this.borderRadius =
-        AppConstants.componentDefaultBorderRadius,
+    this.enableBorder = AppConstants.componentDefaultEnableBorder,
+    this.borderOpacity = AppConstants.componentDefaultBorderOpacity,
+    this.borderWidth = AppConstants.componentDefaultBorderWidth,
+    this.borderRadius = AppConstants.componentDefaultBorderRadius,
 
-    this.enableShadow =
-        AppConstants.componentDefaultEnableShadow,
-    this.shadowOpacity =
-        AppConstants.componentDefaultShadowOpacity,
-    this.shadowBlur =
-        AppConstants.componentDefaultShadowBlur,
-    this.shadowOffsetY =
-        AppConstants.componentDefaultShadowOffsetY,
+    this.enableShadow = AppConstants.componentDefaultEnableShadow,
+    this.shadowOpacity = AppConstants.componentDefaultShadowOpacity,
+    this.shadowBlur = AppConstants.componentDefaultShadowBlur,
+    this.shadowOffsetY = AppConstants.componentDefaultShadowOffsetY,
 
-    this.enableHover =
-        AppConstants.componentDefaultEnableHover,
-    this.hoverLift =
-        AppConstants.componentDefaultHoverLift,
+    this.enableHover = AppConstants.componentDefaultEnableHover,
+    this.hoverLift = AppConstants.componentDefaultHoverLift,
 
-    this.horizontalPadding =
-        AppConstants.componenthorizontalPadding,
-    this.verticalPadding =
-        AppConstants.componentverticalPadding,
+    this.horizontalPadding = AppConstants.componenthorizontalPadding,
+    this.verticalPadding = AppConstants.componentverticalPadding,
   });
 
   // ===========================================================================
@@ -144,36 +131,23 @@ class AppearanceComponentSettings {
       enableBlur: enableBlur ?? this.enableBlur,
       blur: blur ?? this.blur,
 
-      backgroundOpacity:
-          backgroundOpacity ?? this.backgroundOpacity,
+      backgroundOpacity: backgroundOpacity ?? this.backgroundOpacity,
 
-      enableBorder:
-          enableBorder ?? this.enableBorder,
-      borderOpacity:
-          borderOpacity ?? this.borderOpacity,
-      borderWidth:
-          borderWidth ?? this.borderWidth,
-      borderRadius:
-          borderRadius ?? this.borderRadius,
+      enableBorder: enableBorder ?? this.enableBorder,
+      borderOpacity: borderOpacity ?? this.borderOpacity,
+      borderWidth: borderWidth ?? this.borderWidth,
+      borderRadius: borderRadius ?? this.borderRadius,
 
-      enableShadow:
-          enableShadow ?? this.enableShadow,
-      shadowOpacity:
-          shadowOpacity ?? this.shadowOpacity,
-      shadowBlur:
-          shadowBlur ?? this.shadowBlur,
-      shadowOffsetY:
-          shadowOffsetY ?? this.shadowOffsetY,
+      enableShadow: enableShadow ?? this.enableShadow,
+      shadowOpacity: shadowOpacity ?? this.shadowOpacity,
+      shadowBlur: shadowBlur ?? this.shadowBlur,
+      shadowOffsetY: shadowOffsetY ?? this.shadowOffsetY,
 
-      enableHover:
-          enableHover ?? this.enableHover,
-      hoverLift:
-          hoverLift ?? this.hoverLift,
+      enableHover: enableHover ?? this.enableHover,
+      hoverLift: hoverLift ?? this.hoverLift,
 
-      horizontalPadding:
-          horizontalPadding ?? this.horizontalPadding,
-      verticalPadding:
-          verticalPadding ?? this.verticalPadding,
+      horizontalPadding: horizontalPadding ?? this.horizontalPadding,
+      verticalPadding: verticalPadding ?? this.verticalPadding,
     );
   }
 
@@ -321,15 +295,9 @@ class AppearanceComponentSettings {
   // FROM JSON
   // ===========================================================================
 
-  factory AppearanceComponentSettings.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory AppearanceComponentSettings.fromJson(Map<String, dynamic> json) {
     return AppearanceComponentSettings(
-      enabled: _readBool(
-        json,
-        'enabled',
-        AppConstants.componentDefaultEnabled,
-      ),
+      enabled: _readBool(json, 'enabled', AppConstants.componentDefaultEnabled),
 
       enableBlur: _readBool(
         json,
@@ -337,11 +305,7 @@ class AppearanceComponentSettings {
         AppConstants.componentDefaultEnableBlur,
       ),
 
-      blur: _readDouble(
-        json,
-        'blur',
-        AppConstants.componentDefaultBlur,
-      ),
+      blur: _readDouble(json, 'blur', AppConstants.componentDefaultBlur),
 
       backgroundOpacity: _readDouble(
         json,
@@ -427,11 +391,7 @@ class AppearanceComponentSettings {
   // JSON HELPERS
   // ===========================================================================
 
-  static bool _readBool(
-    Map<String, dynamic> json,
-    String key,
-    bool fallback,
-  ) {
+  static bool _readBool(Map<String, dynamic> json, String key, bool fallback) {
     final dynamic value = json[key];
 
     if (value is bool) {

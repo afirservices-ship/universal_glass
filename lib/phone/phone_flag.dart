@@ -19,9 +19,7 @@
 class PhoneFlag {
   final String isoCode;
 
-  const PhoneFlag({
-    required this.isoCode,
-  });
+  const PhoneFlag({required this.isoCode});
 
   /// Code ISO normalisé.
   String get normalizedIsoCode {

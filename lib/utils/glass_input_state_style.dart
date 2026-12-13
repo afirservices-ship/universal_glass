@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:universal_glass/utils/glass_input_decoration.dart';
@@ -82,9 +81,7 @@ class GlassInputStateStyle {
   static Color _getContrastColor(Color backgroundColor) {
     final double luminance = backgroundColor.computeLuminance();
 
-    return luminance > 0.5
-        ? Colors.black87
-        : Colors.white;
+    return luminance > 0.5 ? Colors.black87 : Colors.white;
   }
 
   // ==========================================================================
@@ -128,8 +125,7 @@ class GlassInputStateStyle {
         hintColor: decoration.effectiveHintColor,
         iconColor: decoration.errorColor,
         iconColorInBubble: _getContrastColor(bgColor),
-        labelBackgroundColor:
-            decoration.effectiveErrorLabelBackgroundColor,
+        labelBackgroundColor: decoration.effectiveErrorLabelBackgroundColor,
         backgroundOpacity: decoration.safeBackgroundOpacity,
         borderWidth: decoration.safeErrorBorderWidth,
         hasError: true,
@@ -145,8 +141,7 @@ class GlassInputStateStyle {
     // ========================================================================
 
     if (hasSuccess && enabled) {
-      final Color surfaceColor =
-          Colors.greenAccent.withValues(alpha: 0.12);
+      final Color surfaceColor = Colors.greenAccent.withValues(alpha: 0.12);
 
       return GlassInputStateStyle(
         backgroundColor: decoration.color,
@@ -155,8 +150,7 @@ class GlassInputStateStyle {
         hintColor: decoration.effectiveHintColor,
         iconColor: Colors.greenAccent,
         iconColorInBubble: _getContrastColor(surfaceColor),
-        labelBackgroundColor:
-            decoration.effectiveLabelBackgroundColor,
+        labelBackgroundColor: decoration.effectiveLabelBackgroundColor,
         backgroundOpacity: decoration.safeBackgroundOpacity,
 
         // Le succès reprend volontairement l'épaisseur du focus.
@@ -175,8 +169,7 @@ class GlassInputStateStyle {
     // ========================================================================
 
     if (isFocused && enabled) {
-      final Color surfaceColor =
-          decoration.effectiveFocusColor;
+      final Color surfaceColor = decoration.effectiveFocusColor;
 
       return GlassInputStateStyle(
         backgroundColor: surfaceColor,
@@ -185,8 +178,7 @@ class GlassInputStateStyle {
         hintColor: decoration.effectiveHintColor,
         iconColor: decoration.effectiveFocusBorderColor,
         iconColorInBubble: _getContrastColor(surfaceColor),
-        labelBackgroundColor:
-            decoration.effectiveLabelBackgroundColor,
+        labelBackgroundColor: decoration.effectiveLabelBackgroundColor,
         backgroundOpacity: decoration.safeFocusOpacity,
         borderWidth: decoration.safeFocusBorderWidth,
         hasError: false,
@@ -211,8 +203,7 @@ class GlassInputStateStyle {
         hintColor: decoration.effectiveHintColor,
         iconColor: decoration.effectiveIconColor,
         iconColorInBubble: _getContrastColor(bgColor),
-        labelBackgroundColor:
-            decoration.effectiveLabelBackgroundColor,
+        labelBackgroundColor: decoration.effectiveLabelBackgroundColor,
         backgroundOpacity: decoration.safeHoverOpacity,
         borderWidth: decoration.safeBorderWidth,
         hasError: false,
@@ -237,8 +228,7 @@ class GlassInputStateStyle {
         hintColor: decoration.effectiveHintColor,
         iconColor: decoration.effectiveIconColor,
         iconColorInBubble: _getContrastColor(bgColor),
-        labelBackgroundColor:
-            decoration.effectiveLabelBackgroundColor,
+        labelBackgroundColor: decoration.effectiveLabelBackgroundColor,
         backgroundOpacity: decoration.safeBackgroundOpacity,
         borderWidth: decoration.safeBorderWidth,
         hasError: false,
@@ -257,23 +247,12 @@ class GlassInputStateStyle {
 
     return GlassInputStateStyle(
       backgroundColor: bgColor,
-      borderColor: decoration.borderColor.withValues(
-        alpha: 0.35,
-      ),
-      textColor: decoration.textColor.withValues(
-        alpha: 0.35,
-      ),
-      hintColor: decoration.hintColor.withValues(
-        alpha: 0.35,
-      ),
-      iconColor: decoration.iconColor.withValues(
-        alpha: 0.35,
-      ),
-      iconColorInBubble: _getContrastColor(bgColor).withValues(
-        alpha: 0.5,
-      ),
-      labelBackgroundColor:
-          decoration.effectiveLabelBackgroundColor,
+      borderColor: decoration.borderColor.withValues(alpha: 0.35),
+      textColor: decoration.textColor.withValues(alpha: 0.35),
+      hintColor: decoration.hintColor.withValues(alpha: 0.35),
+      iconColor: decoration.iconColor.withValues(alpha: 0.35),
+      iconColorInBubble: _getContrastColor(bgColor).withValues(alpha: 0.5),
+      labelBackgroundColor: decoration.effectiveLabelBackgroundColor,
       backgroundOpacity: decoration.safeBackgroundOpacity,
       borderWidth: decoration.safeBorderWidth,
       hasError: false,
@@ -304,21 +283,14 @@ class GlassInputStateStyle {
   ///
   /// Le focus est masqué lorsqu'un état erreur ou succès est présent.
   bool get showFocus {
-    return isFocused &&
-        enabled &&
-        !hasError &&
-        !hasSuccess;
+    return isFocused && enabled && !hasError && !hasSuccess;
   }
 
   /// Indique si le hover doit réellement être affiché.
   ///
   /// Le hover est masqué pendant le focus, le succès et l'erreur.
   bool get showHover {
-    return isHovered &&
-        enabled &&
-        !hasError &&
-        !hasSuccess &&
-        !isFocused;
+    return isHovered && enabled && !hasError && !hasSuccess && !isFocused;
   }
 
   // ==========================================================================
@@ -355,10 +327,7 @@ class GlassInputStateStyle {
 
   /// Indique si une bordure correspondant à un état particulier est active.
   bool get hasStateBorder {
-    return showError ||
-        showSuccess ||
-        showFocus ||
-        showHover;
+    return showError || showSuccess || showFocus || showHover;
   }
 
   // ==========================================================================
@@ -377,8 +346,7 @@ class GlassInputStateStyle {
   /// - certains effets hover/focus ;
   /// - des traitements visuels réservés aux états interactifs.
   bool get isActive {
-    return enabled &&
-        (hasError || isFocused || isHovered);
+    return enabled && (hasError || isFocused || isHovered);
   }
 
   // ==========================================================================
@@ -394,8 +362,7 @@ class GlassInputStateStyle {
   ///
   /// Le succès ne déclenche JAMAIS le glow.
   bool get shouldShowGlow {
-    return enabled &&
-        (hasError || isFocused);
+    return enabled && (hasError || isFocused);
   }
 
   // ==========================================================================

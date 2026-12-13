@@ -1,14 +1,30 @@
-
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+
 
 import 'package:universal_glass/theme/glass_color_palette.dart';
 import 'package:universal_glass/theme/glass_display_settings.dart';
 import 'package:universal_glass/theme/glass_effects.dart';
 import 'package:universal_glass/utils/glass_classic_sb_decoration.dart';
+import 'package:universal_glass/utils/glass_control_transform.dart';
+import 'package:universal_glass/utils/glass_input_style.dart';
 
 import '../enums/glass_enums.dart';
+
+// ============================================================================
+// THEME ENUMS - SÉPARATION DU BUG
+// ============================================================================
+
+/// Mode de luminosité de l'application.
+///
+/// Ne gère QUE le dark/light/system.
+/// Ne gère plus aqua/classic.
+
+/// Style visuel Glass.
+///
+/// Séparé du [AppThemeMode] pour éviter la collision
+/// aqua/classic vs dark/light.
 
 /// ============================================================================
 /// GLASS THEME STATE
@@ -28,8 +44,12 @@ class GlassThemeState {
   // ==========================================================================
 
   final AppThemeMode themeMode;
+  final GlassVisualStyle visualStyle;
   final GlassStyle glassStyle;
-  final bool useAquaStyle;
+
+  /// Compatibilité : dérivé de [visualStyle], plus stocké.
+  /// Évite l'incohérence themeMode=classic + useAquaStyle=true
+  bool get useAquaStyle => visualStyle == GlassVisualStyle.aqua;
 
   // ==========================================================================
   // GRADIENT
@@ -114,6 +134,13 @@ class GlassThemeState {
   /// - densité.
   final GlassDisplaySettings display;
 
+
+    // ==========================================================================
+  // CONTROL TRANSFORM - GLOBAL
+  // ==========================================================================
+
+  final GlassControlTransform defaultTransform;
+
   // ==========================================================================
   // CONSTRUCTEUR
   // ==========================================================================
@@ -122,28 +149,20 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // THEME
     // ------------------------------------------------------------------------
+    this.themeMode = AppThemeMode.system,
 
-    this.themeMode = AppThemeMode.aqua,
+    this.visualStyle = GlassVisualStyle.aqua,
 
     this.glassStyle = GlassStyle.transparentAqua,
-
-    this.useAquaStyle = true,
 
     // ------------------------------------------------------------------------
     // GRADIENT
     // ------------------------------------------------------------------------
-
     this.enableGradient = true,
 
-    this.aquaGradient = const [
-      Color(0xFF4DD0E1),
-      Color(0xFF00BCD4),
-    ],
+    this.aquaGradient = const [Color(0xFF4DD0E1), Color(0xFF00BCD4)],
 
-    this.classicGradient = const [
-      Color(0xFF121212),
-      Color(0xFF1A1A1A),
-    ],
+    this.classicGradient = const [Color(0xFF121212), Color(0xFF1A1A1A)],
 
     this.customGradientColors,
 
@@ -154,7 +173,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // BLUR / NOISE
     // ------------------------------------------------------------------------
-
     this.blur = 12.0,
 
     this.noise = 0.0,
@@ -166,7 +184,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // SURFACE
     // ------------------------------------------------------------------------
-
     this.surfaceOpacity = 1.0,
 
     this.borderRadius = 20.0,
@@ -174,7 +191,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // BORDER
     // ------------------------------------------------------------------------
-
     this.enableBorder = true,
 
     this.borderOpacity = 0.18,
@@ -184,7 +200,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // GLOW
     // ------------------------------------------------------------------------
-
     this.enableGlow = true,
 
     this.glowOpacity = 0.18,
@@ -194,7 +209,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // HOVER
     // ------------------------------------------------------------------------
-
     this.enableHover = true,
 
     this.hoverLift = 3.0,
@@ -202,7 +216,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // SHADOW
     // ------------------------------------------------------------------------
-
     this.enableShadow = true,
 
     this.shadowOpacity = 0.18,
@@ -214,14 +227,14 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // BREAKER
     // ------------------------------------------------------------------------
-
     this.breakerOn = false,
 
     // ------------------------------------------------------------------------
     // DISPLAY
     // ------------------------------------------------------------------------
-
     this.display = GlassDisplaySettings.defaults,
+
+        this.defaultTransform = const GlassControlTransform.flat(),
   });
 
   // ==========================================================================
@@ -269,9 +282,7 @@ class GlassThemeState {
   // ==========================================================================
 
   GlassColorPalette get palette {
-    return GlassColorPalette.fromMode(
-      themeMode,
-    );
+    return GlassColorPalette.fromMode(themeMode);
   }
 
   // ==========================================================================
@@ -291,7 +302,6 @@ class GlassThemeState {
       // ----------------------------------------------------------------------
       // SURFACE
       // ----------------------------------------------------------------------
-
       surfaceOpacity: surfaceOpacity,
 
       // ----------------------------------------------------------------------
@@ -305,7 +315,6 @@ class GlassThemeState {
       //
       // Même logique pour noise et bgNoise.
       //
-
       blur: effectiveBlur,
       bgBlur: effectiveBlur,
 
@@ -315,7 +324,6 @@ class GlassThemeState {
       // ----------------------------------------------------------------------
       // BORDER
       // ----------------------------------------------------------------------
-
       enableBorder: enableBorder,
 
       borderOpacity: borderOpacity,
@@ -325,7 +333,6 @@ class GlassThemeState {
       // ----------------------------------------------------------------------
       // GLOW
       // ----------------------------------------------------------------------
-
       enableGlow: enableGlow,
 
       glowOpacity: glowOpacity,
@@ -335,7 +342,6 @@ class GlassThemeState {
       // ----------------------------------------------------------------------
       // SHADOW
       // ----------------------------------------------------------------------
-
       enableShadow: enableShadow,
 
       shadowOpacity: shadowOpacity,
@@ -370,9 +376,7 @@ class GlassThemeState {
         final List<Color> colors = activeGradient;
 
         return BoxDecoration(
-          borderRadius: BorderRadius.circular(
-            borderRadius,
-          ),
+          borderRadius: BorderRadius.circular(borderRadius),
           gradient: colors.length >= 2
               ? LinearGradient(
                   colors: colors,
@@ -380,54 +384,36 @@ class GlassThemeState {
                   end: Alignment.bottomRight,
                 )
               : colors.length == 1
-                  ? LinearGradient(
-                      colors: [
-                        colors.first,
-                        colors.first,
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    )
-                  : null,
+              ? LinearGradient(
+                  colors: [colors.first, colors.first],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
         );
 
       default:
         return BoxDecoration(
-          borderRadius: BorderRadius.circular(
-            borderRadius,
-          ),
+          borderRadius: BorderRadius.circular(borderRadius),
           color: palette.surface.withValues(
-            alpha: surfaceOpacity
-                .clamp(0.0, 1.0)
-                .toDouble(),
+            alpha: surfaceOpacity.clamp(0.0, 1.0).toDouble(),
           ),
           border: enableBorder
               ? Border.all(
                   color: Colors.white.withValues(
-                    alpha: borderOpacity
-                        .clamp(0.0, 1.0)
-                        .toDouble(),
+                    alpha: borderOpacity.clamp(0.0, 1.0).toDouble(),
                   ),
-                  width: borderWidth
-                      .clamp(0.0, 10.0)
-                      .toDouble(),
+                  width: borderWidth.clamp(0.0, 10.0).toDouble(),
                 )
               : null,
           boxShadow: enableShadow
               ? [
                   BoxShadow(
                     color: Colors.black.withValues(
-                      alpha: shadowOpacity
-                          .clamp(0.0, 1.0)
-                          .toDouble(),
+                      alpha: shadowOpacity.clamp(0.0, 1.0).toDouble(),
                     ),
-                    blurRadius: shadowBlur
-                        .clamp(0.0, 100.0)
-                        .toDouble(),
-                    offset: Offset(
-                      0,
-                      shadowOffsetY,
-                    ),
+                    blurRadius: shadowBlur.clamp(0.0, 100.0).toDouble(),
+                    offset: Offset(0, shadowOffsetY),
                   ),
                 ]
               : null,
@@ -444,29 +430,19 @@ class GlassThemeState {
       return const [];
     }
 
-    final List<Color> base =
-        customGradientColors?.isNotEmpty == true
-            ? customGradientColors!
-            : (
-                useAquaStyle
-                    ? aquaGradient
-                    : classicGradient
-              );
+    final List<Color> base = customGradientColors?.isNotEmpty == true
+        ? customGradientColors!
+        : (useAquaStyle ? aquaGradient : classicGradient);
 
     if (base.isEmpty) {
       return const [];
     }
 
-    final double density =
-        gradientDensity.clamp(1.0, 10.0).toDouble();
+    final double density = gradientDensity.clamp(1.0, 10.0).toDouble();
 
     final List<Color> result = <Color>[];
 
-    for (
-      int i = 0;
-      i < density && i < base.length;
-      i++
-    ) {
+    for (int i = 0; i < density && i < base.length; i++) {
       result.add(base[i]);
     }
 
@@ -474,21 +450,47 @@ class GlassThemeState {
       result.add(base.last);
     }
 
-    final double opacity =
-        gradientOpacity
-            .clamp(0.0, 1.0)
-            .toDouble();
+    final double opacity = gradientOpacity.clamp(0.0, 1.0).toDouble();
 
-    return result
-        .map(
-          (Color color) {
-            return color.withValues(
-              alpha: color.opacity * opacity,
-            );
-          },
-        )
-        .toList();
+    return result.map((Color color) {
+      return color.withValues(alpha: color.a * opacity);
+    }).toList();
   }
+// ==========================================================================
+// INPUT STYLE - pont vers GlassDropdownTextField
+// ==========================================================================
+
+GlassInputStyle get defaultInputStyle {
+  return GlassInputStyle(
+    borderRadius: borderRadius,
+    blur: effectiveBlur,
+    enableBlur: enableBlur,
+    backgroundOpacity: surfaceOpacity,
+    enableBorder: enableBorder,
+    borderOpacity: borderOpacity,
+    borderWidth: borderWidth,
+    enableShadow: enableShadow,
+    shadowOpacity: shadowOpacity,
+    shadowBlur: shadowBlur,
+    shadowOffsetY: shadowOffsetY,
+    enableHover: enableHover,
+    hoverLift: hoverLift,
+    fieldHeight: 52.0,
+    fontSize: 14.0,
+  );
+}
+
+GlassInputStyle get compactInputStyle => defaultInputStyle.copyWith(
+  fieldHeight: 48.0,
+  fontSize: 13.0,
+  borderRadius: borderRadius * 0.8,
+);
+
+GlassInputStyle get denseInputStyle => defaultInputStyle.copyWith(
+  fieldHeight: 40.0,
+  fontSize: 12.5,
+  borderRadius: borderRadius * 0.7,
+);
 
   // ==========================================================================
   // COPY WITH
@@ -498,17 +500,15 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // THEME
     // ------------------------------------------------------------------------
-
     AppThemeMode? themeMode,
 
-    GlassStyle? glassStyle,
+    GlassVisualStyle? visualStyle,
 
-    bool? useAquaStyle,
+    GlassStyle? glassStyle,
 
     // ------------------------------------------------------------------------
     // GRADIENT
     // ------------------------------------------------------------------------
-
     bool? enableGradient,
 
     List<Color>? aquaGradient,
@@ -524,7 +524,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // BLUR / NOISE
     // ------------------------------------------------------------------------
-
     double? blur,
 
     double? noise,
@@ -536,7 +535,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // SURFACE
     // ------------------------------------------------------------------------
-
     double? surfaceOpacity,
 
     double? borderRadius,
@@ -544,7 +542,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // BORDER
     // ------------------------------------------------------------------------
-
     bool? enableBorder,
 
     double? borderOpacity,
@@ -554,7 +551,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // GLOW
     // ------------------------------------------------------------------------
-
     bool? enableGlow,
 
     double? glowOpacity,
@@ -564,7 +560,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // HOVER
     // ------------------------------------------------------------------------
-
     bool? enableHover,
 
     double? hoverLift,
@@ -572,7 +567,6 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // SHADOW
     // ------------------------------------------------------------------------
-
     bool? enableShadow,
 
     double? shadowOpacity,
@@ -584,166 +578,105 @@ class GlassThemeState {
     // ------------------------------------------------------------------------
     // BREAKER
     // ------------------------------------------------------------------------
-
     bool? breakerOn,
 
     // ------------------------------------------------------------------------
     // DISPLAY
     // ------------------------------------------------------------------------
-
     GlassDisplaySettings? display,
+
+    GlassControlTransform? defaultTransform,
   }) {
     return GlassThemeState(
       // ----------------------------------------------------------------------
       // THEME
       // ----------------------------------------------------------------------
+      themeMode: themeMode ?? this.themeMode,
 
-      themeMode:
-          themeMode ?? this.themeMode,
+      visualStyle: visualStyle ?? this.visualStyle,
 
-      glassStyle:
-          glassStyle ?? this.glassStyle,
-
-      useAquaStyle:
-          useAquaStyle ?? this.useAquaStyle,
+      glassStyle: glassStyle ?? this.glassStyle,
 
       // ----------------------------------------------------------------------
       // GRADIENT
       // ----------------------------------------------------------------------
+      enableGradient: enableGradient ?? this.enableGradient,
 
-      enableGradient:
-          enableGradient ??
-              this.enableGradient,
+      aquaGradient: aquaGradient ?? this.aquaGradient,
 
-      aquaGradient:
-          aquaGradient ??
-              this.aquaGradient,
+      classicGradient: classicGradient ?? this.classicGradient,
 
-      classicGradient:
-          classicGradient ??
-              this.classicGradient,
+      customGradientColors: customGradientColors ?? this.customGradientColors,
 
-      customGradientColors:
-          customGradientColors ??
-              this.customGradientColors,
+      gradientDensity: gradientDensity ?? this.gradientDensity,
 
-      gradientDensity:
-          gradientDensity ??
-              this.gradientDensity,
-
-      gradientOpacity:
-          gradientOpacity ??
-              this.gradientOpacity,
+      gradientOpacity: gradientOpacity ?? this.gradientOpacity,
 
       // ----------------------------------------------------------------------
       // BLUR / NOISE
       // ----------------------------------------------------------------------
+      blur: blur ?? this.blur,
 
-      blur:
-          blur ?? this.blur,
+      noise: noise ?? this.noise,
 
-      noise:
-          noise ?? this.noise,
+      enableBlur: enableBlur ?? this.enableBlur,
 
-      enableBlur:
-          enableBlur ??
-              this.enableBlur,
-
-      enableNoise:
-          enableNoise ??
-              this.enableNoise,
+      enableNoise: enableNoise ?? this.enableNoise,
 
       // ----------------------------------------------------------------------
       // SURFACE
       // ----------------------------------------------------------------------
+      surfaceOpacity: surfaceOpacity ?? this.surfaceOpacity,
 
-      surfaceOpacity:
-          surfaceOpacity ??
-              this.surfaceOpacity,
-
-      borderRadius:
-          borderRadius ??
-              this.borderRadius,
+      borderRadius: borderRadius ?? this.borderRadius,
 
       // ----------------------------------------------------------------------
       // BORDER
       // ----------------------------------------------------------------------
+      enableBorder: enableBorder ?? this.enableBorder,
 
-      enableBorder:
-          enableBorder ??
-              this.enableBorder,
+      borderOpacity: borderOpacity ?? this.borderOpacity,
 
-      borderOpacity:
-          borderOpacity ??
-              this.borderOpacity,
-
-      borderWidth:
-          borderWidth ??
-              this.borderWidth,
+      borderWidth: borderWidth ?? this.borderWidth,
 
       // ----------------------------------------------------------------------
       // GLOW
       // ----------------------------------------------------------------------
+      enableGlow: enableGlow ?? this.enableGlow,
 
-      enableGlow:
-          enableGlow ??
-              this.enableGlow,
+      glowOpacity: glowOpacity ?? this.glowOpacity,
 
-      glowOpacity:
-          glowOpacity ??
-              this.glowOpacity,
-
-      glowBlur:
-          glowBlur ??
-              this.glowBlur,
+      glowBlur: glowBlur ?? this.glowBlur,
 
       // ----------------------------------------------------------------------
       // HOVER
       // ----------------------------------------------------------------------
+      enableHover: enableHover ?? this.enableHover,
 
-      enableHover:
-          enableHover ??
-              this.enableHover,
-
-      hoverLift:
-          hoverLift ??
-              this.hoverLift,
+      hoverLift: hoverLift ?? this.hoverLift,
 
       // ----------------------------------------------------------------------
       // SHADOW
       // ----------------------------------------------------------------------
+      enableShadow: enableShadow ?? this.enableShadow,
 
-      enableShadow:
-          enableShadow ??
-              this.enableShadow,
+      shadowOpacity: shadowOpacity ?? this.shadowOpacity,
 
-      shadowOpacity:
-          shadowOpacity ??
-              this.shadowOpacity,
+      shadowBlur: shadowBlur ?? this.shadowBlur,
 
-      shadowBlur:
-          shadowBlur ??
-              this.shadowBlur,
-
-      shadowOffsetY:
-          shadowOffsetY ??
-              this.shadowOffsetY,
+      shadowOffsetY: shadowOffsetY ?? this.shadowOffsetY,
 
       // ----------------------------------------------------------------------
       // BREAKER
       // ----------------------------------------------------------------------
-
-      breakerOn:
-          breakerOn ??
-              this.breakerOn,
+      breakerOn: breakerOn ?? this.breakerOn,
 
       // ----------------------------------------------------------------------
       // DISPLAY
       // ----------------------------------------------------------------------
-
-      display:
-          display ??
-              this.display,
+      display: display ?? this.display,
+      
+      defaultTransform: defaultTransform ?? this.defaultTransform,
     );
   }
 }

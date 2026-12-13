@@ -57,34 +57,18 @@ mixin GlassThemeNotifierEffects on Notifier<GlassThemeState> {
   ///
   /// Le `clamp` est volontairement utilisé sans fallback :
   /// une valeur explicite de `0.0` reste donc `0.0`.
-  double _clamp(
-    double value,
-    double min,
-    double max,
-  ) {
+  double _clamp(double value, double min, double max) {
     return value.clamp(min, max).toDouble();
   }
 
   /// Persiste une valeur booléenne.
-  Future<void> _saveBool(
-    String key,
-    bool value,
-  ) {
-    return GlassColorStorage.saveBool(
-      key,
-      value,
-    );
+  Future<void> _saveBool(String key, bool value) {
+    return GlassColorStorage.saveBool(key, value);
   }
 
   /// Persiste une valeur numérique.
-  Future<void> _saveDouble(
-    String key,
-    double value,
-  ) {
-    return GlassColorStorage.saveDouble(
-      key,
-      value,
-    );
+  Future<void> _saveDouble(String key, double value) {
+    return GlassColorStorage.saveDouble(key, value);
   }
 
   /// Marque immédiatement l'apparence comme modifiée par l'utilisateur.
@@ -96,475 +80,258 @@ mixin GlassThemeNotifierEffects on Notifier<GlassThemeState> {
   // STYLE
   // ==========================================================================
 
-  Future<void> setGlassStyle(
-    GlassStyle style,
-  );
+  Future<void> setGlassStyle(GlassStyle style);
 
   // ==========================================================================
   // GENERAL
   // ==========================================================================
 
-  Future<void> setEnableBlur(
-    bool value,
-  ) async {
+  Future<void> setEnableBlur(bool value) async {
     _markChanged();
 
-    state = state.copyWith(
-      enableBlur: value,
-    );
+    state = state.copyWith(enableBlur: value);
 
-    await _saveBool(
-      GlassThemeNotifier._enableBlurKey,
-      value,
-    );
+    await _saveBool(GlassThemeNotifier._enableBlurKey, value);
   }
 
-  Future<void> setEnableNoise(
-    bool value,
-  ) async {
+  Future<void> setEnableNoise(bool value) async {
     _markChanged();
 
-    state = state.copyWith(
-      enableNoise: value,
-    );
+    state = state.copyWith(enableNoise: value);
 
-    await _saveBool(
-      GlassThemeNotifier._enableNoiseKey,
-      value,
-    );
+    await _saveBool(GlassThemeNotifier._enableNoiseKey, value);
   }
 
-  Future<void> setEnableGlow(
-    bool value,
-  ) async {
+  Future<void> setEnableGlow(bool value) async {
     _markChanged();
 
-    state = state.copyWith(
-      enableGlow: value,
-    );
+    state = state.copyWith(enableGlow: value);
 
-    await _saveBool(
-      GlassThemeNotifier._enableGlowKey,
-      value,
-    );
+    await _saveBool(GlassThemeNotifier._enableGlowKey, value);
   }
 
-  Future<void> setEnableShadow(
-    bool value,
-  ) async {
+  Future<void> setEnableShadow(bool value) async {
     _markChanged();
 
-    state = state.copyWith(
-      enableShadow: value,
-    );
+    state = state.copyWith(enableShadow: value);
 
-    await _saveBool(
-      GlassThemeNotifier._enableShadowKey,
-      value,
-    );
+    await _saveBool(GlassThemeNotifier._enableShadowKey, value);
   }
 
-  Future<void> setEnableBorder(
-    bool value,
-  ) async {
+  Future<void> setEnableBorder(bool value) async {
     _markChanged();
 
-    state = state.copyWith(
-      enableBorder: value,
-    );
+    state = state.copyWith(enableBorder: value);
 
-    await _saveBool(
-      GlassThemeNotifier._enableBorderKey,
-      value,
-    );
+    await _saveBool(GlassThemeNotifier._enableBorderKey, value);
   }
 
-  Future<void> setEnableGradient(
-    bool value,
-  ) async {
+  Future<void> setEnableGradient(bool value) async {
     _markChanged();
 
-    state = state.copyWith(
-      enableGradient: value,
-    );
+    state = state.copyWith(enableGradient: value);
 
-    await _saveBool(
-      GlassThemeNotifier._enableGradientKey,
-      value,
-    );
+    await _saveBool(GlassThemeNotifier._enableGradientKey, value);
   }
 
-  Future<void> setEnableHover(
-    bool value,
-  ) async {
+  Future<void> setEnableHover(bool value) async {
     _markChanged();
 
-    state = state.copyWith(
-      enableHover: value,
-    );
+    state = state.copyWith(enableHover: value);
 
-    await _saveBool(
-      GlassThemeNotifier._enableHoverKey,
-      value,
-    );
+    await _saveBool(GlassThemeNotifier._enableHoverKey, value);
   }
 
-  Future<void> setBreakerOn(
-    bool value,
-  ) async {
+  Future<void> setBreakerOn(bool value) async {
     _markChanged();
 
-    state = state.copyWith(
-      breakerOn: value,
-    );
+    state = state.copyWith(breakerOn: value);
 
-    await _saveBool(
-      GlassThemeNotifier._breakerOnKey,
-      value,
-    );
+    await _saveBool(GlassThemeNotifier._breakerOnKey, value);
   }
 
   // ==========================================================================
   // BLUR
   // ==========================================================================
 
-  Future<void> setBlur(
-    double value,
-  ) async {
+  Future<void> setBlur(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      100.0,
-    );
+    final double safe = _clamp(value, 0.0, 100.0);
 
-    state = state.copyWith(
-      blur: safe,
-    );
+    state = state.copyWith(blur: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._blurKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._blurKey, safe);
   }
 
   // ==========================================================================
   // NOISE
   // ==========================================================================
 
-  Future<void> setNoise(
-    double value,
-  ) async {
+  Future<void> setNoise(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      1.0,
-    );
+    final double safe = _clamp(value, 0.0, 1.0);
 
-    state = state.copyWith(
-      noise: safe,
-    );
+    state = state.copyWith(noise: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._noiseKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._noiseKey, safe);
   }
 
   // ==========================================================================
   // GLOW
   // ==========================================================================
 
-  Future<void> setGlowBlur(
-    double value,
-  ) async {
+  Future<void> setGlowBlur(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      100.0,
-    );
+    final double safe = _clamp(value, 0.0, 100.0);
 
-    state = state.copyWith(
-      glowBlur: safe,
-    );
+    state = state.copyWith(glowBlur: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._glowBlurKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._glowBlurKey, safe);
   }
 
-  Future<void> setGlowOpacity(
-    double value,
-  ) async {
+  Future<void> setGlowOpacity(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      1.0,
-    );
+    final double safe = _clamp(value, 0.0, 1.0);
 
-    state = state.copyWith(
-      glowOpacity: safe,
-    );
+    state = state.copyWith(glowOpacity: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._glowOpacityKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._glowOpacityKey, safe);
   }
 
   // ==========================================================================
   // SHADOW
   // ==========================================================================
 
-  Future<void> setShadowBlur(
-    double value,
-  ) async {
+  Future<void> setShadowBlur(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      100.0,
-    );
+    final double safe = _clamp(value, 0.0, 100.0);
 
-    state = state.copyWith(
-      shadowBlur: safe,
-    );
+    state = state.copyWith(shadowBlur: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._shadowBlurKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._shadowBlurKey, safe);
   }
 
-  Future<void> setShadowOpacity(
-    double value,
-  ) async {
+  Future<void> setShadowOpacity(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      1.0,
-    );
+    final double safe = _clamp(value, 0.0, 1.0);
 
-    state = state.copyWith(
-      shadowOpacity: safe,
-    );
+    state = state.copyWith(shadowOpacity: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._shadowOpacityKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._shadowOpacityKey, safe);
   }
 
-  Future<void> setShadowOffsetY(
-    double value,
-  ) async {
+  Future<void> setShadowOffsetY(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      -100.0,
-      100.0,
-    );
+    final double safe = _clamp(value, -100.0, 100.0);
 
-    state = state.copyWith(
-      shadowOffsetY: safe,
-    );
+    state = state.copyWith(shadowOffsetY: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._shadowOffsetYKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._shadowOffsetYKey, safe);
   }
 
   // ==========================================================================
   // HOVER
   // ==========================================================================
 
-  Future<void> setHoverLift(
-    double value,
-  ) async {
+  Future<void> setHoverLift(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      30.0,
-    );
+    final double safe = _clamp(value, 0.0, 30.0);
 
-    state = state.copyWith(
-      hoverLift: safe,
-    );
+    state = state.copyWith(hoverLift: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._hoverLiftKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._hoverLiftKey, safe);
   }
 
   // ==========================================================================
   // SURFACE
   // ==========================================================================
 
-  Future<void> setSurfaceOpacity(
-    double value,
-  ) async {
+  Future<void> setSurfaceOpacity(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      1.0,
-    );
+    final double safe = _clamp(value, 0.0, 1.0);
 
-    state = state.copyWith(
-      surfaceOpacity: safe,
-    );
+    state = state.copyWith(surfaceOpacity: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._surfaceOpacityKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._surfaceOpacityKey, safe);
   }
 
   // ==========================================================================
   // BORDER
   // ==========================================================================
 
-  Future<void> setBorderRadius(
-    double value,
-  ) async {
+  Future<void> setBorderRadius(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      160.0,
-    );
+    final double safe = _clamp(value, 0.0, 160.0);
 
-    state = state.copyWith(
-      borderRadius: safe,
-    );
+    state = state.copyWith(borderRadius: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._borderRadiusKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._borderRadiusKey, safe);
   }
 
-  Future<void> setBorderWidth(
-    double value,
-  ) async {
+  Future<void> setBorderWidth(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      12.0,
-    );
+    final double safe = _clamp(value, 0.0, 12.0);
 
-    state = state.copyWith(
-      borderWidth: safe,
-    );
+    state = state.copyWith(borderWidth: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._borderWidthKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._borderWidthKey, safe);
   }
 
-  Future<void> setBorderOpacity(
-    double value,
-  ) async {
+  Future<void> setBorderOpacity(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      1.0,
-    );
+    final double safe = _clamp(value, 0.0, 1.0);
 
-    state = state.copyWith(
-      borderOpacity: safe,
-    );
+    state = state.copyWith(borderOpacity: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._borderOpacityKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._borderOpacityKey, safe);
   }
 
   // ==========================================================================
   // GRADIENT
   // ==========================================================================
 
-  Future<void> setGradientDensity(
-    double value,
-  ) async {
+  Future<void> setGradientDensity(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      1.0,
-      10.0,
-    );
+    final double safe = _clamp(value, 1.0, 10.0);
 
-    state = state.copyWith(
-      gradientDensity: safe,
-    );
+    state = state.copyWith(gradientDensity: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._gradientDensityKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._gradientDensityKey, safe);
   }
 
-  Future<void> setGradientOpacity(
-    double value,
-  ) async {
+  Future<void> setGradientOpacity(double value) async {
     _markChanged();
 
-    final double safe = _clamp(
-      value,
-      0.0,
-      1.0,
-    );
+    final double safe = _clamp(value, 0.0, 1.0);
 
-    state = state.copyWith(
-      gradientOpacity: safe,
-    );
+    state = state.copyWith(gradientOpacity: safe);
 
-    await _saveDouble(
-      GlassThemeNotifier._gradientOpacityKey,
-      safe,
-    );
+    await _saveDouble(GlassThemeNotifier._gradientOpacityKey, safe);
   }
 
   // ==========================================================================
   // GRADIENT COLORS
   // ==========================================================================
 
-  Future<void> setAquaGradient(
-    List<Color> colors,
-  ) async {
+  Future<void> setAquaGradient(List<Color> colors) async {
     _markChanged();
 
-    final List<Color> value =
-        List<Color>.unmodifiable(colors);
+    final List<Color> value = List<Color>.unmodifiable(colors);
 
-    state = state.copyWith(
-      aquaGradient: value,
-    );
+    state = state.copyWith(aquaGradient: value);
 
     await GlassColorStorage.saveColorList(
       GlassThemeNotifier._aquaGradientKey,
@@ -572,17 +339,12 @@ mixin GlassThemeNotifierEffects on Notifier<GlassThemeState> {
     );
   }
 
-  Future<void> setClassicGradient(
-    List<Color> colors,
-  ) async {
+  Future<void> setClassicGradient(List<Color> colors) async {
     _markChanged();
 
-    final List<Color> value =
-        List<Color>.unmodifiable(colors);
+    final List<Color> value = List<Color>.unmodifiable(colors);
 
-    state = state.copyWith(
-      classicGradient: value,
-    );
+    state = state.copyWith(classicGradient: value);
 
     await GlassColorStorage.saveColorList(
       GlassThemeNotifier._classicGradientKey,
@@ -597,35 +359,24 @@ mixin GlassThemeNotifierEffects on Notifier<GlassThemeState> {
   /// Met à jour toute la configuration d'affichage.
   ///
   /// La configuration est normalisée avant d'être appliquée.
-  Future<void> setDisplaySettings(
-    GlassDisplaySettings settings,
-  ) async {
+  Future<void> setDisplaySettings(GlassDisplaySettings settings) async {
     _markChanged();
 
-    final GlassDisplaySettings safe =
-        settings.normalized();
+    final GlassDisplaySettings safe = settings.normalized();
 
     // ------------------------------------------------------------------------
     // APPLICATION IMMÉDIATE
     // ------------------------------------------------------------------------
 
-    state = state.copyWith(
-      display: safe,
-    );
+    state = state.copyWith(display: safe);
 
     // ------------------------------------------------------------------------
     // PERSISTANCE
     // ------------------------------------------------------------------------
 
     await Future.wait([
-      _prefs.setDouble(
-        GlassThemeNotifier._displayMaxWidthKey,
-        safe.maxWidth,
-      ),
-      _prefs.setDouble(
-        GlassThemeNotifier._displayZoomKey,
-        safe.zoom,
-      ),
+      _prefs.setDouble(GlassThemeNotifier._displayMaxWidthKey, safe.maxWidth),
+      _prefs.setDouble(GlassThemeNotifier._displayZoomKey, safe.zoom),
       _prefs.setDouble(
         GlassThemeNotifier._displayDesktopPaddingKey,
         safe.desktopPadding,
@@ -664,20 +415,10 @@ mixin GlassThemeNotifierEffects on Notifier<GlassThemeState> {
   /// Définit le zoom global.
   ///
   /// Plage autorisée : 50 % → 200 %.
-  Future<void> setDisplayZoom(
-    double value,
-  ) async {
-    final double safe = _clamp(
-      value,
-      0.50,
-      2.00,
-    );
+  Future<void> setDisplayZoom(double value) async {
+    final double safe = _clamp(value, 0.50, 2.00);
 
-    await setDisplaySettings(
-      state.display.copyWith(
-        zoom: safe,
-      ),
-    );
+    await setDisplaySettings(state.display.copyWith(zoom: safe));
   }
 
   // ==========================================================================
@@ -687,156 +428,78 @@ mixin GlassThemeNotifierEffects on Notifier<GlassThemeState> {
   /// Définit la largeur maximale du contenu.
   ///
   /// `0` signifie automatique.
-  Future<void> setDisplayMaxWidth(
-    double value,
-  ) async {
-    final double safe = value <= 0.0
-        ? 0.0
-        : _clamp(
-            value,
-            600.0,
-            3000.0,
-          );
+  Future<void> setDisplayMaxWidth(double value) async {
+    final double safe = value <= 0.0 ? 0.0 : _clamp(value, 600.0, 3000.0);
 
-    await setDisplaySettings(
-      state.display.copyWith(
-        maxWidth: safe,
-      ),
-    );
+    await setDisplaySettings(state.display.copyWith(maxWidth: safe));
   }
 
   // ==========================================================================
   // DISPLAY : DESKTOP PADDING
   // ==========================================================================
 
-  Future<void> setDisplayDesktopPadding(
-    double value,
-  ) async {
-    final double safe = _clamp(
-      value,
-      0.0,
-      100.0,
-    );
+  Future<void> setDisplayDesktopPadding(double value) async {
+    final double safe = _clamp(value, 0.0, 100.0);
 
-    await setDisplaySettings(
-      state.display.copyWith(
-        desktopPadding: safe,
-      ),
-    );
+    await setDisplaySettings(state.display.copyWith(desktopPadding: safe));
   }
 
   // ==========================================================================
   // DISPLAY : TABLET PADDING
   // ==========================================================================
 
-  Future<void> setDisplayTabletPadding(
-    double value,
-  ) async {
-    final double safe = _clamp(
-      value,
-      0.0,
-      100.0,
-    );
+  Future<void> setDisplayTabletPadding(double value) async {
+    final double safe = _clamp(value, 0.0, 100.0);
 
-    await setDisplaySettings(
-      state.display.copyWith(
-        tabletPadding: safe,
-      ),
-    );
+    await setDisplaySettings(state.display.copyWith(tabletPadding: safe));
   }
 
   // ==========================================================================
   // DISPLAY : MOBILE PADDING
   // ==========================================================================
 
-  Future<void> setDisplayMobilePadding(
-    double value,
-  ) async {
-    final double safe = _clamp(
-      value,
-      0.0,
-      100.0,
-    );
+  Future<void> setDisplayMobilePadding(double value) async {
+    final double safe = _clamp(value, 0.0, 100.0);
 
-    await setDisplaySettings(
-      state.display.copyWith(
-        mobilePadding: safe,
-      ),
-    );
+    await setDisplaySettings(state.display.copyWith(mobilePadding: safe));
   }
 
   // ==========================================================================
   // DISPLAY : SMALL MOBILE PADDING
   // ==========================================================================
 
-  Future<void> setDisplaySmallMobilePadding(
-    double value,
-  ) async {
-    final double safe = _clamp(
-      value,
-      0.0,
-      100.0,
-    );
+  Future<void> setDisplaySmallMobilePadding(double value) async {
+    final double safe = _clamp(value, 0.0, 100.0);
 
-    await setDisplaySettings(
-      state.display.copyWith(
-        smallMobilePadding: safe,
-      ),
-    );
+    await setDisplaySettings(state.display.copyWith(smallMobilePadding: safe));
   }
 
   // ==========================================================================
   // DISPLAY : TABLET BREAKPOINT
   // ==========================================================================
 
-  Future<void> setDisplayTabletBreakpoint(
-    double value,
-  ) async {
-    final double safe = _clamp(
-      value,
-      400.0,
-      1200.0,
-    );
+  Future<void> setDisplayTabletBreakpoint(double value) async {
+    final double safe = _clamp(value, 400.0, 1200.0);
 
-    await setDisplaySettings(
-      state.display.copyWith(
-        tabletBreakpoint: safe,
-      ),
-    );
+    await setDisplaySettings(state.display.copyWith(tabletBreakpoint: safe));
   }
 
   // ==========================================================================
   // DISPLAY : DESKTOP BREAKPOINT
   // ==========================================================================
 
-  Future<void> setDisplayDesktopBreakpoint(
-    double value,
-  ) async {
-    final double safe = _clamp(
-      value,
-      800.0,
-      2000.0,
-    );
+  Future<void> setDisplayDesktopBreakpoint(double value) async {
+    final double safe = _clamp(value, 800.0, 2000.0);
 
-    await setDisplaySettings(
-      state.display.copyWith(
-        desktopBreakpoint: safe,
-      ),
-    );
+    await setDisplaySettings(state.display.copyWith(desktopBreakpoint: safe));
   }
 
   // ==========================================================================
   // DISPLAY : DENSITY
   // ==========================================================================
 
-  Future<void> setDisplayDensity(
-    GlassDensity density,
-  ) async {
-    await setDisplaySettings(
-      state.display.copyWith(
-        density: density,
-      ),
-    );
+  Future<void> setDisplayDensity(GlassDensity density) async {
+    await setDisplaySettings(state.display.copyWith(density: density));
   }
 
   // ==========================================================================
@@ -845,25 +508,19 @@ mixin GlassThemeNotifierEffects on Notifier<GlassThemeState> {
 
   Future<void> setCompactDisplay() async {
     await setDisplaySettings(
-      state.display.copyWith(
-        density: GlassDensity.compact,
-      ),
+      state.display.copyWith(density: GlassDensity.compact),
     );
   }
 
   Future<void> setComfortableDisplay() async {
     await setDisplaySettings(
-      state.display.copyWith(
-        density: GlassDensity.comfortable,
-      ),
+      state.display.copyWith(density: GlassDensity.comfortable),
     );
   }
 
   Future<void> setSpaciousDisplay() async {
     await setDisplaySettings(
-      state.display.copyWith(
-        density: GlassDensity.spacious,
-      ),
+      state.display.copyWith(density: GlassDensity.spacious),
     );
   }
 
@@ -872,9 +529,7 @@ mixin GlassThemeNotifierEffects on Notifier<GlassThemeState> {
   // ==========================================================================
 
   Future<void> resetDisplaySettings() async {
-    await setDisplaySettings(
-      GlassDisplaySettings.defaults,
-    );
+    await setDisplaySettings(GlassDisplaySettings.defaults);
   }
 
   // ==========================================================================
@@ -900,9 +555,7 @@ mixin GlassThemeNotifierEffects on Notifier<GlassThemeState> {
     // STYLE
     // ------------------------------------------------------------------------
 
-    await setGlassStyle(
-      GlassStyle.transparentAqua,
-    );
+    await setGlassStyle(GlassStyle.transparentAqua);
 
     // ------------------------------------------------------------------------
     // GRADIENTS
@@ -912,16 +565,11 @@ mixin GlassThemeNotifierEffects on Notifier<GlassThemeState> {
     // Elles restent donc centralisées dans GlassThemeState.
     // ------------------------------------------------------------------------
 
-    const GlassThemeState defaults =
-        GlassThemeState();
+    const GlassThemeState defaults = GlassThemeState();
 
-    await setAquaGradient(
-      defaults.aquaGradient,
-    );
+    await setAquaGradient(defaults.aquaGradient);
 
-    await setClassicGradient(
-      defaults.classicGradient,
-    );
+    await setClassicGradient(defaults.classicGradient);
 
     // ------------------------------------------------------------------------
     // BLUR

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 /// Couche visuelle destinée à dessiner l'ombre d'une encoche
@@ -98,23 +97,14 @@ class _GlassNotchShadowPainter extends CustomPainter {
   });
 
   @override
-  void paint(
-    Canvas canvas,
-    Size size,
-  ) {
+  void paint(Canvas canvas, Size size) {
     if (!enabled) {
       return;
     }
 
-    final double opacity = shadowOpacity.clamp(
-      0.0,
-      1.0,
-    );
+    final double opacity = shadowOpacity.clamp(0.0, 1.0);
 
-    final double elevationValue = elevation.clamp(
-      0.0,
-      100.0,
-    );
+    final double elevationValue = elevation.clamp(0.0, 100.0);
 
     if (opacity <= 0.0 || elevationValue <= 0.0) {
       return;
@@ -132,18 +122,14 @@ class _GlassNotchShadowPainter extends CustomPainter {
 
     canvas.drawShadow(
       path,
-      Colors.black.withValues(
-        alpha: opacity,
-      ),
+      Colors.black.withValues(alpha: opacity),
       elevationValue,
       true,
     );
   }
 
   @override
-  bool shouldRepaint(
-    covariant _GlassNotchShadowPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _GlassNotchShadowPainter oldDelegate) {
     return oldDelegate.clipper != clipper ||
         oldDelegate.shadowOpacity != shadowOpacity ||
         oldDelegate.elevation != elevation ||
@@ -151,9 +137,7 @@ class _GlassNotchShadowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRebuildSemantics(
-    covariant _GlassNotchShadowPainter oldDelegate,
-  ) {
+  bool shouldRebuildSemantics(covariant _GlassNotchShadowPainter oldDelegate) {
     return false;
   }
 }

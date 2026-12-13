@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 /// ============================================================================
@@ -158,8 +157,7 @@ class Appointment {
 
   bool get isVideoCall => type == AppointmentType.videoCall;
 
-  bool get isDocumentSubmission =>
-      type == AppointmentType.documentSubmission;
+  bool get isDocumentSubmission => type == AppointmentType.documentSubmission;
 
   bool get isSigning => type == AppointmentType.signing;
 
@@ -174,8 +172,7 @@ class Appointment {
   bool get hasDescription =>
       description != null && description!.trim().isNotEmpty;
 
-  bool get hasLocation =>
-      location != null && location!.trim().isNotEmpty;
+  bool get hasLocation => location != null && location!.trim().isNotEmpty;
 
   bool get hasCoordinates => latitude != null && longitude != null;
 
@@ -233,12 +230,8 @@ class Appointment {
       type: type ?? this.type,
       status: status ?? this.status,
       startAt: startAt ?? this.startAt,
-      endAt: identical(endAt, _undefined)
-          ? this.endAt
-          : endAt as DateTime?,
-      title: identical(title, _undefined)
-          ? this.title
-          : title as String?,
+      endAt: identical(endAt, _undefined) ? this.endAt : endAt as DateTime?,
+      title: identical(title, _undefined) ? this.title : title as String?,
       description: identical(description, _undefined)
           ? this.description
           : description as String?,
@@ -254,9 +247,7 @@ class Appointment {
       contactPhone: identical(contactPhone, _undefined)
           ? this.contactPhone
           : contactPhone as String?,
-      notes: identical(notes, _undefined)
-          ? this.notes
-          : notes as String?,
+      notes: identical(notes, _undefined) ? this.notes : notes as String?,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -298,9 +289,7 @@ class Appointment {
       propertyId: _nullableString(json['propertyId']),
       type: _appointmentTypeFromJson(json['type']),
       status: _appointmentStatusFromJson(json['status']),
-      startAt:
-          _dateTime(json['startAt']) ??
-          now,
+      startAt: _dateTime(json['startAt']) ?? now,
       endAt: _nullableDateTime(json['endAt']),
       title: _nullableString(json['title']),
       description: _nullableString(json['description']),

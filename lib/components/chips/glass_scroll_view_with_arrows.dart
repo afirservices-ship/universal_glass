@@ -49,10 +49,8 @@ class GlassScrollViewWithArrows extends StatefulWidget {
       _GlassScrollViewWithArrowsState();
 }
 
-class _GlassScrollViewWithArrowsState
-    extends State<GlassScrollViewWithArrows> {
-  final ScrollController _scrollController =
-      ScrollController();
+class _GlassScrollViewWithArrowsState extends State<GlassScrollViewWithArrows> {
+  final ScrollController _scrollController = ScrollController();
 
   bool _showLeftArrow = false;
   bool _showRightArrow = false;
@@ -61,43 +59,30 @@ class _GlassScrollViewWithArrowsState
   void initState() {
     super.initState();
 
-    _scrollController.addListener(
-      _updateArrows,
-    );
+    _scrollController.addListener(_updateArrows);
 
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _updateArrows(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _updateArrows());
   }
 
   @override
-  void didUpdateWidget(
-    covariant GlassScrollViewWithArrows oldWidget,
-  ) {
+  void didUpdateWidget(covariant GlassScrollViewWithArrows oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.children.length !=
-        widget.children.length) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _updateArrows(),
-      );
+    if (oldWidget.children.length != widget.children.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _updateArrows());
     }
   }
 
   void _updateArrows() {
-    if (!mounted ||
-        !_scrollController.hasClients) {
+    if (!mounted || !_scrollController.hasClients) {
       return;
     }
 
-    final ScrollPosition position =
-        _scrollController.position;
+    final ScrollPosition position = _scrollController.position;
 
-    final double maxScroll =
-        position.maxScrollExtent;
+    final double maxScroll = position.maxScrollExtent;
 
-    final double currentScroll =
-        position.pixels;
+    final double currentScroll = position.pixels;
 
     final bool showLeft =
         maxScroll > widget.scrollThreshold &&
@@ -105,11 +90,9 @@ class _GlassScrollViewWithArrowsState
 
     final bool showRight =
         maxScroll > widget.scrollThreshold &&
-        currentScroll <
-            maxScroll - widget.scrollThreshold;
+        currentScroll < maxScroll - widget.scrollThreshold;
 
-    if (_showLeftArrow == showLeft &&
-        _showRightArrow == showRight) {
+    if (_showLeftArrow == showLeft && _showRightArrow == showRight) {
       return;
     }
 
@@ -120,17 +103,11 @@ class _GlassScrollViewWithArrowsState
   }
 
   void _scrollToLeft() {
-    _animateTo(
-      _scrollController.offset -
-          widget.scrollStep,
-    );
+    _animateTo(_scrollController.offset - widget.scrollStep);
   }
 
   void _scrollToRight() {
-    _animateTo(
-      _scrollController.offset +
-          widget.scrollStep,
-    );
+    _animateTo(_scrollController.offset + widget.scrollStep);
   }
 
   void _animateTo(double target) {
@@ -138,34 +115,24 @@ class _GlassScrollViewWithArrowsState
       return;
     }
 
-    final ScrollPosition position =
-        _scrollController.position;
+    final ScrollPosition position = _scrollController.position;
 
-    final double clampedTarget =
-        target.clamp(
-      0.0,
-      position.maxScrollExtent,
-    );
+    final double clampedTarget = target.clamp(0.0, position.maxScrollExtent);
 
-    if ((clampedTarget - position.pixels)
-            .abs() <
-        0.5) {
+    if ((clampedTarget - position.pixels).abs() < 0.5) {
       return;
     }
 
     _scrollController.animateTo(
       clampedTarget,
-      duration:
-          const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
     );
   }
 
   @override
   void dispose() {
-    _scrollController.removeListener(
-      _updateArrows,
-    );
+    _scrollController.removeListener(_updateArrows);
 
     _scrollController.dispose();
 
@@ -174,22 +141,15 @@ class _GlassScrollViewWithArrowsState
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme =
-        Theme.of(context);
+    final ThemeData theme = Theme.of(context);
 
     final bool isDesktop =
-        theme.platform ==
-            TargetPlatform.windows ||
-        theme.platform ==
-            TargetPlatform.macOS ||
-        theme.platform ==
-            TargetPlatform.linux;
+        theme.platform == TargetPlatform.windows ||
+        theme.platform == TargetPlatform.macOS ||
+        theme.platform == TargetPlatform.linux;
 
     return LayoutBuilder(
-      builder: (
-        BuildContext context,
-        BoxConstraints constraints,
-      ) {
+      builder: (BuildContext context, BoxConstraints constraints) {
         /*
          * ----------------------------------------------------------
          * DESKTOP ÉTROIT
@@ -200,8 +160,7 @@ class _GlassScrollViewWithArrowsState
          *
          * On bascule donc vers la grille responsive.
          */
-        if (isDesktop &&
-            constraints.maxWidth < 500.0) {
+        if (isDesktop && constraints.maxWidth < 500.0) {
           return GlassResponsiveGrid(
             spacing: widget.spacing,
             runSpacing: widget.runSpacing,
@@ -220,35 +179,26 @@ class _GlassScrollViewWithArrowsState
           children: [
             _ArrowButton(
               visible: _showLeftArrow,
-              direction:
-                  Icons.arrow_left_rounded,
+              direction: Icons.arrow_left_rounded,
               color: widget.arrowColor,
               onPressed: _scrollToLeft,
             ),
 
             Expanded(
               child: SingleChildScrollView(
-                controller:
-                    _scrollController,
-                scrollDirection:
-                    Axis.horizontal,
-                physics:
-                    const BouncingScrollPhysics(),
+                controller: _scrollController,
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
                 child: Row(
-                  mainAxisSize:
-                      MainAxisSize.min,
-                  children:
-                      _withSpacing(
-                    widget.children,
-                  ),
+                  mainAxisSize: MainAxisSize.min,
+                  children: _withSpacing(widget.children),
                 ),
               ),
             ),
 
             _ArrowButton(
               visible: _showRightArrow,
-              direction:
-                  Icons.arrow_right_rounded,
+              direction: Icons.arrow_right_rounded,
               color: widget.arrowColor,
               onPressed: _scrollToRight,
             ),
@@ -258,25 +208,16 @@ class _GlassScrollViewWithArrowsState
     );
   }
 
-  List<Widget> _withSpacing(
-    List<Widget> children,
-  ) {
+  List<Widget> _withSpacing(List<Widget> children) {
     if (children.length < 2) {
       return children;
     }
 
-    final List<Widget> result =
-        <Widget>[];
+    final List<Widget> result = <Widget>[];
 
-    for (int i = 0;
-        i < children.length;
-        i++) {
+    for (int i = 0; i < children.length; i++) {
       if (i > 0) {
-        result.add(
-          SizedBox(
-            width: widget.spacing,
-          ),
-        );
+        result.add(SizedBox(width: widget.spacing));
       }
 
       result.add(children[i]);
@@ -303,23 +244,17 @@ class _ArrowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration:
-          const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 200),
       curve: Curves.easeOutCubic,
       width: visible ? 32.0 : 0.0,
       child: AnimatedOpacity(
-        duration:
-            const Duration(milliseconds: 160),
+        duration: const Duration(milliseconds: 160),
         opacity: visible ? 1.0 : 0.0,
         child: visible
             ? IconButton(
                 padding: EdgeInsets.zero,
                 splashRadius: 20.0,
-                icon: Icon(
-                  direction,
-                  color: color,
-                  size: 28.0,
-                ),
+                icon: Icon(direction, color: color, size: 28.0),
                 onPressed: onPressed,
               )
             : const SizedBox.shrink(),

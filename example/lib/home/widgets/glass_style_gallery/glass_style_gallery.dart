@@ -10,31 +10,34 @@ import 'glass_style_gallery_helpers.dart';
 import 'glass_style_settings_panel.dart';
 
 class GlassStyleGallery extends ConsumerWidget {
-  const GlassStyleGallery({
-    super.key,
-  });
+  const GlassStyleGallery({super.key});
 
   @override
-  Widget build(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
-    final GlassThemeState theme = ref.watch(
-      glassThemeProvider,
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final GlassThemeState theme = ref.watch(glassThemeProvider);
 
-    final GlassColorProvider colorProvider = ref.watch(
-      glassColorProvider,
-    );
+    final GlassColorProvider colorProvider = ref.watch(glassColorProvider);
 
-    final GlassColorPalette palette =
-        colorProvider.palette;
+    final GlassColorPalette palette = colorProvider.palette;
 
-    final GlassThemeNotifier notifier = ref.read(
-      glassThemeProvider.notifier,
-    );
+    final GlassThemeNotifier notifier = ref.read(glassThemeProvider.notifier);
 
     return GlassScaffold(
+      // ------------------------------------------------------------------
+      // Important :
+      // Le GlassScaffold ne gère pas le scroll de cette page.
+      //
+      // Cela permet à la Gallery de gérer elle-même :
+      //   - le preview fixe ;
+      //   - la zone centrale scrollable ;
+      //   - le bouton reset fixe.
+      //
+      // GlassScaffold lui-même reste inchangé.
+      // ------------------------------------------------------------------
+      enableScroll: false,
+
+      includeAppBarSpacing: false,
+
       title: 'Glass Style Gallery',
       subtitle: 'GLASS STYLE SYSTEM',
       showLogo: true,
@@ -45,31 +48,25 @@ class GlassStyleGallery extends ConsumerWidget {
       maxWidth: 1400.0,
       child: Builder(
         builder: (BuildContext context) {
-          final GlassLayoutContext glass =
-              GlassLayoutScope.of(context);
+          final GlassLayoutContext glass = GlassLayoutScope.of(context);
 
           // ==============================================================
           // COULEURS
           // ==============================================================
 
-          final Color textColor =
-              palette.textPrimary;
+          final Color textColor = palette.textPrimary;
 
-          final Color accentColor =
-              palette.aqua;
+          final Color accentColor = palette.aqua;
 
           // ==============================================================
           // RESPONSIVE
           // ==============================================================
 
-          final bool isMobile =
-              glass.isSmallMobile ||
-              glass.isMobile;
+          final bool isMobile = glass.isSmallMobile || glass.isMobile;
 
           final int columns;
 
-          if (glass.isDesktop ||
-              glass.isLargeDesktop) {
+          if (glass.isDesktop || glass.isLargeDesktop) {
             columns = 3;
           } else if (glass.isTablet) {
             columns = 2;
@@ -77,150 +74,146 @@ class GlassStyleGallery extends ConsumerWidget {
             columns = 1;
           }
 
-          return SingleChildScrollView(
-            physics:
-                const BouncingScrollPhysics(),
-            padding:
-                glass.dynamicPadding,
-            child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.stretch,
-              children: [
-                // ========================================================
-                // ACTION RESET
-                // ========================================================
+          // ==============================================================
+          // PAGE
+          // ==============================================================
+          //
+          // Structure :
+          //
+          //   Column
+          //   ├── Live Preview       FIXE
+          //   ├── Divider             FIXE
+          //   ├── Expanded
+          //   │   └── ScrollView      SCROLLABLE
+          //   │       ├── Titre
+          //   │       ├── Grid
+          //   │       └── Settings
+          //   └── Reset               FIXE
+          //
+          // ==============================================================
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // ============================================================
+              // LIVE PREVIEW — FIXE
+              // ============================================================
 
-                Align(
-                  alignment:
-                      Alignment.centerRight,
-                  child:
-                      UniversalGlassButton(
-  buttonId: 'glass_style_gallery_reset',
-  height: glass.controlHeight(44.0),
-  effects: glass.effects,
-  shape: GlassShapeType.pill,
-  style: GlassStyle.transparentAqua,
-  label: 'Réinitialiser',
-  icon: Icons.restart_alt_rounded,
-  iconSize: glass.size(20.0),
-  futureOnTap: () async { // <- ENLEVE (ref)
-    await notifier.reset();
-  },
-),
-                ),
+              _buildLivePreview(
+                glass: glass,
+                theme: theme,
+                isMobile: isMobile,
+              ),
 
-                SizedBox(
-                  height:
-                      glass.spacing(16.0),
-                ),
+              SizedBox(height: glass.spacing(16.0)),
 
-                // ========================================================
-                // LIVE PREVIEW
-                // ========================================================
+              // ============================================================
+              // DIVIDER — FIXE
+              // ============================================================
 
-                _buildLivePreview(
-                  glass: glass,
-                  theme: theme,
-                  isMobile: isMobile,
-                ),
+              Divider(
+                color: palette.border.withValues(alpha: 0.20),
+                height: glass.size(1.0),
+                thickness: glass.size(1.0),
+              ),
 
-                SizedBox(
-                  height:
-                      glass.spacing(24.0),
-                ),
+              // ============================================================
+              // ZONE CENTRALE SCROLLABLE
+              // ============================================================
 
-                Divider(
-                  color:
-                      palette.border.withValues(
-                    alpha: 0.20,
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: glass.dynamicPadding,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: glass.spacing(16.0)),
+
+                      // ==================================================
+                      // TITRE
+                      // ==================================================
+
+                      Text(
+                        'Styles disponibles',
+                        style: TextStyle(
+                          fontSize: glass.fontSize(18.0),
+                          fontWeight: FontWeight.w700,
+                          color: palette.textPrimary,
+                        ),
+                      ),
+
+                      SizedBox(height: glass.spacing(6.0)),
+
+                      Text(
+                        'Sélectionnez un style pour modifier '
+                        'le rendu Glass en temps réel.',
+                        style: TextStyle(
+                          fontSize: glass.fontSize(13.0),
+                          color: palette.textSecondary,
+                        ),
+                      ),
+
+                      SizedBox(height: glass.spacing(16.0)),
+
+                      // ==================================================
+                      // STYLE GRID
+                      // ==================================================
+
+                      _buildPresetGrid(
+                        glass: glass,
+                        theme: theme,
+                        palette: palette,
+                        notifier: notifier,
+                        columns: columns,
+                      ),
+
+                      SizedBox(height: glass.spacing(28.0)),
+
+                      // ==================================================
+                      // SETTINGS PANEL
+                      // ==================================================
+
+                      GlassStyleSettingsPanel(
+                        theme: theme,
+                        notifier: notifier,
+                        textColor: textColor,
+                        accentColor: accentColor,
+                        isMobile: isMobile,
+                      ),
+
+                      SizedBox(height: glass.spacing(28.0)),
+                    ],
                   ),
-                  height:
-                      glass.size(1.0),
-                  thickness:
-                      glass.size(1.0),
                 ),
+              ),
 
-                SizedBox(
-                  height:
-                      glass.spacing(24.0),
+              // ============================================================
+              // ACTION RESET — FIXE
+              // ============================================================
+
+              Padding(
+                padding: EdgeInsets.only(
+                  top: glass.spacing(8.0),
+                  bottom: glass.spacing(8.0),
                 ),
-
-                // ========================================================
-                // TITRE
-                // ========================================================
-
-                Text(
-                  'Styles disponibles',
-                  style: TextStyle(
-                    fontSize:
-                        glass.fontSize(
-                      18.0,
-                    ),
-                    fontWeight:
-                        FontWeight.w700,
-                    color:
-                        palette.textPrimary,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: UniversalGlassButton(
+                    buttonId: 'glass_style_gallery_reset',
+                    height: glass.controlHeight(44.0),
+                    effects: glass.effects,
+                    shape: GlassShapeType.pill,
+                    style: GlassStyle.transparentAqua,
+                    label: 'Réinitialiser',
+                    icon: Icons.restart_alt_rounded,
+                    iconSize: glass.size(20.0),
+                    futureOnTap: () async {
+                      await notifier.reset();
+                    },
                   ),
                 ),
-
-                SizedBox(
-                  height:
-                      glass.spacing(6.0),
-                ),
-
-                Text(
-                  'Sélectionnez un style pour modifier '
-                  'le rendu Glass en temps réel.',
-                  style: TextStyle(
-                    fontSize:
-                        glass.fontSize(
-                      13.0,
-                    ),
-                    color:
-                        palette.textSecondary,
-                  ),
-                ),
-
-                SizedBox(
-                  height:
-                      glass.spacing(16.0),
-                ),
-
-                // ========================================================
-                // STYLE GRID
-                // ========================================================
-
-                _buildPresetGrid(
-                  glass: glass,
-                  theme: theme,
-                  palette: palette,
-                  notifier: notifier,
-                  columns: columns,
-                ),
-
-                SizedBox(
-                  height:
-                      glass.spacing(28.0),
-                ),
-
-                // ========================================================
-                // SETTINGS PANEL
-                // ========================================================
-
-                GlassStyleSettingsPanel(
-                  theme: theme,
-                  notifier: notifier,
-                  textColor: textColor,
-                  accentColor: accentColor,
-                  isMobile: isMobile,
-                ),
-
-                SizedBox(
-                  height:
-                      glass.spacing(36.0),
-                ),
-              ],
-            ),
+              ),
+            ],
           );
         },
       ),
@@ -237,8 +230,7 @@ Widget _buildLivePreview({
   required GlassThemeState theme,
   required bool isMobile,
 }) {
-  final GlassStyle style =
-      theme.glassStyle;
+  final GlassStyle style = theme.glassStyle;
 
   final String description =
       'Blur: ${theme.effectiveBlur.toInt()}'
@@ -247,36 +239,24 @@ Widget _buildLivePreview({
       '  •  '
       '${theme.enableBlur ? "Blur actif" : "Blur désactivé"}';
 
-  final IconData icon =
-      theme.breakerOn
-          ? Icons.power_off_rounded
-          : GlassStyleGalleryHelpers
-              .getStyleIcon(style);
+  final IconData icon = theme.breakerOn
+      ? Icons.power_off_rounded
+      : GlassStyleGalleryHelpers.getStyleIcon(style);
 
   return Padding(
-    padding: EdgeInsets.symmetric(
-      horizontal:
-          isMobile
-              ? glass.spacing(4.0)
-              : glass.spacing(8.0),
-      vertical:
-          glass.spacing(8.0),
+    padding: EdgeInsets.only(
+      left: isMobile ? glass.spacing(4.0) : glass.spacing(8.0),
+      right: isMobile ? glass.spacing(4.0) : glass.spacing(8.0),
     ),
     child: GlassStyleLivePreview(
       theme: theme,
       isMobile: isMobile,
-      title:
-          GlassStyleGalleryHelpers
-              .getStyleNameFormatted(
-        style,
-      ),
-      description:
-          description,
+      title: GlassStyleGalleryHelpers.getStyleNameFormatted(style),
+      description: description,
       icon: icon,
     ),
   );
 }
-
 // ==========================================================================
 // STYLE GRID
 // ==========================================================================
@@ -288,58 +268,26 @@ Widget _buildPresetGrid({
   required GlassThemeNotifier notifier,
   required int columns,
 }) {
-  // =========================================================================
-  // IMPORTANT :
-  //
-  // La hauteur des éléments est centralisée ici.
-  //
-  // GlassStyleGridItem ne définit PAS de hauteur concurrente.
-  //
-  // La grille impose :
-  //
-  //     mainAxisExtent = 184 px
-  //
-  // =========================================================================
+  final double itemHeight = glass.size(184.0);
 
-  final double itemHeight =
-      glass.size(184.0);
-
-  final double spacing =
-      glass.spacing(16.0);
+  final double spacing = glass.spacing(16.0);
 
   return GridView.builder(
     shrinkWrap: true,
-    physics:
-        const NeverScrollableScrollPhysics(),
-    itemCount:
-        GlassStyle.values.length,
-    gridDelegate:
-        SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount:
-          columns,
-      crossAxisSpacing:
-          spacing,
-      mainAxisSpacing:
-          spacing,
-      mainAxisExtent:
-          itemHeight,
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: GlassStyle.values.length,
+    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: columns,
+      crossAxisSpacing: spacing,
+      mainAxisSpacing: spacing,
+      mainAxisExtent: itemHeight,
     ),
-    itemBuilder: (
-      BuildContext context,
-      int index,
-    ) {
-      final GlassStyle style =
-          GlassStyle.values[index];
+    itemBuilder: (BuildContext context, int index) {
+      final GlassStyle style = GlassStyle.values[index];
 
-      final bool isActive =
-          theme.glassStyle == style;
+      final bool isActive = theme.glassStyle == style;
 
-      // ================================================================
-      // STYLE → COULEUR D'ACCENT
-      // ================================================================
-
-      final Color accentColor =
-          _getStyleAccentColor(
+      final Color accentColor = _getStyleAccentColor(
         style: style,
         palette: palette,
       );
@@ -347,67 +295,22 @@ Widget _buildPresetGrid({
       return GlassStyleGridItem(
         style: style,
         isActive: isActive,
-        enableHover:
-            theme.enableHover,
-
-        title:
-            GlassStyleGalleryHelpers
-                .getStyleNameFormatted(
-          style,
-        ),
-
-        description:
-            GlassStyleGalleryHelpers
-                .getStyleDescription(
-          style,
-        ),
-
-        icon:
-            GlassStyleGalleryHelpers
-                .getStyleIcon(
-          style,
-        ),
-
+        enableHover: theme.enableHover,
+        title: GlassStyleGalleryHelpers.getStyleNameFormatted(style),
+        description: GlassStyleGalleryHelpers.getStyleDescription(style),
+        icon: GlassStyleGalleryHelpers.getStyleIcon(style),
         index: index,
-
-        // ==============================================================
-        // COULEUR SÉMANTIQUE DU STYLE
-        // ==============================================================
-
-        accentColor:
-            accentColor,
-
-        // ==============================================================
-        // COULEURS NEUTRES DE LA PALETTE
-        //
-        // Ces couleurs sont fournies par GlassColorProvider
-        // via GlassColorPalette.
-        // ==============================================================
-
-        textPrimary:
-            palette.textPrimary,
-
-        textSecondary:
-            palette.textSecondary,
-
-        textTertiary:
-            palette.textTertiary,
-
-        border:
-            palette.border,
-
-        // ==============================================================
-        // ACTION
-        // ==============================================================
-
+        accentColor: accentColor,
+        textPrimary: palette.textPrimary,
+        textSecondary: palette.textSecondary,
+        textTertiary: palette.textTertiary,
+        border: palette.border,
         onTap: () {
           if (isActive) {
             return;
           }
 
-          notifier.setGlassStyle(
-            style,
-          );
+          notifier.setGlassStyle(style);
         },
       );
     },
@@ -417,45 +320,23 @@ Widget _buildPresetGrid({
 // ==========================================================================
 // STYLE → PALETTE
 // ==========================================================================
-//
-// Cette méthode est le point central de correspondance entre le style
-// graphique et la palette utilisateur.
-//
-// IMPORTANT :
-// GlassStyleGridItem ne connaît PAS GlassColorProvider.
-//
-// Il reçoit uniquement la couleur dont il a besoin.
-//
-// ==========================================================================
 
 Color _getStyleAccentColor({
   required GlassStyle style,
   required GlassColorPalette palette,
 }) {
   switch (style) {
-    // ----------------------------------------------------------------------
-    // AQUA
-    // ----------------------------------------------------------------------
-
     case GlassStyle.transparentAqua:
     case GlassStyle.solidAqua:
     case GlassStyle.gradientOpaque:
     case GlassStyle.customGradient:
       return palette.aqua;
 
-    // ----------------------------------------------------------------------
-    // COULEURS SÉMANTIQUES
-    // ----------------------------------------------------------------------
-
     case GlassStyle.transparentRed:
       return palette.error;
 
     case GlassStyle.transparentGreen:
       return palette.success;
-
-    // ----------------------------------------------------------------------
-    // CLASSIC
-    // ----------------------------------------------------------------------
 
     case GlassStyle.classicSb:
     case GlassStyle.solidClassic:
@@ -465,3 +346,4 @@ Color _getStyleAccentColor({
       return palette.classic;
   }
 }
+

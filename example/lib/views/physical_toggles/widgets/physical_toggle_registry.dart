@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:universal_glass/glass.dart';
@@ -101,185 +100,148 @@ class PhysicalToggleRegistry {
   //
   // ==========================================================================
 
-  static final List<PhysicalToggleDefinition> definitions =
-      List<PhysicalToggleDefinition>.unmodifiable(
-    [
-      // ======================================================================
-      // 1. BREAKER
-      // ======================================================================
+  static final List<PhysicalToggleDefinition>
+  definitions = List<PhysicalToggleDefinition>.unmodifiable([
+    // ======================================================================
+    // 1. BREAKER
+    // ======================================================================
+    PhysicalToggleDefinition(
+      id: breakerId,
+      title: 'Breaker',
+      subtitle: 'Disjoncteur',
+      icon: Icons.power,
+      accent: Colors.redAccent,
+      builder: (bool value, ValueChanged<bool> onChanged) {
+        return GlassBreakerSwitch(value: value, onChanged: onChanged);
+      },
+    ),
 
-      PhysicalToggleDefinition(
-        id: breakerId,
-        title: 'Breaker',
-        subtitle: 'Disjoncteur',
-        icon: Icons.power,
-        accent: Colors.redAccent,
-        builder: (
-          bool value,
-          ValueChanged<bool> onChanged,
-        ) {
-          return GlassBreakerSwitch(
-            value: value,
-            onChanged: onChanged,
-          );
-        },
-      ),
+    // ======================================================================
+    // 2. METAL
+    // ======================================================================
+    PhysicalToggleDefinition(
+      id: metalId,
+      title: 'Metal',
+      subtitle: 'Levier métallique',
+      icon: Icons.toggle_on,
+      accent: Colors.blueGrey,
+      builder: (bool value, ValueChanged<bool> onChanged) {
+        return MetalToggleSwitch(
+          value: value,
+          orientation: ToggleOrientation.vertical,
+          onChanged: onChanged,
+        );
+      },
+    ),
 
-      // ======================================================================
-      // 2. METAL
-      // ======================================================================
+    // ======================================================================
+    // 3. ROCKER
+    // ======================================================================
+    PhysicalToggleDefinition(
+      id: rockerId,
+      title: 'Rocker',
+      subtitle: 'Interrupteur à bascule',
+      icon: Icons.power_settings_new,
+      accent: Colors.orangeAccent,
+      builder: (bool value, ValueChanged<bool> onChanged) {
+        return RockerSwitch(
+          value: value,
+          orientation: ToggleOrientation.vertical,
+          onChanged: onChanged,
+        );
+      },
+    ),
 
-      PhysicalToggleDefinition(
-        id: metalId,
-        title: 'Metal',
-        subtitle: 'Levier métallique',
-        icon: Icons.toggle_on,
-        accent: Colors.blueGrey,
-        builder: (
-          bool value,
-          ValueChanged<bool> onChanged,
-        ) {
-          return MetalToggleSwitch(
-            value: value,
-            orientation: ToggleOrientation.vertical,
-            onChanged: onChanged,
-          );
-        },
-      ),
+    // ======================================================================
+    // 4. ROTARY
+    // ======================================================================
+    PhysicalToggleDefinition(
+      id: rotaryId,
+      title: 'Rotary',
+      subtitle: 'Sélecteur rotatif',
+      icon: Icons.settings,
+      accent: Colors.amberAccent,
+      builder: (bool value, ValueChanged<bool> onChanged) {
+        return RotarySwitch(
+          value: value,
+          orientation: ToggleOrientation.vertical,
+          onChanged: onChanged,
+        );
+      },
+    ),
 
-      // ======================================================================
-      // 3. ROCKER
-      // ======================================================================
+    // ======================================================================
+    // 5. PUSH BUTTON
+    // ======================================================================
+    PhysicalToggleDefinition(
+      id: pushButtonId,
+      title: 'Push Button',
+      subtitle: 'Bouton poussoir',
+      icon: Icons.radio_button_checked,
+      accent: Colors.greenAccent,
+      builder: (bool value, ValueChanged<bool> onChanged) {
+        return PushButtonSwitch(
+          value: value,
+          orientation: ToggleOrientation.vertical,
+          onChanged: onChanged,
+        );
+      },
+    ),
 
-      PhysicalToggleDefinition(
-        id: rockerId,
-        title: 'Rocker',
-        subtitle: 'Interrupteur à bascule',
-        icon: Icons.power_settings_new,
-        accent: Colors.orangeAccent,
-        builder: (
-          bool value,
-          ValueChanged<bool> onChanged,
-        ) {
-          return RockerSwitch(
-            value: value,
-            orientation: ToggleOrientation.vertical,
-            onChanged: onChanged,
-          );
-        },
-      ),
+    // ======================================================================
+    // 6. GUARDED
+    // ======================================================================
+    PhysicalToggleDefinition(
+      id: guardedId,
+      title: 'Guarded',
+      subtitle: 'Interrupteur sécurisé',
+      icon: Icons.shield,
+      accent: Colors.deepOrangeAccent,
+      builder: (bool value, ValueChanged<bool> onChanged) {
+        return GuardedSwitch(
+          value: value,
+          orientation: ToggleOrientation.vertical,
+          onChanged: onChanged,
+        );
+      },
+    ),
 
-      // ======================================================================
-      // 4. ROTARY
-      // ======================================================================
+    // ======================================================================
+    // 7. SLIDER
+    // ======================================================================
+    PhysicalToggleDefinition(
+      id: sliderId,
+      title: 'Slider',
+      subtitle: 'Curseur mécanique',
+      icon: Icons.linear_scale,
+      accent: Colors.cyanAccent,
+      builder: (bool value, ValueChanged<bool> onChanged) {
+        return SliderSwitch(
+          value: value,
+          orientation: ToggleOrientation.horizontal,
+          onChanged: onChanged,
+        );
+      },
+    ),
 
-      PhysicalToggleDefinition(
-        id: rotaryId,
-        title: 'Rotary',
-        subtitle: 'Sélecteur rotatif',
-        icon: Icons.settings,
-        accent: Colors.amberAccent,
-        builder: (
-          bool value,
-          ValueChanged<bool> onChanged,
-        ) {
-          return RotarySwitch(
-            value: value,
-            orientation: ToggleOrientation.vertical,
-            onChanged: onChanged,
-          );
-        },
-      ),
-
-      // ======================================================================
-      // 5. PUSH BUTTON
-      // ======================================================================
-
-      PhysicalToggleDefinition(
-        id: pushButtonId,
-        title: 'Push Button',
-        subtitle: 'Bouton poussoir',
-        icon: Icons.radio_button_checked,
-        accent: Colors.greenAccent,
-        builder: (
-          bool value,
-          ValueChanged<bool> onChanged,
-        ) {
-          return PushButtonSwitch(
-            value: value,
-            orientation: ToggleOrientation.vertical,
-            onChanged: onChanged,
-          );
-        },
-      ),
-
-      // ======================================================================
-      // 6. GUARDED
-      // ======================================================================
-
-      PhysicalToggleDefinition(
-        id: guardedId,
-        title: 'Guarded',
-        subtitle: 'Interrupteur sécurisé',
-        icon: Icons.shield,
-        accent: Colors.deepOrangeAccent,
-        builder: (
-          bool value,
-          ValueChanged<bool> onChanged,
-        ) {
-          return GuardedSwitch(
-            value: value,
-            orientation: ToggleOrientation.vertical,
-            onChanged: onChanged,
-          );
-        },
-      ),
-
-      // ======================================================================
-      // 7. SLIDER
-      // ======================================================================
-
-      PhysicalToggleDefinition(
-        id: sliderId,
-        title: 'Slider',
-        subtitle: 'Curseur mécanique',
-        icon: Icons.linear_scale,
-        accent: Colors.cyanAccent,
-        builder: (
-          bool value,
-          ValueChanged<bool> onChanged,
-        ) {
-          return SliderSwitch(
-            value: value,
-            orientation: ToggleOrientation.horizontal,
-            onChanged: onChanged,
-          );
-        },
-      ),
-
-      // ======================================================================
-      // 8. GLASS
-      // ======================================================================
-
-      PhysicalToggleDefinition(
-        id: glassId,
-        title: 'Glass',
-        subtitle: 'Glass Toggle',
-        icon: Icons.blur_on,
-        accent: Colors.cyanAccent,
-        builder: (
-          bool value,
-          ValueChanged<bool> onChanged,
-        ) {
-          return GlassToggleSwitch(
-            value: value,
-            orientation: ToggleOrientation.horizontal,
-            onChanged: onChanged,
-          );
-        },
-      ),
-    ],
-  );
+    // ======================================================================
+    // 8. GLASS
+    // ======================================================================
+    PhysicalToggleDefinition(
+      id: glassId,
+      title: 'Glass',
+      subtitle: 'Glass Toggle',
+      icon: Icons.blur_on,
+      accent: Colors.cyanAccent,
+      builder: (bool value, ValueChanged<bool> onChanged) {
+        return GlassToggleSwitch(
+          value: value,
+          orientation: ToggleOrientation.horizontal,
+          onChanged: onChanged,
+        );
+      },
+    ),
+  ]);
 
   // ==========================================================================
   // RECHERCHE PAR ID
@@ -289,9 +251,7 @@ class PhysicalToggleRegistry {
   ///
   /// Retourne `null` si aucun contrôle ne correspond.
 
-  static PhysicalToggleDefinition? findById(
-    String id,
-  ) {
+  static PhysicalToggleDefinition? findById(String id) {
     for (final PhysicalToggleDefinition definition in definitions) {
       if (definition.id == id) {
         return definition;
@@ -311,11 +271,8 @@ class PhysicalToggleRegistry {
   ///
   /// À utiliser lorsqu'un ID est garanti par l'application.
 
-  static PhysicalToggleDefinition requireById(
-    String id,
-  ) {
-    final PhysicalToggleDefinition? definition =
-        findById(id);
+  static PhysicalToggleDefinition requireById(String id) {
+    final PhysicalToggleDefinition? definition = findById(id);
 
     if (definition == null) {
       throw StateError(
@@ -333,9 +290,7 @@ class PhysicalToggleRegistry {
 
   /// Indique si un contrôle portant [id] existe.
 
-  static bool contains(
-    String id,
-  ) {
+  static bool contains(String id) {
     return findById(id) != null;
   }
 
@@ -357,10 +312,7 @@ class PhysicalToggleRegistry {
 
   static List<String> get ids {
     return List<String>.unmodifiable(
-      definitions.map(
-        (PhysicalToggleDefinition definition) =>
-            definition.id,
-      ),
+      definitions.map((PhysicalToggleDefinition definition) => definition.id),
     );
   }
 
@@ -374,19 +326,14 @@ class PhysicalToggleRegistry {
   ///
   /// L'ordre retourné respecte toujours l'ordre du Registry.
 
-  static List<PhysicalToggleDefinition> findAllByIds(
-    Iterable<String> ids,
-  ) {
+  static List<PhysicalToggleDefinition> findAllByIds(Iterable<String> ids) {
     final Set<String> requestedIds = ids.toSet();
 
     return List<PhysicalToggleDefinition>.unmodifiable(
       definitions.where(
         (PhysicalToggleDefinition definition) =>
-            requestedIds.contains(
-          definition.id,
-        ),
+            requestedIds.contains(definition.id),
       ),
     );
   }
 }
-

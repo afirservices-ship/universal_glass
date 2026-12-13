@@ -19,32 +19,46 @@ class PhoneOperator {
   final String shortName;
   final List<String> prefixes;
   final String colorHex;
-  
-  const PhoneOperator({required this.id, required this.name, required this.shortName, required this.prefixes, required this.colorHex});
-  
+
+  const PhoneOperator({
+    required this.id,
+    required this.name,
+    required this.shortName,
+    required this.prefixes,
+    required this.colorHex,
+  });
+
   factory PhoneOperator.fromJson(Map<String, dynamic> json) {
     return PhoneOperator(
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? '',
       shortName: json['shortName'] as String? ?? json['name'] as String? ?? '',
       prefixes: _stringList(json['prefixes']),
-      colorHex: json['colorHex'] as String? ?? json['color'] as String? ?? '#888', // compat ancien json
+      colorHex:
+          json['colorHex'] as String? ??
+          json['color'] as String? ??
+          '#888', // compat ancien json
     );
   }
-  
-  Map<String, dynamic> toJson() => { // <- AJOUT POUR SAVE
+
+  Map<String, dynamic> toJson() => {
+    // <- AJOUT POUR SAVE
     'id': id,
     'name': name,
     'shortName': shortName,
     'prefixes': prefixes,
     'colorHex': colorHex,
   };
-  
+
   static List<String> _stringList(dynamic value) {
     if (value is! List) return const <String>[];
-    return value.whereType<String>().map((String value) => value.trim()).where((String value) => value.isNotEmpty).toList(growable: false);
+    return value
+        .whereType<String>()
+        .map((String value) => value.trim())
+        .where((String value) => value.isNotEmpty)
+        .toList(growable: false);
   }
-  
+
   Color get color => Color(int.parse(colorHex.replaceFirst('#', '0xFF')));
 
   PhoneOperator copyWith({
@@ -117,8 +131,16 @@ class PhoneCountry {
   }
 
   String get effectivePlaceholder {
-    if (placeholder != null && placeholder!.trim().isNotEmpty) return placeholder!;
+    if (placeholder != null && placeholder!.trim().isNotEmpty) {
+      return placeholder!.trim();
+    }
+
+    if (example != null && example!.trim().isNotEmpty) {
+      return example!.trim();
+    }
+
     if (formatGroups.isEmpty) return '';
+
     return formatGroups.map((int length) => '0' * length).join(' ');
   }
 
@@ -128,7 +150,9 @@ class PhoneCountry {
   }
 
   String get effectiveFlagAsset {
-    if (hasFlagAsset) return flagAsset!.replaceFirst('packages/universal_glass/', '');
+    if (hasFlagAsset)
+      // ignore: curly_braces_in_flow_control_structures
+      return flagAsset!.replaceFirst('packages/universal_glass/', '');
     return 'assets/phone/flags/${isoCode.toLowerCase()}.png';
   }
 
@@ -136,7 +160,7 @@ class PhoneCountry {
 
   PhoneOperator? operatorForPrefix(String digits) {
     if (digits.isEmpty) return null;
-    
+
     PhoneOperator? matchedOperator;
     int longestMatchLength = 0;
 
@@ -154,69 +178,88 @@ class PhoneCountry {
   }
 
   factory PhoneCountry.fromJson(Map<String, dynamic> json) {
-  final List<String> operators = _stringList(json['operators']);
-  
-  // 🟢 Priorité à operatorsDetailed, sinon fallback sur operators
-  List<PhoneOperator> operatorsDetailed = [];
-  if(json['operatorsDetailed'] != null){
-    operatorsDetailed = (json['operatorsDetailed'] as List)
-        .whereType<Map<String, dynamic>>()
-        .map(PhoneOperator.fromJson)
-        .toList();
-  } else if(json['operators'] != null && json['operators'] is List && json['operators'].isNotEmpty && json['operators'].first is Map){
-    // Compat: ancien export qui avait écrasé 'operators'
-    operatorsDetailed = (json['operators'] as List)
-        .whereType<Map<String, dynamic>>()
-        .map(PhoneOperator.fromJson)
-        .toList();
-  } else {
-    // Fallback: anciens JSON avec juste des noms
-    operatorsDetailed = operators.map((name) => PhoneOperator(
-      id: name.toLowerCase().replaceAll(' ', '_'), 
-      name: name, 
-      shortName: name, 
-      prefixes: const [], 
-      colorHex: '#888'
-    )).toList();
-  }
+    final List<String> operators = _stringList(json['operators']);
 
-  return PhoneCountry(
-    isoCode: json['isoCode'] as String,
-    name: json['name'] as String,
-    flag: json['flag'] as String,
-    flagAsset: json['flagAsset'] as String?,
-    dialCode: json['dialCode'] as String,
-    nationalDigits: (json['nationalDigits'] as List<dynamic>).whereType<num>().map((num value) => value.toInt()).toList(growable: false),
-    formatGroups: (json['formatGroups'] as List<dynamic>).whereType<num>().map((num value) => value.toInt()).toList(growable: false),
-    prefixes: _stringList(json['prefixes']),
-    operators: operators,
-    operatorsDetailed: operatorsDetailed, // <- maintenant il sera rempli
-    example: json['example'] as String?,
-    placeholder: json['placeholder'] as String?,
-  );
-}
+    // 🟢 Priorité à operatorsDetailed, sinon fallback sur operators
+    List<PhoneOperator> operatorsDetailed = [];
+    if (json['operatorsDetailed'] != null) {
+      operatorsDetailed = (json['operatorsDetailed'] as List)
+          .whereType<Map<String, dynamic>>()
+          .map(PhoneOperator.fromJson)
+          .toList();
+    } else if (json['operators'] != null &&
+        json['operators'] is List &&
+        json['operators'].isNotEmpty &&
+        json['operators'].first is Map) {
+      // Compat: ancien export qui avait écrasé 'operators'
+      operatorsDetailed = (json['operators'] as List)
+          .whereType<Map<String, dynamic>>()
+          .map(PhoneOperator.fromJson)
+          .toList();
+    } else {
+      // Fallback: anciens JSON avec juste des noms
+      operatorsDetailed = operators
+          .map(
+            (name) => PhoneOperator(
+              id: name.toLowerCase().replaceAll(' ', '_'),
+              name: name,
+              shortName: name,
+              prefixes: const [],
+              colorHex: '#888',
+            ),
+          )
+          .toList();
+    }
+
+    return PhoneCountry(
+      isoCode: json['isoCode'] as String,
+      name: json['name'] as String,
+      flag: json['flag'] as String,
+      flagAsset: json['flagAsset'] as String?,
+      dialCode: json['dialCode'] as String,
+      nationalDigits: (json['nationalDigits'] as List<dynamic>)
+          .whereType<num>()
+          .map((num value) => value.toInt())
+          .toList(growable: false),
+      formatGroups: (json['formatGroups'] as List<dynamic>)
+          .whereType<num>()
+          .map((num value) => value.toInt())
+          .toList(growable: false),
+      prefixes: _stringList(json['prefixes']),
+      operators: operators,
+      operatorsDetailed: operatorsDetailed, // <- maintenant il sera rempli
+      example: json['example'] as String?,
+      placeholder: json['placeholder'] as String?,
+    );
+  }
 
   static List<String> _stringList(dynamic value) {
     if (value is! List) return const <String>[];
-    return value.whereType<String>().map((String value) => value.trim()).where((String value) => value.isNotEmpty).toList(growable: false);
+    return value
+        .whereType<String>()
+        .map((String value) => value.trim())
+        .where((String value) => value.isNotEmpty)
+        .toList(growable: false);
   }
 
   Map<String, dynamic> toJson() {
-  return <String, dynamic>{
-    'isoCode': isoCode,
-    'name': name,
-    'flag': flag,
-    'flagAsset': flagAsset,
-    'dialCode': dialCode,
-    'nationalDigits': nationalDigits,
-    'formatGroups': formatGroups,
-    'prefixes': prefixes,
-    'operators': operators, // <- garde l'ancien pour compat
-    'operatorsDetailed': operatorsDetailed.map((e) => e.toJson()).toList(), // <- SAUVE ICI
-    'example': example,
-    'placeholder': placeholder,
-  };
-}
+    return <String, dynamic>{
+      'isoCode': isoCode,
+      'name': name,
+      'flag': flag,
+      'flagAsset': flagAsset,
+      'dialCode': dialCode,
+      'nationalDigits': nationalDigits,
+      'formatGroups': formatGroups,
+      'prefixes': prefixes,
+      'operators': operators, // <- garde l'ancien pour compat
+      'operatorsDetailed': operatorsDetailed
+          .map((e) => e.toJson())
+          .toList(), // <- SAUVE ICI
+      'example': example,
+      'placeholder': placeholder,
+    };
+  }
 
   PhoneCountry copyWith({
     String? isoCode,

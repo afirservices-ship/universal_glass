@@ -145,8 +145,6 @@ export 'components/inputs/universal_glass_name_input.dart';
 
 export 'components/inputs/universal_glass_username_input.dart';
 
-
-
 // ============================================================================
 // PHYSICAL CONTROLS
 // ============================================================================
@@ -159,7 +157,7 @@ export 'components/inputs/universal_glass_username_input.dart';
 //
 // ============================================================================
 
-export 'components/glass_breaker_switch.dart';
+export 'components/toggle/glass_breaker_switch.dart';
 
 // ============================================================================
 // PHYSICAL TOGGLES

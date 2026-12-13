@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 /// ============================================================================
@@ -408,80 +407,46 @@ class PropertyRequest {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       status: status ?? this.status,
-      propertyTypeIds:
-          List.unmodifiable(
-            propertyTypeIds ?? this.propertyTypeIds,
-          ),
-      companyIds:
-          List.unmodifiable(
-            companyIds ?? this.companyIds,
-          ),
-      zoneIds:
-          List.unmodifiable(
-            zoneIds ?? this.zoneIds,
-          ),
-      finishIds:
-          List.unmodifiable(
-            finishIds ?? this.finishIds,
-          ),
-      paymentConditionIds:
-          List.unmodifiable(
-            paymentConditionIds ?? this.paymentConditionIds,
-          ),
-      priceMin:
-          clearPriceMin ? null : (priceMin ?? this.priceMin),
-      priceMax:
-          clearPriceMax ? null : (priceMax ?? this.priceMax),
-      landAreaMin:
-          clearLandAreaMin
-              ? null
-              : (landAreaMin ?? this.landAreaMin),
-      landAreaMax:
-          clearLandAreaMax
-              ? null
-              : (landAreaMax ?? this.landAreaMax),
-      builtAreaMin:
-          clearBuiltAreaMin
-              ? null
-              : (builtAreaMin ?? this.builtAreaMin),
-      builtAreaMax:
-          clearBuiltAreaMax
-              ? null
-              : (builtAreaMax ?? this.builtAreaMax),
-      bedroomsMin:
-          clearBedroomsMin
-              ? null
-              : (bedroomsMin ?? this.bedroomsMin),
-      bedroomsMax:
-          clearBedroomsMax
-              ? null
-              : (bedroomsMax ?? this.bedroomsMax),
-      livingRoomsMin:
-          clearLivingRoomsMin
-              ? null
-              : (livingRoomsMin ?? this.livingRoomsMin),
-      livingRoomsMax:
-          clearLivingRoomsMax
-              ? null
-              : (livingRoomsMax ?? this.livingRoomsMax),
-      bathroomsMin:
-          clearBathroomsMin
-              ? null
-              : (bathroomsMin ?? this.bathroomsMin),
-      bathroomsMax:
-          clearBathroomsMax
-              ? null
-              : (bathroomsMax ?? this.bathroomsMax),
-      externalKitchen:
-          clearExternalKitchen
-              ? null
-              : (externalKitchen ?? this.externalKitchen),
-      socialHousing:
-          clearSocialHousing
-              ? null
-              : (socialHousing ?? this.socialHousing),
-      notes:
-          clearNotes ? null : (notes ?? this.notes),
+      propertyTypeIds: List.unmodifiable(
+        propertyTypeIds ?? this.propertyTypeIds,
+      ),
+      companyIds: List.unmodifiable(companyIds ?? this.companyIds),
+      zoneIds: List.unmodifiable(zoneIds ?? this.zoneIds),
+      finishIds: List.unmodifiable(finishIds ?? this.finishIds),
+      paymentConditionIds: List.unmodifiable(
+        paymentConditionIds ?? this.paymentConditionIds,
+      ),
+      priceMin: clearPriceMin ? null : (priceMin ?? this.priceMin),
+      priceMax: clearPriceMax ? null : (priceMax ?? this.priceMax),
+      landAreaMin: clearLandAreaMin ? null : (landAreaMin ?? this.landAreaMin),
+      landAreaMax: clearLandAreaMax ? null : (landAreaMax ?? this.landAreaMax),
+      builtAreaMin: clearBuiltAreaMin
+          ? null
+          : (builtAreaMin ?? this.builtAreaMin),
+      builtAreaMax: clearBuiltAreaMax
+          ? null
+          : (builtAreaMax ?? this.builtAreaMax),
+      bedroomsMin: clearBedroomsMin ? null : (bedroomsMin ?? this.bedroomsMin),
+      bedroomsMax: clearBedroomsMax ? null : (bedroomsMax ?? this.bedroomsMax),
+      livingRoomsMin: clearLivingRoomsMin
+          ? null
+          : (livingRoomsMin ?? this.livingRoomsMin),
+      livingRoomsMax: clearLivingRoomsMax
+          ? null
+          : (livingRoomsMax ?? this.livingRoomsMax),
+      bathroomsMin: clearBathroomsMin
+          ? null
+          : (bathroomsMin ?? this.bathroomsMin),
+      bathroomsMax: clearBathroomsMax
+          ? null
+          : (bathroomsMax ?? this.bathroomsMax),
+      externalKitchen: clearExternalKitchen
+          ? null
+          : (externalKitchen ?? this.externalKitchen),
+      socialHousing: clearSocialHousing
+          ? null
+          : (socialHousing ?? this.socialHousing),
+      notes: clearNotes ? null : (notes ?? this.notes),
     );
   }
 
@@ -529,88 +494,50 @@ class PropertyRequest {
     };
   }
 
-  factory PropertyRequest.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PropertyRequest.fromJson(Map<String, dynamic> json) {
     return PropertyRequest(
-      requestId:
-          _readString(json['requestId']) ?? '',
-      clientId:
-          _readString(json['clientId']) ?? '',
+      requestId: _readString(json['requestId']) ?? '',
+      clientId: _readString(json['clientId']) ?? '',
 
-      requestDate:
-          _readDateTime(json['requestDate']),
-      createdAt:
-          _readDateTime(json['createdAt']),
-      updatedAt:
-          _readDateTime(json['updatedAt']),
+      requestDate: _readDateTime(json['requestDate']),
+      createdAt: _readDateTime(json['createdAt']),
+      updatedAt: _readDateTime(json['updatedAt']),
 
-      status:
-          _readStatus(json['status']),
+      status: _readStatus(json['status']),
 
-      propertyTypeIds:
-          _readStringList(
-            json['propertyTypeIds'],
-          ),
+      propertyTypeIds: _readStringList(json['propertyTypeIds']),
 
-      companyIds:
-          _readStringList(
-            json['companyIds'],
-          ),
+      companyIds: _readStringList(json['companyIds']),
 
-      zoneIds:
-          _readStringList(
-            json['zoneIds'],
-          ),
+      zoneIds: _readStringList(json['zoneIds']),
 
-      finishIds:
-          _readStringList(
-            json['finishIds'],
-          ),
+      finishIds: _readStringList(json['finishIds']),
 
-      paymentConditionIds:
-          _readStringList(
-            json['paymentConditionIds'],
-          ),
+      paymentConditionIds: _readStringList(json['paymentConditionIds']),
 
-      priceMin:
-          _readNullableDouble(json['priceMin']),
-      priceMax:
-          _readNullableDouble(json['priceMax']),
+      priceMin: _readNullableDouble(json['priceMin']),
+      priceMax: _readNullableDouble(json['priceMax']),
 
-      landAreaMin:
-          _readNullableDouble(json['landAreaMin']),
-      landAreaMax:
-          _readNullableDouble(json['landAreaMax']),
+      landAreaMin: _readNullableDouble(json['landAreaMin']),
+      landAreaMax: _readNullableDouble(json['landAreaMax']),
 
-      builtAreaMin:
-          _readNullableDouble(json['builtAreaMin']),
-      builtAreaMax:
-          _readNullableDouble(json['builtAreaMax']),
+      builtAreaMin: _readNullableDouble(json['builtAreaMin']),
+      builtAreaMax: _readNullableDouble(json['builtAreaMax']),
 
-      bedroomsMin:
-          _readNullableInt(json['bedroomsMin']),
-      bedroomsMax:
-          _readNullableInt(json['bedroomsMax']),
+      bedroomsMin: _readNullableInt(json['bedroomsMin']),
+      bedroomsMax: _readNullableInt(json['bedroomsMax']),
 
-      livingRoomsMin:
-          _readNullableInt(json['livingRoomsMin']),
-      livingRoomsMax:
-          _readNullableInt(json['livingRoomsMax']),
+      livingRoomsMin: _readNullableInt(json['livingRoomsMin']),
+      livingRoomsMax: _readNullableInt(json['livingRoomsMax']),
 
-      bathroomsMin:
-          _readNullableInt(json['bathroomsMin']),
-      bathroomsMax:
-          _readNullableInt(json['bathroomsMax']),
+      bathroomsMin: _readNullableInt(json['bathroomsMin']),
+      bathroomsMax: _readNullableInt(json['bathroomsMax']),
 
-      externalKitchen:
-          _readNullableBool(json['externalKitchen']),
+      externalKitchen: _readNullableBool(json['externalKitchen']),
 
-      socialHousing:
-          _readNullableBool(json['socialHousing']),
+      socialHousing: _readNullableBool(json['socialHousing']),
 
-      notes:
-          _readNullableString(json['notes']),
+      notes: _readNullableString(json['notes']),
     );
   }
 
@@ -624,8 +551,7 @@ class PropertyRequest {
     required String requestId,
     required String clientId,
     DateTime? requestDate,
-    PropertyRequestStatus status =
-        PropertyRequestStatus.newRequest,
+    PropertyRequestStatus status = PropertyRequestStatus.newRequest,
     List<String> propertyTypeIds = const [],
     List<String> companyIds = const [],
     List<String> zoneIds = const [],
@@ -656,16 +582,11 @@ class PropertyRequest {
       createdAt: now,
       updatedAt: now,
       status: status,
-      propertyTypeIds:
-          List.unmodifiable(propertyTypeIds),
-      companyIds:
-          List.unmodifiable(companyIds),
-      zoneIds:
-          List.unmodifiable(zoneIds),
-      finishIds:
-          List.unmodifiable(finishIds),
-      paymentConditionIds:
-          List.unmodifiable(paymentConditionIds),
+      propertyTypeIds: List.unmodifiable(propertyTypeIds),
+      companyIds: List.unmodifiable(companyIds),
+      zoneIds: List.unmodifiable(zoneIds),
+      finishIds: List.unmodifiable(finishIds),
+      paymentConditionIds: List.unmodifiable(paymentConditionIds),
       priceMin: priceMin,
       priceMax: priceMax,
       landAreaMin: landAreaMin,
@@ -748,10 +669,7 @@ class PropertyRequest {
       return value.toDouble();
     }
 
-    final text = value
-        .toString()
-        .trim()
-        .replaceAll(',', '.');
+    final text = value.toString().trim().replaceAll(',', '.');
 
     if (text.isEmpty) {
       return null;
@@ -773,9 +691,7 @@ class PropertyRequest {
       return value.toInt();
     }
 
-    return int.tryParse(
-      value.toString().trim(),
-    );
+    return int.tryParse(value.toString().trim());
   }
 
   static DateTime _readDateTime(dynamic value) {
@@ -783,9 +699,7 @@ class PropertyRequest {
       return value;
     }
 
-    final parsed = DateTime.tryParse(
-      value?.toString() ?? '',
-    );
+    final parsed = DateTime.tryParse(value?.toString() ?? '');
 
     return parsed ?? DateTime.now();
   }
@@ -823,9 +737,7 @@ class PropertyRequest {
     }
   }
 
-  static PropertyRequestStatus _readStatus(
-    dynamic value,
-  ) {
+  static PropertyRequestStatus _readStatus(dynamic value) {
     if (value is PropertyRequestStatus) {
       return value;
     }
@@ -880,26 +792,11 @@ class PropertyRequest {
             other.createdAt == createdAt &&
             other.updatedAt == updatedAt &&
             other.status == status &&
-            listEquals(
-              other.propertyTypeIds,
-              propertyTypeIds,
-            ) &&
-            listEquals(
-              other.companyIds,
-              companyIds,
-            ) &&
-            listEquals(
-              other.zoneIds,
-              zoneIds,
-            ) &&
-            listEquals(
-              other.finishIds,
-              finishIds,
-            ) &&
-            listEquals(
-              other.paymentConditionIds,
-              paymentConditionIds,
-            ) &&
+            listEquals(other.propertyTypeIds, propertyTypeIds) &&
+            listEquals(other.companyIds, companyIds) &&
+            listEquals(other.zoneIds, zoneIds) &&
+            listEquals(other.finishIds, finishIds) &&
+            listEquals(other.paymentConditionIds, paymentConditionIds) &&
             other.priceMin == priceMin &&
             other.priceMax == priceMax &&
             other.landAreaMin == landAreaMin &&
@@ -917,40 +814,39 @@ class PropertyRequest {
             other.notes == notes;
   }
 
-
-@override
-int get hashCode {
-  return Object.hash(
-    requestId,
-    clientId,
-    requestDate,
-    createdAt,
-    updatedAt,
-    status,
-    Object.hashAll(propertyTypeIds),
-    Object.hashAll(companyIds),
-    Object.hashAll(zoneIds),
-    Object.hashAll(finishIds),
-    Object.hashAll(paymentConditionIds),
-    Object.hash(
-      priceMin,
-      priceMax,
-      landAreaMin,
-      landAreaMax,
-      builtAreaMin,
-      builtAreaMax,
-      bedroomsMin,
-      bedroomsMax,
-      livingRoomsMin,
-      livingRoomsMax,
-      bathroomsMin,
-      bathroomsMax,
-      externalKitchen,
-      socialHousing,
-      notes,
-    ),
-  );
-}
+  @override
+  int get hashCode {
+    return Object.hash(
+      requestId,
+      clientId,
+      requestDate,
+      createdAt,
+      updatedAt,
+      status,
+      Object.hashAll(propertyTypeIds),
+      Object.hashAll(companyIds),
+      Object.hashAll(zoneIds),
+      Object.hashAll(finishIds),
+      Object.hashAll(paymentConditionIds),
+      Object.hash(
+        priceMin,
+        priceMax,
+        landAreaMin,
+        landAreaMax,
+        builtAreaMin,
+        builtAreaMax,
+        bedroomsMin,
+        bedroomsMax,
+        livingRoomsMin,
+        livingRoomsMax,
+        bathroomsMin,
+        bathroomsMax,
+        externalKitchen,
+        socialHousing,
+        notes,
+      ),
+    );
+  }
 
   // ==========================================================================
   // DEBUG

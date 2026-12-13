@@ -23,42 +23,27 @@ class AppearanceSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color textColor =
-        Theme.of(context).colorScheme.onSurface;
+    final Color textColor = Theme.of(context).colorScheme.onSurface;
 
-    final Color secondaryColor =
-        textColor.withValues(alpha: 0.60);
+    final Color secondaryColor = textColor.withValues(alpha: 0.60);
 
     return Opacity(
       opacity: enabled ? 1.0 : 0.45,
       child: InkWell(
-        borderRadius:
-            BorderRadius.circular(12),
-        onTap: enabled
-            ? () => onChanged(!value)
-            : null,
+        borderRadius: BorderRadius.circular(12),
+        onTap: enabled ? () => onChanged(!value) : null,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: 6,
-            horizontal: 2,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 18,
-                  color: value
-                      ? textColor
-                      : secondaryColor,
-                ),
+                Icon(icon, size: 18, color: value ? textColor : secondaryColor),
                 const SizedBox(width: 10),
               ],
 
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       label,
@@ -73,21 +58,14 @@ class AppearanceSwitch extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         description!,
-                        style: TextStyle(
-                          color: secondaryColor,
-                          fontSize: 11,
-                        ),
+                        style: TextStyle(color: secondaryColor, fontSize: 11),
                       ),
                     ],
                   ],
                 ),
               ),
 
-              Switch(
-                value: value,
-                onChanged:
-                    enabled ? onChanged : null,
-              ),
+              Switch(value: value, onChanged: enabled ? onChanged : null),
             ],
           ),
         ),

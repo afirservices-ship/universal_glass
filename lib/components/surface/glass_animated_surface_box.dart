@@ -38,24 +38,37 @@ class GlassAnimatedSurfaceBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: animateHover ? const Duration(milliseconds: 180) : Duration.zero,
+      duration: animateHover
+          ? const Duration(milliseconds: 180)
+          : Duration.zero,
       curve: Curves.easeOut,
       width: width,
       height: height,
       constraints: constraints,
-      transform: Matrix4.translationValues(0, animateHover && isHovered ? -3 : 0, 0),
+      transform: Matrix4.translationValues(
+        0,
+        animateHover && isHovered ? -3 : 0,
+        0,
+      ),
       padding: padding,
       decoration: BoxDecoration(
         gradient: animatedGradient.colors.isNotEmpty
             ? LinearGradient(
                 begin: isClassicSb ? Alignment.topLeft : Alignment.topCenter,
-                end: isClassicSb ? Alignment.bottomRight : Alignment.bottomCenter,
+                end: isClassicSb
+                    ? Alignment.bottomRight
+                    : Alignment.bottomCenter,
                 colors: animatedGradient.colors,
                 stops: animatedGradient.stops,
               )
             : null,
         borderRadius: radius,
-        border: isGhost ? null : Border.all(color: animatedBorderColor, width: animatedBorderWidth),
+        border: isGhost
+            ? null
+            : Border.all(
+                color: animatedBorderColor,
+                width: animatedBorderWidth,
+              ),
         boxShadow: cardGlow,
       ),
       child: child,

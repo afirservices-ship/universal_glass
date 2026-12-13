@@ -1,0 +1,47 @@
+{
+  "articles": [
+    {
+      "id": "article-001",
+      "title": "Bien choisir sa villa",
+      "subtitle": "Les critères essentiels avant un achat",
+      "description": "Découvrez les éléments à vérifier avant de choisir une villa.",
+      "content": "Le choix d'une villa dépend notamment de son emplacement, de son état général, de son prix et des documents disponibles.",
+      "category": "Immobilier",
+      "type": "guide",
+      "images": [],
+      "author": "Équipe éditoriale",
+      "publishedAt": "2026-10-20T08:00:00",
+      "tags": [
+        "villa",
+        "achat",
+        "conseils"
+      ],
+      "metadata": {
+        "readingLevel": "Débutant"
+      },
+      "isPublished": true,
+      "isFeatured": true,
+      "readingTimeMinutes": 5
+    },
+    {
+      "id": "article-002",
+      "title": "Comprendre les étapes d'une réservation",
+      "subtitle": "Du premier contact à la confirmation",
+      "description": "Un aperçu des principales étapes d'une réservation immobilière.",
+      "content": "Une réservation peut nécessiter la collecte des informations du client, la vérification de la disponibilité du bien et la confirmation des conditions.",
+      "category": "Guides pratiques",
+      "type": "tutorial",
+      "images": [],
+      "author": "Équipe éditoriale",
+      "publishedAt": "2026-10-18T10:30:00",
+      "tags": [
+        "réservation",
+        "guide"
+      ],
+      "metadata": {},
+      "isPublished": true,
+      "isFeatured": false,
+      "readingTimeMinutes": 4
+    }
+  ]
+}

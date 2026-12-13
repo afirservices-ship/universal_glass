@@ -1,40 +1,57 @@
-
 import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:universal_glass/enums/glass_enums.dart';
 
-
 /// ============================================================================
 /// FORMATTEURS TEXTE UNIVERSAL GLASS
 /// ============================================================================
-
+///
+/// Utilitaires de formatage et de saisie pour tous les champs Glass.
+///
+/// ### Exemple global :
+/// ```dart
+/// final style = GlassInputStyle(fontSize: 16);
+/// ```
 class GlassTextFormatter {
   // ==========================================================================
   // TEXTE
   // ==========================================================================
 
   /// Transforme la première lettre de chaque mot en majuscule.
+  ///
+  /// ### Exemple :
+  /// ```dart
+  /// GlassTextFormatter.toCapitalize("jean dupont"); // "Jean Dupont"
+  /// "mohamed ali".toGlassCapitalize; // "Mohamed Ali"
+  /// ```
   static String toCapitalize(String text) {
     if (text.trim().isEmpty) {
       return text;
     }
 
-    return text.split(' ').map((String word) {
-      if (word.trim().isEmpty) {
-        return '';
-      }
+    return text
+        .split(' ')
+        .map((String word) {
+          if (word.trim().isEmpty) {
+            return '';
+          }
 
-      return '${word[0].toUpperCase()}'
-          '${word.substring(1).toLowerCase()}';
-    }).join(' ');
+          return '${word[0].toUpperCase()}'
+              '${word.substring(1).toLowerCase()}';
+        })
+        .join(' ');
   }
 
-  /// Applique une transformation de texte.
-  static String format(
-    String text,
-    GlassTextCase textCase,
-  ) {
+  /// Applique une transformation de texte selon [GlassTextCase].
+  ///
+  /// ### Exemples :
+  /// ```dart
+  /// GlassTextFormatter.format("bonjour", GlassTextCase.uppercase); // "BONJOUR"
+  /// GlassTextFormatter.format("BONJOUR", GlassTextCase.lowercase); // "bonjour"
+  /// GlassTextFormatter.format(" bonjour le monde ", GlassTextCase.trimSpace); // "bonjour le monde"
+  /// ```
+  static String format(String text, GlassTextCase textCase) {
     switch (textCase) {
       case GlassTextCase.uppercase:
         return text.toUpperCase();
@@ -58,19 +75,25 @@ class GlassTextFormatter {
   // ==========================================================================
 
   /// Supprime tout sauf les chiffres.
+  ///
+  /// ### Exemple :
+  /// ```dart
+  /// clearCurrencyString("1 000 000 FCFA"); // "1000000"
+  /// "1 234".toGlassCleanCurrency; // "1234"
+  /// ```
   static String clearCurrencyString(String text) {
     return text.replaceAll(RegExp(r'[^\d]'), '');
   }
 
   /// Formate un nombre avec séparateur de milliers.
   ///
-  /// Exemple :
-  ///
-  /// 1000000 -> 1 000 000
-  static String formatToCurrency(
-    String text, {
-    String separator = ' ',
-  }) {
+  /// ### Exemples :
+  /// ```dart
+  /// formatToCurrency("1000000"); // "1 000 000"
+  /// formatToCurrency("1000000", separator: "."); // "1.000.000"
+  /// "1000000".toGlassCurrencyFormat; // "1 000 000"
+  /// ```
+  static String formatToCurrency(String text, {String separator = ' '}) {
     final String digits = clearCurrencyString(text);
 
     if (digits.isEmpty) {
@@ -99,18 +122,15 @@ class GlassTextFormatter {
 
   /// Nettoie un numéro de téléphone.
   ///
-  /// Exemple :
-  ///
-  /// "07 12 34 56 78" -> "0712345678"
-  static String clearPhoneString(
-    String text, {
-    int? maxDigits,
-  }) {
+  /// ### Exemples :
+  /// ```dart
+  /// clearPhoneString("07 12 34 56 78"); // "0712345678"
+  /// clearPhoneString("+226 07 12 34 56", maxDigits: 8); // "22607123"
+  /// ```
+  static String clearPhoneString(String text, {int? maxDigits}) {
     String digits = text.replaceAll(RegExp(r'\D'), '');
 
-    if (maxDigits != null &&
-        maxDigits >= 0 &&
-        digits.length > maxDigits) {
+    if (maxDigits != null && maxDigits >= 0 && digits.length > maxDigits) {
       digits = digits.substring(0, maxDigits);
     }
 
@@ -119,79 +139,52 @@ class GlassTextFormatter {
 
   /// Formate les chiffres selon les groupes.
   ///
-  /// Exemple :
-  ///
-  /// digits = 07123456
-  /// groups = [2, 2, 2, 2]
-  ///
-  /// résultat :
-  ///
-  /// 07 12 34 56
+  /// ### Exemple :
+  /// ```dart
+  /// formatPhone("07123456", groups: [2,2,2,2]); // "07 12 34 56"
+  /// "07010203".toGlassPhoneFormat(groups: [2,2,2,2]); // "07 01 02 03"
+  /// ```
   static String formatPhone(
     String text, {
     required List<int> groups,
     int? maxDigits,
     bool enabled = true,
   }) {
-    String digits = clearPhoneString(
-      text,
-      maxDigits: maxDigits,
-    );
+    String digits = clearPhoneString(text, maxDigits: maxDigits);
 
     if (!enabled || digits.isEmpty) {
       return digits;
     }
 
-    return _formatPhoneDigits(
-      digits,
-      groups,
-    );
+    return _formatPhoneDigits(digits, groups);
   }
 
   /// Version interne purement algorithmique.
-  static String _formatPhoneDigits(
-    String digits,
-    List<int> groups,
-  ) {
+  static String _formatPhoneDigits(String digits, List<int> groups) {
     if (digits.isEmpty) {
       return '';
     }
 
     final StringBuffer result = StringBuffer();
-
     int index = 0;
 
     for (final int groupSize in groups) {
       if (groupSize <= 0 || index >= digits.length) {
         continue;
       }
-
-      final int end = min(
-        index + groupSize,
-        digits.length,
-      );
-
+      final int end = min(index + groupSize, digits.length);
       if (result.isNotEmpty) {
         result.write(' ');
       }
-
-      result.write(
-        digits.substring(index, end),
-      );
-
+      result.write(digits.substring(index, end));
       index = end;
     }
 
-    // Sécurité si les groupes ne couvrent pas
-    // tous les chiffres.
     if (index < digits.length) {
       if (result.isNotEmpty) {
         result.write(' ');
       }
-
-      result.write(
-        digits.substring(index),
-      );
+      result.write(digits.substring(index));
     }
 
     return result.toString();
@@ -202,30 +195,28 @@ class GlassTextFormatter {
   // ==========================================================================
 
   /// Compte les chiffres présents avant une position donnée.
-  static int countDigitsBeforeCursor(
-    String text,
-    int cursorOffset,
-  ) {
-    final int safeOffset = cursorOffset.clamp(
-      0,
-      text.length,
-    );
-
+  ///
+  /// ### Exemple :
+  /// ```dart
+  /// countDigitsBeforeCursor("07 12 34", 5); // 4 (0,7,1,2)
+  /// ```
+  static int countDigitsBeforeCursor(String text, int cursorOffset) {
+    final int safeOffset = cursorOffset.clamp(0, text.length);
     int count = 0;
-
     for (int i = 0; i < safeOffset; i++) {
       if (_isDigit(text[i])) {
         count++;
       }
     }
-
     return count;
   }
 
   /// Calcule la position du curseur après formatage.
   ///
-  /// Le curseur est positionné après le même nombre de chiffres
-  /// qu'avant le formatage.
+  /// ### Exemple :
+  /// ```dart
+  /// calculateCursorPosition(formatted: "07 12 34", digitCountBeforeCursor: 3); // 4
+  /// ```
   static int calculateCursorPosition({
     required String formatted,
     required int digitCountBeforeCursor,
@@ -233,25 +224,20 @@ class GlassTextFormatter {
     if (digitCountBeforeCursor <= 0) {
       return 0;
     }
-
     int foundDigits = 0;
-
     for (int i = 0; i < formatted.length; i++) {
       if (_isDigit(formatted[i])) {
         foundDigits++;
-
         if (foundDigits >= digitCountBeforeCursor) {
           return i + 1;
         }
       }
     }
-
     return formatted.length;
   }
 
   static bool _isDigit(String character) {
-    return character.codeUnitAt(0) >= 48 &&
-        character.codeUnitAt(0) <= 57;
+    return character.codeUnitAt(0) >= 48 && character.codeUnitAt(0) <= 57;
   }
 
   // ==========================================================================
@@ -259,91 +245,97 @@ class GlassTextFormatter {
   // ==========================================================================
 
   /// Majuscules en temps réel.
+  ///
+  /// ### Exemple dans TextField :
+  /// ```dart
+  /// UniversalGlassTextFieldOutlined(
+  /// textCase: GlassTextCase.uppercase,
+  /// inputFormatters: [GlassTextFormatter.uppercaseFormatter],
+  /// )
+  /// ```
   static TextInputFormatter get uppercaseFormatter =>
-      TextInputFormatter.withFunction(
-        (TextEditingValue oldValue, TextEditingValue newValue) {
-          return newValue.copyWith(
-            text: newValue.text.toUpperCase(),
-          );
-        },
-      );
+      TextInputFormatter.withFunction((
+        TextEditingValue oldValue,
+        TextEditingValue newValue,
+      ) {
+        return newValue.copyWith(text: newValue.text.toUpperCase());
+      });
 
   /// Minuscules en temps réel.
   static TextInputFormatter get lowercaseFormatter =>
-      TextInputFormatter.withFunction(
-        (TextEditingValue oldValue, TextEditingValue newValue) {
-          return newValue.copyWith(
-            text: newValue.text.toLowerCase(),
-          );
-        },
-      );
+      TextInputFormatter.withFunction((
+        TextEditingValue oldValue,
+        TextEditingValue newValue,
+      ) {
+        return newValue.copyWith(text: newValue.text.toLowerCase());
+      });
 
   /// Capitalisation en temps réel.
   static TextInputFormatter get capitalizeFormatter =>
-      TextInputFormatter.withFunction(
-        (TextEditingValue oldValue, TextEditingValue newValue) {
-          return newValue.copyWith(
-            text: toCapitalize(newValue.text),
-          );
-        },
-      );
+      TextInputFormatter.withFunction((
+        TextEditingValue oldValue,
+        TextEditingValue newValue,
+      ) {
+        return newValue.copyWith(text: toCapitalize(newValue.text));
+      });
 
   /// Formatter email.
+  ///
+  /// ### Exemple :
+  /// ```dart
+  /// TextField(inputFormatters: [GlassTextFormatter.emailFormatter])
+  /// ```
   static TextInputFormatter get emailFormatter =>
-      FilteringTextInputFormatter.allow(
-        RegExp(r'[a-zA-Z0-9@._\-+]'),
-      );
+      FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9@._\-+]'));
 
-  /// Formatter mot de passe.
+  /// Formatter mot de passe (interdit les espaces).
   static TextInputFormatter get passwordFormatter =>
-      FilteringTextInputFormatter.deny(
-        RegExp(r'\s'),
-      );
+      FilteringTextInputFormatter.deny(RegExp(r'\s'));
 
   // ==========================================================================
   // CURRENCY FORMATTER
   // ==========================================================================
 
-  static TextInputFormatter currencyFormatter({
-    String separator = ' ',
-  }) {
-    return TextInputFormatter.withFunction(
-      (
-        TextEditingValue oldValue,
-        TextEditingValue newValue,
-      ) {
-        if (newValue.text.isEmpty) {
-          return const TextEditingValue();
-        }
+  /// Formatter monétaire avec curseur intelligent.
+  ///
+  /// ### Exemple :
+  /// ```dart
+  /// UniversalGlassTextFieldOutlined(
+  /// inputFormatters: [GlassTextFormatter.currencyFormatter(separator: ' ')],
+  /// keyboardType: TextInputType.number,
+  /// )
+  /// // Saisie: 1000000 -> Affiche: 1 000 000
+  /// ```
+  static TextInputFormatter currencyFormatter({String separator = ' '}) {
+    return TextInputFormatter.withFunction((
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+    ) {
+      if (newValue.text.isEmpty) {
+        return const TextEditingValue();
+      }
 
-        final int digitsBeforeCursor =
-            countDigitsBeforeCursor(
-          newValue.text,
-          newValue.selection.baseOffset,
-        );
+      final int digitsBeforeCursor = countDigitsBeforeCursor(
+        newValue.text,
+        newValue.selection.baseOffset,
+      );
 
-        final String formattedText =
-            formatToCurrency(
-          newValue.text,
-          separator: separator,
-        );
+      final String formattedText = formatToCurrency(
+        newValue.text,
+        separator: separator,
+      );
 
-        final int cursorPosition =
-            calculateCursorPosition(
-          formatted: formattedText,
-          digitCountBeforeCursor:
-              digitsBeforeCursor,
-        );
+      final int cursorPosition = calculateCursorPosition(
+        formatted: formattedText,
+        digitCountBeforeCursor: digitsBeforeCursor,
+      );
 
-        return TextEditingValue(
-          text: formattedText,
-          selection: TextSelection.collapsed(
-            offset: cursorPosition,
-          ),
-          composing: TextRange.empty,
-        );
-      },
-    );
+      return TextEditingValue(
+        text: formattedText,
+        selection: TextSelection.collapsed(offset: cursorPosition),
+        composing: TextRange.empty,
+      );
+    });
   }
 
   // ==========================================================================
@@ -352,25 +344,27 @@ class GlassTextFormatter {
 
   /// Formatter téléphone Universal Glass.
   ///
-  /// Cette méthode remplace complètement
-  /// `_GlassPhoneInputFormatter`.
+  /// ### Exemples :
+  /// ```dart
+  /// // Burkina: 07 12 34 56
+  /// TextField(
+  /// inputFormatters: [
+  /// GlassTextFormatter.phoneFormatter(groups: [2,2,2,2], maxDigits: 8)
+  /// ]
+  /// )
   ///
-  /// Exemple :
-  ///
-  /// groups = [2, 2, 2, 2]
-  ///
-  /// 07123456
-  /// devient
-  /// 07 12 34 56
-  ///
-  /// Le curseur est recalculé à partir du nombre réel
-  /// de chiffres avant le curseur.
-static TextInputFormatter phoneFormatter({
-  required List<int> groups,
-  int? maxDigits,
-}) {
-  return TextInputFormatter.withFunction(
-    (
+  /// // International: +226 07 12 34 56
+  /// TextField(
+  /// inputFormatters: [
+  /// GlassTextFormatter.phoneFormatter(groups: [3,2,2,2,2])
+  /// ]
+  /// )
+  /// ```
+  static TextInputFormatter phoneFormatter({
+    required List<int> groups,
+    int? maxDigits,
+  }) {
+    return TextInputFormatter.withFunction((
       TextEditingValue oldValue,
       TextEditingValue newValue,
     ) {
@@ -382,86 +376,59 @@ static TextInputFormatter phoneFormatter({
         );
       }
 
-      // ----------------------------------------------------------------------
-      // 1. POSITION BRUTE FOURNIE PAR FLUTTER
-      // ----------------------------------------------------------------------
-
       int rawOffset = newValue.selection.baseOffset;
-
       if (rawOffset < 0) {
         rawOffset = newValue.text.length;
       }
+      rawOffset = rawOffset.clamp(0, newValue.text.length);
 
-      rawOffset = rawOffset.clamp(
-        0,
-        newValue.text.length,
-      );
-
-      // ----------------------------------------------------------------------
-      // 2. NOMBRE DE CHIFFRES AVANT LE CURSEUR
-      // ----------------------------------------------------------------------
-
-      int digitsBeforeCursor =
-          countDigitsBeforeCursor(
+      int digitsBeforeCursor = countDigitsBeforeCursor(
         newValue.text,
         rawOffset,
       );
 
-      // ----------------------------------------------------------------------
-      // 3. EXTRACTION DES CHIFFRES
-      // ----------------------------------------------------------------------
+      String digits = clearPhoneString(newValue.text, maxDigits: maxDigits);
+      digitsBeforeCursor = digitsBeforeCursor.clamp(0, digits.length);
 
-      String digits = clearPhoneString(
-        newValue.text,
-        maxDigits: maxDigits,
-      );
+      final String formatted = _formatPhoneDigits(digits, groups);
 
-      digitsBeforeCursor = digitsBeforeCursor.clamp(
-        0,
-        digits.length,
-      );
-
-      // ----------------------------------------------------------------------
-      // 4. FORMATAGE
-      // ----------------------------------------------------------------------
-
-      final String formatted =
-          _formatPhoneDigits(
-        digits,
-        groups,
-      );
-
-      // ----------------------------------------------------------------------
-      // 5. POSITION LOGIQUE DU CURSEUR
-      // ----------------------------------------------------------------------
-
-      int cursorPosition =
-          calculateCursorPosition(
+      int cursorPosition = calculateCursorPosition(
         formatted: formatted,
-        digitCountBeforeCursor:
-            digitsBeforeCursor,
+        digitCountBeforeCursor: digitsBeforeCursor,
       );
 
-      cursorPosition = cursorPosition.clamp(
-        0,
-        formatted.length,
-      );
+      cursorPosition = cursorPosition.clamp(0, formatted.length);
 
       return TextEditingValue(
         text: formatted,
-        selection: TextSelection.collapsed(
-          offset: cursorPosition,
-        ),
+        selection: TextSelection.collapsed(offset: cursorPosition),
         composing: TextRange.empty,
       );
-    },
-  );
+    });
+  }
 }
-}
+
 /// ============================================================================
 /// SEARCH ENGINE
 /// ============================================================================
 
+/// Moteur de recherche pour suggestions.
+///
+/// ### Exemples :
+/// ```dart
+/// // Liste simple
+/// GlassSearchEngine.filterSuggestions(
+/// query: "burk",
+/// candidates: ["Burkina", "Mali", "Niger"],
+/// ); // ["Burkina"]
+///
+/// // Objets custom
+/// GlassSearchEngine.filterCustomObjects(
+/// query: "oua",
+/// candidates: villes,
+/// searchFieldExtractor: (v) => v.nom,
+/// );
+/// ```
 class GlassSearchEngine {
   static List<String> filterSuggestions({
     required String query,
@@ -471,17 +438,9 @@ class GlassSearchEngine {
     if (query.trim().isEmpty) {
       return const [];
     }
-
-    final String cleanQuery =
-        query.toLowerCase().trim();
-
+    final String cleanQuery = query.toLowerCase().trim();
     return candidates
-        .where(
-          (String element) =>
-              element.toLowerCase().contains(
-                    cleanQuery,
-                  ),
-        )
+        .where((String element) => element.toLowerCase().contains(cleanQuery))
         .take(maxResults)
         .toList();
   }
@@ -489,23 +448,17 @@ class GlassSearchEngine {
   static List<T> filterCustomObjects<T>({
     required String query,
     required List<T> candidates,
-    required String Function(T object)
-        searchFieldExtractor,
+    required String Function(T object) searchFieldExtractor,
     int maxResults = 5,
   }) {
     if (query.trim().isEmpty) {
       return const [];
     }
-
-    final String cleanQuery =
-        query.toLowerCase().trim();
-
+    final String cleanQuery = query.toLowerCase().trim();
     return candidates
         .where(
           (T element) =>
-              searchFieldExtractor(element)
-                  .toLowerCase()
-                  .contains(cleanQuery),
+              searchFieldExtractor(element).toLowerCase().contains(cleanQuery),
         )
         .take(maxResults)
         .toList();
@@ -515,24 +468,24 @@ class GlassSearchEngine {
 /// ============================================================================
 /// STRING EXTENSION
 /// ============================================================================
-
+///
+/// ### Exemples d'utilisation :
+/// ```dart
+/// "jean dupont".toGlassCapitalize; // "Jean Dupont"
+/// " hello world ".toGlassTrimSpace; // "hello world"
+/// "1 000 000".toGlassCleanCurrency; // "1000000"
+/// "1000000".toGlassCurrencyFormat; // "1 000 000"
+/// "07123456".toGlassPhoneFormat(groups: [2,2,2,2]); // "07 12 34 56"
+/// "test@mail.com".isValidGlassEmail; // true
+/// ```
 extension GlassStringExtension on String {
-  String get toGlassCapitalize =>
-      GlassTextFormatter.toCapitalize(this);
-
-  String get toGlassTrimSpace =>
-      replaceAll(RegExp(r'\s+'), ' ').trim();
-
+  String get toGlassCapitalize => GlassTextFormatter.toCapitalize(this);
+  String get toGlassTrimSpace => replaceAll(RegExp(r'\s+'), ' ').trim();
   String get toGlassCleanCurrency =>
       GlassTextFormatter.clearCurrencyString(this);
+  String get toGlassCurrencyFormat => GlassTextFormatter.formatToCurrency(this);
 
-  String get toGlassCurrencyFormat =>
-      GlassTextFormatter.formatToCurrency(this);
-
-  String toGlassPhoneFormat({
-    required List<int> groups,
-    int? maxDigits,
-  }) {
+  String toGlassPhoneFormat({required List<int> groups, int? maxDigits}) {
     return GlassTextFormatter.formatPhone(
       this,
       groups: groups,
@@ -541,8 +494,6 @@ extension GlassStringExtension on String {
   }
 
   bool get isValidGlassEmail {
-    return RegExp(
-      r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$',
-    ).hasMatch(this);
+    return RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(this);
   }
 }

@@ -1,63 +1,12 @@
-
 import 'package:flutter/material.dart';
-
 import 'package:universal_glass/glass.dart';
-
 import '../appearance_mode_config.dart';
 
-/// ============================================================================
-/// APPEARANCE LIVE PREVIEW
-/// ============================================================================
-///
-/// Aperçu en direct du mode d'apparence sélectionné.
-///
-/// Responsabilités :
-///
-/// - afficher le fond correspondant au mode ;
-/// - afficher un AppBar Glass ;
-/// - afficher un champ de recherche ;
-/// - afficher une carte Glass ;
-/// - utiliser la palette correspondant au mode.
-///
-/// Ce widget :
-///
-/// - ne connaît pas Riverpod ;
-/// - ne sauvegarde rien ;
-/// - ne modifie pas AppearanceSettings ;
-/// - ne contient aucune logique de persistance.
-///
-/// Flux :
-///
-/// AppearanceSection
-///       ↓
-/// AppearanceLivePreview
-///       ↓
-/// AppearanceModeConfig
-///       ↓
-/// GlassContainer
-///
-/// ============================================================================
-
 class AppearanceLivePreview extends StatelessWidget {
-  // ==========================================================================
-  // PROPRIÉTÉS
-  // ==========================================================================
-
-  /// Mode actuellement sélectionné.
   final AppThemeMode mode;
-
-  /// Palette de couleurs du thème.
   final GlassColorPalette palette;
-
-  /// Couleurs personnalisées du mode Aqua.
   final List<Color> aquaColors;
-
-  /// Couleurs personnalisées du mode Classic.
   final List<Color> classicColors;
-
-  // ==========================================================================
-  // CONSTRUCTEUR
-  // ==========================================================================
 
   const AppearanceLivePreview({
     super.key,
@@ -67,221 +16,122 @@ class AppearanceLivePreview extends StatelessWidget {
     required this.classicColors,
   });
 
-  // ==========================================================================
-  // CONFIGURATION DU MODE
-  // ==========================================================================
+  AppearanceModeConfig get config => AppearanceModeConfig.fromMode(mode);
+  GlassStyle get glassStyle => config.glassStyle;
 
-  AppearanceModeConfig get config {
-    return AppearanceModeConfig.fromMode(mode);
-  }
-
-  // ==========================================================================
-  // STYLE GLASS
-  // ==========================================================================
-
-  GlassStyle get glassStyle {
-    return config.glassStyle;
-  }
-
-  // ==========================================================================
-  // COULEURS DU FOND
-  // ==========================================================================
-
-  List<Color> get background {
+  List<Color> get bg {
     switch (mode) {
-      // ----------------------------------------------------------------------
-      // AQUA
-      // ----------------------------------------------------------------------
-
-      case AppThemeMode.aqua:
-        return aquaColors.isNotEmpty
-            ? aquaColors
-            : config.defaultBackground;
-
-      // ----------------------------------------------------------------------
-      // CLASSIC
-      // ----------------------------------------------------------------------
-
-      case AppThemeMode.classic:
+      case AppThemeMode.light:
+        return aquaColors.isNotEmpty ? aquaColors : config.defaultBackground;
+      case AppThemeMode.dark:
         return classicColors.isNotEmpty
             ? classicColors
             : config.defaultBackground;
-
-      // ----------------------------------------------------------------------
-      // LIGHT / DARK / SYSTEM
-      // ----------------------------------------------------------------------
-
-      case AppThemeMode.light:
-      case AppThemeMode.dark:
       case AppThemeMode.system:
         return config.defaultBackground;
     }
   }
 
-  // ==========================================================================
-  // GRADIENT DU FOND
-  // ==========================================================================
-
-  Gradient get backgroundGradient {
-    final colors = background;
-
-    if (colors.length == 1) {
-      return LinearGradient(
-        colors: [
-          colors.first,
-          colors.first,
-        ],
-      );
-    }
-
-    return LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: colors,
-    );
-  }
-
-  // ==========================================================================
-  // BUILD
-  // ==========================================================================
-
   @override
   Widget build(BuildContext context) {
+    // Fond du preview = ton gradient aqua / sombre
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(
-          gradient: backgroundGradient,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: bg,
+          ),
         ),
         padding: const EdgeInsets.all(12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildAppBarPreview(),
-
+            _card(
+              icon: Icons.arrow_back_rounded,
+              label: 'Titre AppBar',
+              isAppBar: true,
+            ),
             const SizedBox(height: 12),
-
-            _buildSearchPreview(),
-
+            _card(
+              icon: Icons.search_rounded,
+              label: 'Rechercher...',
+              isSecondary: true,
+            ),
             const SizedBox(height: 12),
-
-            _buildCardPreview(),
+            _card(icon: config.icon, label: 'Carte Glass — ${config.label}'),
           ],
         ),
       ),
     );
   }
 
-  // ==========================================================================
-  // APP BAR PREVIEW
-  // ==========================================================================
+  Widget _card({
+    required IconData icon,
+    required String label,
+    bool isSecondary = false,
+    bool isAppBar = false,
+  }) {
+    final bool isClassic =
+        mode == AppThemeMode.dark || config.glassStyle == GlassStyle.opaqueMat;
 
-  Widget _buildAppBarPreview() {
-    return GlassContainer(
-      style: glassStyle,
-      borderRadius: BorderRadius.circular(16),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 12,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.arrow_back_rounded,
-            color: palette.textPrimary,
-            size: 20,
-          ),
-
-          const SizedBox(width: 12),
-
-          Expanded(
-            child: Text(
-              'Titre AppBar',
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: palette.textPrimary,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
+    // Vraie AppBar = role appBar + opaqueMat en classic, gradient en aqua
+    if (isAppBar) {
+      return GlassSurfaceContainer(
+        style: isClassic ? GlassStyle.opaqueMat : glassStyle,
+        role: GlassSurfaceRole.appBar,
+        customGradient: isClassic ? null : bg,
+        borderRadius: BorderRadius.circular(14),
+        backgroundOpacity: isClassic ? 0.92 : 0.88,
+        disableBackdropEffects: false, // on garde le blur comme la vraie appBar
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, color: palette.textPrimary, size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: palette.textPrimary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
+          ],
+        ),
+      );
+    }
 
-          const SizedBox(width: 8),
-
-          Icon(
-            Icons.more_vert_rounded,
-            color: palette.textPrimary,
-            size: 20,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================================================
-  // SEARCH PREVIEW
-  // ==========================================================================
-
-  Widget _buildSearchPreview() {
-    return GlassContainer(
-      style: GlassStyle.transparentAqua,
-      borderRadius: BorderRadius.circular(14),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 14,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.search_rounded,
-            color: palette.textSecondary,
-            size: 18,
-          ),
-
-          const SizedBox(width: 10),
-
-          Expanded(
-            child: Text(
-              'Rechercher...',
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: palette.textSecondary.withOpacity(0.7),
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================================================
-  // CARD PREVIEW
-  // ==========================================================================
-
-  Widget _buildCardPreview() {
-    return GlassContainer(
+    // Les 2 autres cartes = style normal, net
+    return GlassSurfaceContainer(
       style: glassStyle,
+      role: GlassSurfaceRole.card,
+      customGradient: glassStyle.toString().contains('aqua') ? bg : null,
       borderRadius: BorderRadius.circular(14),
-      padding: const EdgeInsets.all(14),
+      backgroundOpacity: isClassic ? 0.55 : 0.88,
+      disableBackdropEffects: true,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       child: Row(
         children: [
           Icon(
-            config.icon,
-            color: palette.textPrimary,
+            icon,
+            color: isSecondary ? palette.textSecondary : palette.textPrimary,
             size: 18,
           ),
-
           const SizedBox(width: 10),
-
           Expanded(
             child: Text(
-              'Carte Glass — ${config.label}',
-              overflow: TextOverflow.ellipsis,
+              label,
               style: TextStyle(
-                color: palette.textPrimary,
+                color: isSecondary
+                    ? palette.textSecondary
+                    : palette.textPrimary,
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontWeight: isSecondary ? FontWeight.w400 : FontWeight.w700,
               ),
             ),
           ),

@@ -1,8 +1,7 @@
 // lib/components/toggle/physical_toggle_cell.dart
 
 import 'package:flutter/material.dart';
-
-import 'toggle_types.dart';
+import 'package:universal_glass/enums/glass_enums.dart';
 import 'physical_toggles.dart';
 
 /// ============================================================================

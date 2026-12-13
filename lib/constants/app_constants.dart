@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 /// Constantes centrales de Universal Glass.
@@ -68,12 +67,10 @@ class AppConstants {
 
   /// Direction par défaut du gradient.
   static const Alignment gradientBegin = Alignment.topLeft;
-
   static const Alignment gradientEnd = Alignment.bottomRight;
 
   /// Direction verticale utilisée lorsque nécessaire.
   static const Alignment gradientVerticalBegin = Alignment.topCenter;
-
   static const Alignment gradientVerticalEnd = Alignment.bottomCenter;
 
   // ===========================================================================
@@ -81,7 +78,6 @@ class AppConstants {
   // ===========================================================================
 
   static const double fullOpacity = 1.0;
-
   static const double transparentOpacity = 0.0;
 
   /// Opacité standard d'un contenu désactivé.
@@ -150,34 +146,25 @@ class AppConstants {
 
   /// Clé principale utilisée pour sauvegarder toute la configuration
   /// Appearance sous forme JSON.
-  static const String appearanceSettingsKey =
-      'appearance_settings_v2';
+  static const String appearanceSettingsKey = 'appearance_settings_v2';
 
   /// Anciennes clés conservées pour permettre au contrôleur de lire
   /// les anciennes configurations.
-  static const String appearanceThemeModeKey =
-      'appearance_theme_mode';
+  static const String appearanceThemeModeKey = 'appearance_theme_mode';
 
-  static const String appearanceGlassStyleKey =
-      'appearance_glass_style';
+  static const String appearanceGlassStyleKey = 'appearance_glass_style';
 
-  static const String appearanceAquaColorsKey =
-      'appearance_aqua_colors';
+  static const String appearanceAquaColorsKey = 'appearance_aqua_colors';
 
-  static const String appearanceClassicColorsKey =
-      'appearance_classic_colors';
+  static const String appearanceClassicColorsKey = 'appearance_classic_colors';
 
-  static const String appearanceEnableBlurKey =
-      'appearance_enable_blur';
+  static const String appearanceEnableBlurKey = 'appearance_enable_blur';
 
-  static const String appearanceBlurKey =
-      'appearance_blur';
+  static const String appearanceBlurKey = 'appearance_blur';
 
-  static const String appearanceEnableNoiseKey =
-      'appearance_enable_noise';
+  static const String appearanceEnableNoiseKey = 'appearance_enable_noise';
 
-  static const String appearanceNoiseKey =
-      'appearance_noise';
+  static const String appearanceNoiseKey = 'appearance_noise';
 
   static const String appearanceEnableGradientKey =
       'appearance_enable_gradient';
@@ -191,44 +178,31 @@ class AppConstants {
   static const String appearanceSurfaceOpacityKey =
       'appearance_surface_opacity';
 
-  static const String appearanceBorderRadiusKey =
-      'appearance_border_radius';
+  static const String appearanceBorderRadiusKey = 'appearance_border_radius';
 
-  static const String appearanceEnableBorderKey =
-      'appearance_enable_border';
+  static const String appearanceEnableBorderKey = 'appearance_enable_border';
 
-  static const String appearanceBorderOpacityKey =
-      'appearance_border_opacity';
+  static const String appearanceBorderOpacityKey = 'appearance_border_opacity';
 
-  static const String appearanceBorderWidthKey =
-      'appearance_border_width';
+  static const String appearanceBorderWidthKey = 'appearance_border_width';
 
-  static const String appearanceEnableGlowKey =
-      'appearance_enable_glow';
+  static const String appearanceEnableGlowKey = 'appearance_enable_glow';
 
-  static const String appearanceGlowOpacityKey =
-      'appearance_glow_opacity';
+  static const String appearanceGlowOpacityKey = 'appearance_glow_opacity';
 
-  static const String appearanceGlowBlurKey =
-      'appearance_glow_blur';
+  static const String appearanceGlowBlurKey = 'appearance_glow_blur';
 
-  static const String appearanceEnableHoverKey =
-      'appearance_enable_hover';
+  static const String appearanceEnableHoverKey = 'appearance_enable_hover';
 
-  static const String appearanceHoverLiftKey =
-      'appearance_hover_lift';
+  static const String appearanceHoverLiftKey = 'appearance_hover_lift';
 
-  static const String appearanceEnableShadowKey =
-      'appearance_enable_shadow';
+  static const String appearanceEnableShadowKey = 'appearance_enable_shadow';
 
-  static const String appearanceShadowOpacityKey =
-      'appearance_shadow_opacity';
+  static const String appearanceShadowOpacityKey = 'appearance_shadow_opacity';
 
-  static const String appearanceShadowBlurKey =
-      'appearance_shadow_blur';
+  static const String appearanceShadowBlurKey = 'appearance_shadow_blur';
 
-  static const String appearanceShadowOffsetYKey =
-      'appearance_shadow_offset_y';
+  static const String appearanceShadowOffsetYKey = 'appearance_shadow_offset_y';
 
   // ===========================================================================
   // APPEARANCE — GLOBAL DEFAULTS
@@ -244,18 +218,12 @@ class AppConstants {
   ///
   /// Ces valeurs sont conservées pour la compatibilité avec le style
   /// Aqua existant de Universal Glass.
-  static const List<int> defaultAquaColors = <int>[
-    0xFF4DD0E1,
-    0xFF00BCD4,
-  ];
+  static const List<int> defaultAquaColors = <int>[0xFF4DD0E1, 0xFF00BCD4];
 
   /// Palette Classic par défaut.
   ///
   /// Le style Classic utilise volontairement des tons sombres et neutres.
-  static const List<int> defaultClassicColors = <int>[
-    0xFF121212,
-    0xFF1A1A1A,
-  ];
+  static const List<int> defaultClassicColors = <int>[0xFF121212, 0xFF1A1A1A];
 
   /// Blur global par défaut.
   static const bool defaultEnableBlur = true;
@@ -319,10 +287,22 @@ class AppConstants {
 
   static const bool componentDefaultEnableHover = false;
   static const double componentDefaultHoverLift = 0.0;
-  static const double componentverticalPadding = 16.0;
-  static const double componenthorizontalPadding = 12.0;
- //this.horizontalPadding = 16.0, // <- AJOUTE
-   // this.verticalPadding = 12.0,   // 
+
+  /// Padding vertical par défaut des composants.
+  static const double componentDefaultVerticalPadding = 16.0;
+
+  /// Padding horizontal par défaut des composants.
+  static const double componentDefaultHorizontalPadding = 12.0;
+
+  /// Alias historiques conservés pour compatibilité.
+  ///
+  /// Ces noms sont actuellement utilisés par AppearanceComponentSettings.
+  static const double componentverticalPadding =
+      componentDefaultVerticalPadding;
+
+  static const double componenthorizontalPadding =
+      componentDefaultHorizontalPadding;
+
   // ===========================================================================
   // APPEARANCE — INPUT DEFAULTS
   // ===========================================================================
@@ -352,10 +332,14 @@ class AppConstants {
   static const double inputDefaultVerticalPadding = 8.0;
 
   /// Taille de texte par défaut des champs de saisie.
-static const double inputDefaultFontSize = 16.0;
+  static const double inputDefaultFontSize = 16.0;
 
-static const double minInputFontSize = 8.0;
-static const double maxInputFontSize = 40.0;
+  static const double minInputFontSize = 8.0;
+  static const double maxInputFontSize = 40.0;
+
+  static const double inputDefaultTextOffsetY = 0.0;
+  static const double inputDefaultHintOffsetY = 0.0;
+  static const double inputDefaultTextOffsetX = 0.0;
 
   // ===========================================================================
   // APPEARANCE — FORM DEFAULTS
@@ -441,6 +425,91 @@ static const double maxInputFontSize = 40.0;
   static const double tooltipDefaultShowDuration = 4.0;
 
   // ===========================================================================
+  // APPEARANCE — MODAL DEFAULTS
+  // ===========================================================================
+
+  static const bool modalDefaultEnabled = true;
+
+  static const bool modalDefaultEnableBlur = true;
+  static const double modalDefaultBlur = 16.0;
+
+  static const double modalDefaultBackgroundOpacity = 0.96;
+
+  static const bool modalDefaultEnableBorder = true;
+  static const double modalDefaultBorderOpacity = 0.18;
+  static const double modalDefaultBorderWidth = 0.72;
+  static const double modalDefaultBorderRadius = 20.0;
+
+  static const bool modalDefaultEnableShadow = true;
+  static const double modalDefaultShadowOpacity = 0.22;
+  static const double modalDefaultShadowBlur = 18.0;
+  static const double modalDefaultShadowOffsetY = 8.0;
+
+  /// 0.0 signifie : largeur automatique.
+  ///
+  /// La valeur sera convertie en null par l'adaptateur avant d'être
+  /// transmise à GlassModal.
+  static const double modalDefaultWidth = 0.0;
+
+  /// Largeur maximale par défaut du modal.
+  static const double modalDefaultMaxWidth = 560.0;
+
+  /// 0.0 signifie : hauteur automatique.
+  static const double modalDefaultHeight = 0.0;
+
+  /// 0.0 signifie : aucune hauteur maximale imposée.
+  static const double modalDefaultMaxHeight = 0.0;
+
+  static const double modalDefaultHorizontalPadding = 24.0;
+  static const double modalDefaultVerticalPadding = 24.0;
+
+  static const bool modalDefaultBarrierDismissible = true;
+  static const bool modalDefaultShowCloseButton = true;
+
+  static const double modalDefaultBarrierOpacity = 0.55;
+
+  // ===========================================================================
+  // APPEARANCE — DIALOG DEFAULTS
+  // ===========================================================================
+
+  static const bool dialogDefaultEnabled = true;
+
+  static const bool dialogDefaultEnableBlur = true;
+  static const double dialogDefaultBlur = 14.0;
+
+  static const double dialogDefaultBackgroundOpacity = 0.96;
+
+  static const bool dialogDefaultEnableBorder = true;
+  static const double dialogDefaultBorderOpacity = 0.16;
+  static const double dialogDefaultBorderWidth = 0.70;
+  static const double dialogDefaultBorderRadius = 18.0;
+
+  static const bool dialogDefaultEnableShadow = true;
+  static const double dialogDefaultShadowOpacity = 0.20;
+  static const double dialogDefaultShadowBlur = 16.0;
+  static const double dialogDefaultShadowOffsetY = 7.0;
+
+  /// 0.0 signifie : largeur automatique.
+  static const double dialogDefaultWidth = 0.0;
+
+  /// Largeur maximale par défaut du dialog.
+  static const double dialogDefaultMaxWidth = 520.0;
+
+  /// 0.0 signifie : hauteur automatique.
+  static const double dialogDefaultHeight = 0.0;
+
+  /// 0.0 signifie : aucune hauteur maximale imposée.
+  static const double dialogDefaultMaxHeight = 0.0;
+
+  static const double dialogDefaultHorizontalPadding = 24.0;
+  static const double dialogDefaultVerticalPadding = 24.0;
+
+  static const bool dialogDefaultBarrierDismissible = true;
+  static const bool dialogDefaultShowCloseButton = true;
+
+  static const double dialogDefaultBarrierOpacity = 0.50;
+
+  // ===========================================================================
   // APPEARANCE — COMMON LIMITS
   // ===========================================================================
 
@@ -500,6 +569,208 @@ static const double maxInputFontSize = 40.0;
   static const double maxTooltipShowDuration = 30.0;
 
   // ===========================================================================
+  // APPEARANCE — MODAL LIMITS
+  // ===========================================================================
+
+  static const double minModalBlur = 0.0;
+  static const double maxModalBlur = 100.0;
+
+  static const double minModalBackgroundOpacity = 0.0;
+  static const double maxModalBackgroundOpacity = 1.0;
+
+  static const double minModalBorderOpacity = 0.0;
+  static const double maxModalBorderOpacity = 1.0;
+
+  static const double minModalBorderWidth = 0.0;
+  static const double maxModalBorderWidth = 12.0;
+
+  static const double minModalBorderRadius = 0.0;
+  static const double maxModalBorderRadius = 160.0;
+
+  static const double minModalShadowOpacity = 0.0;
+  static const double maxModalShadowOpacity = 1.0;
+
+  static const double minModalShadowBlur = 0.0;
+  static const double maxModalShadowBlur = 100.0;
+
+  static const double minModalShadowOffsetY = -100.0;
+  static const double maxModalShadowOffsetY = 100.0;
+
+  static const double minModalHorizontalPadding = 0.0;
+  static const double maxModalHorizontalPadding = 100.0;
+
+  static const double minModalVerticalPadding = 0.0;
+  static const double maxModalVerticalPadding = 100.0;
+
+  static const double minModalMaxWidth = 200.0;
+  static const double maxModalMaxWidth = 1600.0;
+
+  static const double minModalMaxHeight = 100.0;
+  static const double maxModalMaxHeight = 1200.0;
+
+  static const double minModalBarrierOpacity = 0.0;
+  static const double maxModalBarrierOpacity = 1.0;
+
+  // ===========================================================================
+  // APPEARANCE — DIALOG LIMITS
+  // ===========================================================================
+
+  static const double minDialogBlur = 0.0;
+  static const double maxDialogBlur = 100.0;
+
+  static const double minDialogBackgroundOpacity = 0.0;
+  static const double maxDialogBackgroundOpacity = 1.0;
+
+  static const double minDialogBorderOpacity = 0.0;
+  static const double maxDialogBorderOpacity = 1.0;
+
+  static const double minDialogBorderWidth = 0.0;
+  static const double maxDialogBorderWidth = 12.0;
+
+  static const double minDialogBorderRadius = 0.0;
+  static const double maxDialogBorderRadius = 160.0;
+
+  static const double minDialogShadowOpacity = 0.0;
+  static const double maxDialogShadowOpacity = 1.0;
+
+  static const double minDialogShadowBlur = 0.0;
+  static const double maxDialogShadowBlur = 100.0;
+
+  static const double minDialogShadowOffsetY = -100.0;
+  static const double maxDialogShadowOffsetY = 100.0;
+
+  static const double minDialogHorizontalPadding = 0.0;
+  static const double maxDialogHorizontalPadding = 100.0;
+
+  static const double minDialogVerticalPadding = 0.0;
+  static const double maxDialogVerticalPadding = 100.0;
+
+  static const double minDialogMaxWidth = 200.0;
+  static const double maxDialogMaxWidth = 1600.0;
+
+  static const double minDialogMaxHeight = 100.0;
+  static const double maxDialogMaxHeight = 1200.0;
+
+  static const double minDialogBarrierOpacity = 0.0;
+  static const double maxDialogBarrierOpacity = 1.0;
+
+
+ 
+  // ==========================================================================
+  // BUTTON DEFAULTS
+  // ==========================================================================
+  //
+  // Valeurs par défaut utilisées par AppearanceButtonSettings.
+  //
+  // Elles correspondent aux valeurs visuelles par défaut de GlassButton.
+  //
+
+  /// Bouton activé par défaut.
+  static const bool buttonDefaultEnabled = true;
+
+  // --------------------------------------------------------------------------
+  // SURFACE GLASS
+  // --------------------------------------------------------------------------
+
+  /// Active le flou du bouton.
+  static const bool buttonDefaultEnableBlur = true;
+
+  /// Intensité du flou du bouton.
+  static const double buttonDefaultBlur = 10.0;
+
+  /// Opacité du fond du bouton.
+  static const double buttonDefaultBackgroundOpacity = 1.0;
+
+  // --------------------------------------------------------------------------
+  // BORDURE
+  // --------------------------------------------------------------------------
+
+  /// Active la bordure du bouton.
+  static const bool buttonDefaultEnableBorder = true;
+
+  /// Opacité de la bordure.
+  static const double buttonDefaultBorderOpacity = 1.0;
+
+  /// Épaisseur de la bordure.
+  static const double buttonDefaultBorderWidth = 1.0;
+
+  /// Rayon des coins du bouton.
+  static const double buttonDefaultBorderRadius = 35.0;
+
+  // --------------------------------------------------------------------------
+  // OMBRE
+  // --------------------------------------------------------------------------
+
+  /// Active l'ombre du bouton.
+  static const bool buttonDefaultEnableShadow = true;
+
+  /// Opacité de l'ombre.
+  static const double buttonDefaultShadowOpacity = 0.25;
+
+  /// Flou de l'ombre.
+  static const double buttonDefaultShadowBlur = 12.0;
+
+  /// Décalage vertical de l'ombre.
+  static const double buttonDefaultShadowOffsetY = 4.0;
+
+  // --------------------------------------------------------------------------
+  // INTERACTION
+  // --------------------------------------------------------------------------
+
+  /// Active l'effet hover.
+  static const bool buttonDefaultEnableHover = true;
+
+  /// Élévation appliquée au hover.
+  static const double buttonDefaultHoverLift = 2.0;
+
+  /// Active le glow.
+  static const bool buttonDefaultEnableGlow = true;
+
+  /// Opacité du glow.
+  static const double buttonDefaultGlowOpacity = 0.35;
+
+  // --------------------------------------------------------------------------
+  // LAYOUT
+  // --------------------------------------------------------------------------
+
+  /// Hauteur par défaut du bouton.
+  static const double buttonDefaultHeight = 50.0;
+
+  /// Largeur par défaut du bouton.
+  ///
+  /// GlassButton possède déjà sa propre résolution de largeur selon les
+  /// contraintes du parent. Cette valeur sert donc de largeur explicite
+  /// lorsqu'une largeur par défaut est nécessaire.
+  static const double buttonDefaultWidth = 200.0;
+
+  /// Taille de police par défaut.
+  static const double buttonDefaultFontSize = 14.0;
+
+  /// Échelle par défaut de l'icône principale.
+  static const double buttonDefaultLeadingIconScale = 60.0;
+
+  /// Espacement entre l'icône et le texte.
+  static const double buttonDefaultIconSpacing = 8.0;
+
+  // --------------------------------------------------------------------------
+  // ICON / BUBBLE
+  // --------------------------------------------------------------------------
+
+  /// Active la bulle autour de l'icône.
+  static const bool buttonDefaultUseIconBubble = true;
+
+  /// Ratio de la bulle d'icône.
+  static const double buttonDefaultBubbleRatio = 0.60;
+
+  /// Ratio de l'icône dans la bulle.
+  static const double buttonDefaultIconRatio = 0.66;
+
+  /// Utilise la couleur provenant du thème pour l'icône.
+  static const bool buttonDefaultUseTintedIcon = true;
+
+
+
+  // ===========================================================================
   // COLORS
   // ===========================================================================
 
@@ -508,24 +779,21 @@ static const double maxInputFontSize = 40.0;
   /// La palette d'apparence reste toutefois prioritaire pour les nouveaux
   /// composants afin d'éviter de multiplier les couleurs codées en dur.
   static const Color aquaAccent = Colors.cyanAccent;
-
-  /// Couleur d'accent historique conservée pour compatibilité.
-  static const Color classicAccent = Colors.orangeAccent;
+  static const Color classicAccent = Color(0xFFFF8C00); // orange MATTE
+  static const Color classicBubble = Color(
+    0xFF3A3A3C,
+  ); // garde ton gris si tu en as besoin ailleurs
 
   /// Couleurs historiques utilisées par certains effets transparents.
   static const Color transparentRed = Colors.redAccent;
-
   static const Color transparentGreen = Colors.greenAccent;
 
   static const Color white = Colors.white;
-
   static const Color black = Colors.black;
 
-
-
-  // ==========================================================================
-  // APPEARANCE APP BAR DEFAULTS
-  // ==========================================================================
+  // ===========================================================================
+  // APPEARANCE — APP BAR DEFAULTS
+  // ===========================================================================
 
   static const bool appBarDefaultEnabled = true;
 
@@ -536,7 +804,10 @@ static const double maxInputFontSize = 40.0;
   /// null = hauteur responsive automatique.
   static const double? appBarDefaultHeight = null;
 
-  // ACTION BUTTONS
+  // ---------------------------------------------------------------------------
+  // APP BAR — ACTION BUTTONS
+  // ---------------------------------------------------------------------------
+
   static const double appBarDefaultActionBackgroundOpacity = 0.14;
   static const double appBarDefaultActionAccentOpacity = 0.07;
   static const double appBarDefaultActionBorderOpacity = 0.20;
@@ -545,13 +816,16 @@ static const double maxInputFontSize = 40.0;
   static const double appBarDefaultActionShadowBlur = 8.0;
   static const double appBarDefaultActionShadowOffsetY = 1.0;
 
-// APP BAR SHADOW
-static const double appBarDefaultShadowOpacity = 0.10;
-static const double appBarDefaultNormalShadowOpacity = 0.045;
+  // ---------------------------------------------------------------------------
+  // APP BAR — SHADOW
+  // ---------------------------------------------------------------------------
 
-  // ==========================================================================
-  // APP BAR LIMITS
-  // ==========================================================================
+  static const double appBarDefaultShadowOpacity = 0.10;
+  static const double appBarDefaultNormalShadowOpacity = 0.045;
+
+  // ===========================================================================
+  // APPEARANCE — APP BAR LIMITS
+  // ===========================================================================
 
   static const double minAppBarHeight = 56.0;
   static const double maxAppBarHeight = 200.0;
@@ -564,6 +838,4 @@ static const double appBarDefaultNormalShadowOpacity = 0.045;
 
   static const double minAppBarActionShadowOffsetY = -100.0;
   static const double maxAppBarActionShadowOffsetY = 100.0;
-
-
 }

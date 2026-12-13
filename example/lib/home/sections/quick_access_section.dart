@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:universal_glass/glass.dart';
-
-import '../../routes/app_routes.dart';
+import 'package:universal_glass_example/core/routing/app_routes.dart';
 
 class QuickAccessSection extends ConsumerStatefulWidget {
   const QuickAccessSection({super.key});
@@ -13,6 +12,19 @@ class QuickAccessSection extends ConsumerStatefulWidget {
 }
 
 class _QuickAccessSectionState extends ConsumerState<QuickAccessSection> {
+  // Transformation appliquée aux bulles d'icônes.
+  static const GlassControlTransform _bubbleTransform =
+      GlassControlTransform.convex(
+    depth: 5,
+    bevel: 3,
+  );
+
+  // Transformation appliquée aux chevrons.
+  static const GlassControlTransform _chevronTransform =
+      GlassControlTransform.busseau(
+    depth: 2,
+  );
+
   @override
   Widget build(BuildContext context) {
     final GlassLayoutContext glass = GlassLayoutScope.of(context);
@@ -22,7 +34,7 @@ class _QuickAccessSectionState extends ConsumerState<QuickAccessSection> {
       effects: glass.effects,
       borderRadius: BorderRadius.circular(16),
       padding: const EdgeInsets.all(20),
-      liftOnHover: true,
+      liftOnHover: glass.theme.enableHover,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,41 +56,36 @@ class _QuickAccessSectionState extends ConsumerState<QuickAccessSection> {
                 icon: Icons.tune_rounded,
                 title: 'Control Panel',
                 subtitle: 'Contrôler les\ncomposants',
-                onTap: () => Navigator.of(context).pushNamed(
-                  AppRoutes.controlPanel,
-                ),
+                onTap: () => Navigator.of(context)
+                    .pushNamed(AppRoutes.controlPanel),
               ),
               _buildActionCard(
                 icon: Icons.settings_rounded,
                 title: 'Settings',
                 subtitle: 'Configurer\nl’application',
-                onTap: () => Navigator.of(context).pushNamed(
-                  AppRoutes.settings,
-                ),
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.settings),
               ),
               _buildActionCard(
                 icon: Icons.toggle_on_rounded,
                 title: 'Physical Toggles',
                 subtitle: 'Tester les\ninterrupteurs',
-                onTap: () => Navigator.of(context).pushNamed(
-                  AppRoutes.physicalToggles,
-                ),
+                onTap: () => Navigator.of(context)
+                    .pushNamed(AppRoutes.physicalToggles),
               ),
               _buildActionCard(
                 icon: Icons.palette_rounded,
                 title: 'Appearance',
                 subtitle: 'Personnaliser\nle style',
-                onTap: () => Navigator.of(context).pushNamed(
-                  AppRoutes.appearance,
-                ),
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.appearance),
               ),
               _buildActionCard(
                 icon: Icons.layers_rounded,
                 title: 'Style Gallery',
                 subtitle: 'Tester les ${GlassStyle.values.length} presets',
-                onTap: () => Navigator.of(context).pushNamed(
-                  AppRoutes.styleGallery,
-                ),
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.styleGallery),
               ),
             ],
           ),
@@ -94,16 +101,31 @@ class _QuickAccessSectionState extends ConsumerState<QuickAccessSection> {
     required VoidCallback onTap,
   }) {
     final GlassLayoutContext glass = GlassLayoutScope.of(context);
+    final Color accentColor = glass.palette.accent;
 
-    /*
-     * L'accent est maintenant indépendant de GlassStyle.
-     *
-     * Il suit directement le mode visuel Aqua / Classic.
-     * Aucune logique liée à un ancien mode ou style Sage.
-     */
-    final Color accentColor = glass.theme.useAquaStyle
-        ? Colors.cyanAccent
-        : Colors.orangeAccent;
+    final BoxDecoration bubbleBaseDecoration = BoxDecoration(
+      color: accentColor.withValues(alpha: 0.15),
+      shape: BoxShape.circle,
+    );
+
+    final BoxDecoration bubbleDecoration =
+        _bubbleTransform.decorate(
+      bubbleBaseDecoration,
+      accentColor,
+      accentColor.withValues(alpha: 0.15),
+    );
+
+    final BoxDecoration chevronBaseDecoration = BoxDecoration(
+      color: accentColor.withValues(alpha: 0.08),
+      shape: BoxShape.circle,
+    );
+
+    final BoxDecoration chevronDecoration =
+        _chevronTransform.decorate(
+      chevronBaseDecoration,
+      accentColor,
+      glass.palette.surface,
+    );
 
     return GlassSurfaceContainer(
       style: glass.theme.glassStyle,
@@ -114,48 +136,72 @@ class _QuickAccessSectionState extends ConsumerState<QuickAccessSection> {
       onTap: onTap,
       child: Row(
         children: [
+          // ---------------------------------------------------------------
+          // ICON BUBBLE : relief convexe
+          // ---------------------------------------------------------------
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
-              color: accentColor.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
+            decoration: bubbleDecoration,
+            alignment: Alignment.center,
             child: Icon(
               icon,
               size: 20,
               color: accentColor,
             ),
           ),
+
           const SizedBox(width: 12),
+
+          // ---------------------------------------------------------------
+          // TEXT
+          // ---------------------------------------------------------------
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: glass.palette.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: glass.palette.textSecondary
+                        .withValues(alpha: 0.75),
                     height: 1.3,
                   ),
                 ),
               ],
             ),
           ),
-          Icon(
-            Icons.chevron_right_rounded,
-            size: 20,
-            color: Colors.white.withValues(alpha: 0.3),
+
+          const SizedBox(width: 8),
+
+          // ---------------------------------------------------------------
+          // CHEVRON : relief discret
+          // ---------------------------------------------------------------
+          Container(
+            width: 28,
+            height: 28,
+            decoration: chevronDecoration,
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: accentColor.withValues(alpha: 0.8),
+            ),
           ),
         ],
       ),

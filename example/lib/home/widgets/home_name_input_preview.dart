@@ -52,22 +52,17 @@ class HomeNameInputPreview extends StatefulWidget {
   // CONSTRUCTEUR
   // ==========================================================================
 
-  const HomeNameInputPreview({
-    super.key,
-    required this.theme,
-  });
+  const HomeNameInputPreview({super.key, required this.theme});
 
   @override
-  State<HomeNameInputPreview> createState() =>
-      _HomeNameInputPreviewState();
+  State<HomeNameInputPreview> createState() => _HomeNameInputPreviewState();
 }
 
 // ============================================================================
 // STATE
 // ============================================================================
 
-class _HomeNameInputPreviewState
-    extends State<HomeNameInputPreview> {
+class _HomeNameInputPreviewState extends State<HomeNameInputPreview> {
   // ==========================================================================
   // CONTROLE
   // ==========================================================================
@@ -80,11 +75,9 @@ class _HomeNameInputPreviewState
   // ETAT
   // ==========================================================================
 
-  GlassInputBubbleFit _fit =
-      GlassInputBubbleFit.contain;
+  GlassInputBubbleFit _fit = GlassInputBubbleFit.contain;
 
-  GlassInputBubbleShape _bubbleShape =
-      GlassInputBubbleShape.circle;
+  GlassInputBubbleShape _bubbleShape = GlassInputBubbleShape.circle;
 
   bool _enabled = true;
 
@@ -103,37 +96,28 @@ class _HomeNameInputPreviewState
   /// → classicPreset()
   ///
   /// Toute l'interface du preview utilise cette palette.
-  GlassColorPalette get _palette =>
-      widget.theme.useAquaStyle
-          ? GlassColorPalette.aquaPreset()
-          : GlassColorPalette.classicPreset();
+  GlassColorPalette get _palette => widget.theme.useAquaStyle
+      ? GlassColorPalette.aquaPreset()
+      : GlassColorPalette.classicPreset();
 
   // ==========================================================================
   // COULEUR PRINCIPALE
   // ==========================================================================
 
   Color get _primaryColor =>
-      _palette.primaryForStyle(
-        widget.theme.useAquaStyle,
-      );
+      _palette.primaryForStyle(widget.theme.useAquaStyle);
 
   // ==========================================================================
   // COULEUR CLAIRE
   // ==========================================================================
 
-  Color get _lightColor =>
-      _palette.lightForStyle(
-        widget.theme.useAquaStyle,
-      );
+  Color get _lightColor => _palette.lightForStyle(widget.theme.useAquaStyle);
 
   // ==========================================================================
   // COULEUR SOMBRE
   // ==========================================================================
 
-  Color get _darkColor =>
-      _palette.darkForStyle(
-        widget.theme.useAquaStyle,
-      );
+  Color get _darkColor => _palette.darkForStyle(widget.theme.useAquaStyle);
 
   // ==========================================================================
   // INIT
@@ -143,15 +127,11 @@ class _HomeNameInputPreviewState
   void initState() {
     super.initState();
 
-    _controller =
-        TextEditingController();
+    _controller = TextEditingController();
 
-    _focusNode =
-        FocusNode();
+    _focusNode = FocusNode();
 
-    _focusNode.addListener(
-      _onFocusChanged,
-    );
+    _focusNode.addListener(_onFocusChanged);
   }
 
   // ==========================================================================
@@ -172,9 +152,7 @@ class _HomeNameInputPreviewState
 
   @override
   void dispose() {
-    _focusNode.removeListener(
-      _onFocusChanged,
-    );
+    _focusNode.removeListener(_onFocusChanged);
 
     _controller.dispose();
 
@@ -188,87 +166,59 @@ class _HomeNameInputPreviewState
   // ==========================================================================
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // ====================================================================
         // TITRE
         // ====================================================================
-
         Text(
           'NAME INPUT',
-          style:
-              TextStyle(
-            color:
-                _palette.textPrimary,
+          style: TextStyle(
+            color: _palette.textPrimary,
 
-            fontSize:
-                13,
+            fontSize: 13,
 
-            fontWeight:
-                FontWeight.w700,
+            fontWeight: FontWeight.w700,
 
-            letterSpacing:
-                1.2,
+            letterSpacing: 1.2,
           ),
         ),
 
-        const SizedBox(
-          height: 6,
-        ),
+        const SizedBox(height: 6),
 
         // ====================================================================
         // SOUS-TITRE
         // ====================================================================
-
         Text(
           'UniversalGlassNameInput',
-          style:
-              TextStyle(
-            color:
-                _palette.textSecondary.withValues(
-              alpha:
-                  0.50,
-            ),
+          style: TextStyle(
+            color: _palette.textSecondary.withValues(alpha: 0.50),
 
-            fontSize:
-                11,
+            fontSize: 11,
           ),
         ),
 
-        const SizedBox(
-          height: 16,
-        ),
+        const SizedBox(height: 16),
 
         // ====================================================================
         // INPUT
         // ====================================================================
-
         UniversalGlassNameInput(
-          controller:
-              _controller,
+          controller: _controller,
 
-          focusNode:
-              _focusNode,
+          focusNode: _focusNode,
 
-          hintText:
-              'Nom complet',
+          hintText: 'Nom complet',
 
-          enabled:
-              _enabled,
+          enabled: _enabled,
 
-          readOnly:
-              _readOnly,
+          readOnly: _readOnly,
 
-          textInputAction:
-              TextInputAction.done,
+          textInputAction: TextInputAction.done,
 
-          decoration:
-              const GlassInputDecoration(),
+          decoration: const GlassInputDecoration(),
 
           // ------------------------------------------------------------------
           // IMPORTANT
@@ -278,51 +228,35 @@ class _HomeNameInputPreviewState
           // Le composant UniversalGlassNameInput / GlassInputIconBubble
           // peut donc appliquer la couleur correspondant au style global.
           // ------------------------------------------------------------------
+          leadingChild: const Icon(Icons.person_outline_rounded, size: 21),
 
-          leadingChild:
-              const Icon(
-            Icons.person_outline_rounded,
-            size:
-                21,
-          ),
-
-          validator:
-              (value) {
-            if (value == null ||
-                value.trim().isEmpty) {
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
               return 'Veuillez saisir votre nom';
             }
 
             return null;
           },
 
-          autovalidateMode:
-              AutovalidateMode.onUserInteraction,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
 
-          onChanged:
-              (_) {
+          onChanged: (_) {
             setState(() {});
           },
         ),
 
-        const SizedBox(
-          height: 18,
-        ),
+        const SizedBox(height: 18),
 
         // ====================================================================
         // CONTROLES
         // ====================================================================
-
         _buildControls(),
 
-        const SizedBox(
-          height: 20,
-        ),
+        const SizedBox(height: 20),
 
         // ====================================================================
         // PREVIEW DES BULLES
         // ====================================================================
-
         _buildBubblePreview(),
       ],
     );
@@ -340,19 +274,14 @@ class _HomeNameInputPreviewState
         // ----------------------------------------------------------------------
         // CONTAIN
         // ----------------------------------------------------------------------
-
         _buildChoiceButton(
-          label:
-              'Contain',
+          label: 'Contain',
 
-          selected:
-              _fit ==
-                  GlassInputBubbleFit.contain,
+          selected: _fit == GlassInputBubbleFit.contain,
 
           onTap: () {
             setState(() {
-              _fit =
-                  GlassInputBubbleFit.contain;
+              _fit = GlassInputBubbleFit.contain;
             });
           },
         ),
@@ -360,19 +289,14 @@ class _HomeNameInputPreviewState
         // ----------------------------------------------------------------------
         // COVER
         // ----------------------------------------------------------------------
-
         _buildChoiceButton(
-          label:
-              'Cover',
+          label: 'Cover',
 
-          selected:
-              _fit ==
-                  GlassInputBubbleFit.cover,
+          selected: _fit == GlassInputBubbleFit.cover,
 
           onTap: () {
             setState(() {
-              _fit =
-                  GlassInputBubbleFit.cover;
+              _fit = GlassInputBubbleFit.cover;
             });
           },
         ),
@@ -380,19 +304,14 @@ class _HomeNameInputPreviewState
         // ----------------------------------------------------------------------
         // CIRCLE
         // ----------------------------------------------------------------------
-
         _buildChoiceButton(
-          label:
-              'Circle',
+          label: 'Circle',
 
-          selected:
-              _bubbleShape ==
-                  GlassInputBubbleShape.circle,
+          selected: _bubbleShape == GlassInputBubbleShape.circle,
 
           onTap: () {
             setState(() {
-              _bubbleShape =
-                  GlassInputBubbleShape.circle;
+              _bubbleShape = GlassInputBubbleShape.circle;
             });
           },
         ),
@@ -400,19 +319,14 @@ class _HomeNameInputPreviewState
         // ----------------------------------------------------------------------
         // SQUARE
         // ----------------------------------------------------------------------
-
         _buildChoiceButton(
-          label:
-              'Square',
+          label: 'Square',
 
-          selected:
-              _bubbleShape ==
-                  GlassInputBubbleShape.square,
+          selected: _bubbleShape == GlassInputBubbleShape.square,
 
           onTap: () {
             setState(() {
-              _bubbleShape =
-                  GlassInputBubbleShape.square;
+              _bubbleShape = GlassInputBubbleShape.square;
             });
           },
         ),
@@ -420,19 +334,14 @@ class _HomeNameInputPreviewState
         // ----------------------------------------------------------------------
         // RECTANGLE
         // ----------------------------------------------------------------------
-
         _buildChoiceButton(
-          label:
-              'Rectangle',
+          label: 'Rectangle',
 
-          selected:
-              _bubbleShape ==
-                  GlassInputBubbleShape.rectangle,
+          selected: _bubbleShape == GlassInputBubbleShape.rectangle,
 
           onTap: () {
             setState(() {
-              _bubbleShape =
-                  GlassInputBubbleShape.rectangle;
+              _bubbleShape = GlassInputBubbleShape.rectangle;
             });
           },
         ),
@@ -440,20 +349,14 @@ class _HomeNameInputPreviewState
         // ----------------------------------------------------------------------
         // ENABLED
         // ----------------------------------------------------------------------
-
         _buildChoiceButton(
-          label:
-              _enabled
-                  ? 'Enabled'
-                  : 'Disabled',
+          label: _enabled ? 'Enabled' : 'Disabled',
 
-          selected:
-              _enabled,
+          selected: _enabled,
 
           onTap: () {
             setState(() {
-              _enabled =
-                  !_enabled;
+              _enabled = !_enabled;
             });
           },
         ),
@@ -461,20 +364,14 @@ class _HomeNameInputPreviewState
         // ----------------------------------------------------------------------
         // READ ONLY
         // ----------------------------------------------------------------------
-
         _buildChoiceButton(
-          label:
-              _readOnly
-                  ? 'ReadOnly'
-                  : 'Editable',
+          label: _readOnly ? 'ReadOnly' : 'Editable',
 
-          selected:
-              _readOnly,
+          selected: _readOnly,
 
           onTap: () {
             setState(() {
-              _readOnly =
-                  !_readOnly;
+              _readOnly = !_readOnly;
             });
           },
         ),
@@ -495,117 +392,59 @@ class _HomeNameInputPreviewState
     // COULEURS
     // =========================================================================
 
-    final Color backgroundColor =
-        selected
-            ? _primaryColor.withValues(
-                alpha:
-                    0.14,
-              )
-            : _palette.white.withValues(
-                alpha:
-                    0.05,
-              );
+    final Color backgroundColor = selected
+        ? _primaryColor.withValues(alpha: 0.14)
+        : _palette.white.withValues(alpha: 0.05);
 
-    final Color borderColor =
-        selected
-            ? _lightColor.withValues(
-                alpha:
-                    0.40,
-              )
-            : _palette.white.withValues(
-                alpha:
-                    0.08,
-              );
+    final Color borderColor = selected
+        ? _lightColor.withValues(alpha: 0.40)
+        : _palette.white.withValues(alpha: 0.08);
 
-    final Color textColor =
-        selected
-            ? _lightColor
-            : _palette.textSecondary.withValues(
-                alpha:
-                    0.70,
-              );
+    final Color textColor = selected
+        ? _lightColor
+        : _palette.textSecondary.withValues(alpha: 0.70);
 
     return GestureDetector(
-      onTap:
-          onTap,
+      onTap: onTap,
 
-      child:
-          AnimatedContainer(
-        duration:
-            const Duration(
-          milliseconds: 160,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+
+        curve: Curves.easeOut,
+
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+
+        decoration: BoxDecoration(
+          color: backgroundColor,
+
+          borderRadius: BorderRadius.circular(9),
+
+          border: Border.all(color: borderColor, width: selected ? 0.85 : 0.65),
+
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: _primaryColor.withValues(alpha: 0.10),
+
+                    blurRadius: 6,
+
+                    spreadRadius: 0,
+
+                    offset: Offset.zero,
+                  ),
+                ]
+              : const [],
         ),
 
-        curve:
-            Curves.easeOut,
-
-        padding:
-            const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 7,
-        ),
-
-        decoration:
-            BoxDecoration(
-          color:
-              backgroundColor,
-
-          borderRadius:
-              BorderRadius.circular(
-            9,
-          ),
-
-          border:
-              Border.all(
-            color:
-                borderColor,
-
-            width:
-                selected
-                    ? 0.85
-                    : 0.65,
-          ),
-
-          boxShadow:
-              selected
-                  ? [
-                      BoxShadow(
-                        color:
-                            _primaryColor
-                                .withValues(
-                          alpha:
-                              0.10,
-                        ),
-
-                        blurRadius:
-                            6,
-
-                        spreadRadius:
-                            0,
-
-                        offset:
-                            Offset.zero,
-                      ),
-                    ]
-                  : const [],
-        ),
-
-        child:
-            Text(
+        child: Text(
           label,
 
-          style:
-              TextStyle(
-            color:
-                textColor,
+          style: TextStyle(
+            color: textColor,
 
-            fontSize:
-                11,
+            fontSize: 11,
 
-            fontWeight:
-                selected
-                    ? FontWeight.w600
-                    : FontWeight.w400,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
           ),
         ),
       ),
@@ -618,60 +457,43 @@ class _HomeNameInputPreviewState
 
   Widget _buildBubblePreview() {
     return Column(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
 
       children: [
         // ====================================================================
         // LABEL
         // ====================================================================
-
         Text(
           'BUBBLE',
 
-          style:
-              TextStyle(
-            color:
-                _palette.textSecondary.withValues(
-              alpha:
-                  0.45,
-            ),
+          style: TextStyle(
+            color: _palette.textSecondary.withValues(alpha: 0.45),
 
-            fontSize:
-                10,
+            fontSize: 10,
 
-            fontWeight:
-                FontWeight.w700,
+            fontWeight: FontWeight.w700,
 
-            letterSpacing:
-                1,
+            letterSpacing: 1,
           ),
         ),
 
-        const SizedBox(
-          height: 12,
-        ),
+        const SizedBox(height: 12),
 
         // ====================================================================
         // BULLES
         // ====================================================================
-
         Row(
           children: [
             // ==================================================================
             // ICON BUBBLE
             // ==================================================================
-
             GlassInputIconBubble(
-              size:
-                  46,
+              size: 46,
 
               // ----------------------------------------------------------------
               // STYLE GLOBAL
               // ----------------------------------------------------------------
-
-              useAquaStyle:
-                  widget.theme.useAquaStyle,
+              useAquaStyle: widget.theme.useAquaStyle,
 
               // ----------------------------------------------------------------
               // PALETTE
@@ -683,112 +505,70 @@ class _HomeNameInputPreviewState
               // la même identité visuelle que le reste du preview.
               //
               // ----------------------------------------------------------------
+              palette: _palette,
 
-              palette:
-                  _palette,
+              isActive: _focusNode.hasFocus,
 
-              isActive:
-                  _focusNode.hasFocus,
+              enabled: _enabled,
 
-              enabled:
-                  _enabled,
+              fit: _fit,
 
-              fit:
-                  _fit,
+              shape: _bubbleShape,
 
-              shape:
-                  _bubbleShape,
-
-              child:
-                  const Icon(
-                Icons.person_outline_rounded,
-                size:
-                    21,
-              ),
+              child: const Icon(Icons.person_outline_rounded, size: 21),
             ),
 
-            const SizedBox(
-              width: 12,
-            ),
+            const SizedBox(width: 12),
 
             // ==================================================================
             // IMAGE / COVER
             // ==================================================================
-
             GlassInputIconBubble(
-              size:
-                  46,
+              size: 46,
 
               // ----------------------------------------------------------------
               // STYLE GLOBAL
               // ----------------------------------------------------------------
-
-              useAquaStyle:
-                  widget.theme.useAquaStyle,
+              useAquaStyle: widget.theme.useAquaStyle,
 
               // ----------------------------------------------------------------
               // PALETTE ACTIVE
               // ----------------------------------------------------------------
+              palette: _palette,
 
-              palette:
-                  _palette,
+              enabled: _enabled,
 
-              enabled:
-                  _enabled,
+              fit: GlassInputBubbleFit.cover,
 
-              fit:
-                  GlassInputBubbleFit.cover,
+              shape: _bubbleShape,
 
-              shape:
-                  _bubbleShape,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
 
-              child:
-                  Container(
-                decoration:
-                    BoxDecoration(
-                  gradient:
-                      LinearGradient(
-                    begin:
-                        Alignment.topLeft,
-
-                    end:
-                        Alignment.bottomRight,
+                    end: Alignment.bottomRight,
 
                     colors: [
-                      _lightColor.withValues(
-                        alpha:
-                            0.95,
-                      ),
+                      _lightColor.withValues(alpha: 0.95),
 
-                      _primaryColor.withValues(
-                        alpha:
-                            0.80,
-                      ),
+                      _primaryColor.withValues(alpha: 0.80),
 
-                      _darkColor.withValues(
-                        alpha:
-                            0.95,
-                      ),
+                      _darkColor.withValues(alpha: 0.95),
                     ],
                   ),
                 ),
 
-                child:
-                    Center(
-                  child:
-                      Text(
+                child: Center(
+                  child: Text(
                     'AK',
 
-                    style:
-                        TextStyle(
-                      color:
-                          _palette.textPrimary,
+                    style: TextStyle(
+                      color: _palette.textPrimary,
 
-                      fontSize:
-                          15,
+                      fontSize: 15,
 
-                      fontWeight:
-                          FontWeight.w700,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

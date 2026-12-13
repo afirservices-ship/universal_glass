@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -18,13 +17,13 @@ import 'package:universal_glass/theme/glass_display_settings.dart';
 /// - aucun accès au stockage ;
 /// - aucun accès à SharedPreferences ;
 /// - aucun accès au système de fichiers ;
-/// - aucune dépendance à l'UI ; 
+/// - aucune dépendance à l'UI ;
 /// - compatible avec l'import/export multiplateforme ;
 /// - format versionné pour permettre les évolutions futures.
 ///
 /// Le codec transforme uniquement :
 ///
-///     GlassThemeState <-> JSON
+/// GlassThemeState <-> JSON
 ///
 /// Le stockage et les opérations de fichiers sont délégués au
 /// GlassAppearanceService.
@@ -43,7 +42,7 @@ class GlassAppearanceCodec {
   ///
   /// Incrémenter cette valeur uniquement lorsqu'une modification
   /// incompatible du format est introduite.
-  static const int formatVersion = 1;
+  static const int formatVersion = 2;
 
   // ==========================================================================
   // ENCODING
@@ -56,19 +55,19 @@ class GlassAppearanceCodec {
       'version': formatVersion,
 
       // ----------------------------------------------------------------------
-      // THEME
+      // THEME - SÉPARÉ
       // ----------------------------------------------------------------------
-
       'theme': <String, dynamic>{
         'themeMode': state.themeMode.name,
+        'visualStyle': state.visualStyle.name,
         'glassStyle': state.glassStyle.name,
+        // Legacy pour compatibilité anciens presets
         'useAquaStyle': state.useAquaStyle,
       },
 
       // ----------------------------------------------------------------------
       // GRADIENT
       // ----------------------------------------------------------------------
-
       'gradient': <String, dynamic>{
         'enableGradient': state.enableGradient,
         'aquaGradient': _colorsToInts(state.aquaGradient),
@@ -83,7 +82,6 @@ class GlassAppearanceCodec {
       // ----------------------------------------------------------------------
       // BLUR / NOISE
       // ----------------------------------------------------------------------
-
       'blurNoise': <String, dynamic>{
         'blur': state.blur,
         'noise': state.noise,
@@ -94,7 +92,6 @@ class GlassAppearanceCodec {
       // ----------------------------------------------------------------------
       // SURFACE
       // ----------------------------------------------------------------------
-
       'surface': <String, dynamic>{
         'surfaceOpacity': state.surfaceOpacity,
         'borderRadius': state.borderRadius,
@@ -103,7 +100,6 @@ class GlassAppearanceCodec {
       // ----------------------------------------------------------------------
       // BORDER
       // ----------------------------------------------------------------------
-
       'border': <String, dynamic>{
         'enableBorder': state.enableBorder,
         'borderOpacity': state.borderOpacity,
@@ -113,7 +109,6 @@ class GlassAppearanceCodec {
       // ----------------------------------------------------------------------
       // GLOW
       // ----------------------------------------------------------------------
-
       'glow': <String, dynamic>{
         'enableGlow': state.enableGlow,
         'glowOpacity': state.glowOpacity,
@@ -123,7 +118,6 @@ class GlassAppearanceCodec {
       // ----------------------------------------------------------------------
       // HOVER
       // ----------------------------------------------------------------------
-
       'hover': <String, dynamic>{
         'enableHover': state.enableHover,
         'hoverLift': state.hoverLift,
@@ -132,7 +126,6 @@ class GlassAppearanceCodec {
       // ----------------------------------------------------------------------
       // SHADOW
       // ----------------------------------------------------------------------
-
       'shadow': <String, dynamic>{
         'enableShadow': state.enableShadow,
         'shadowOpacity': state.shadowOpacity,
@@ -143,15 +136,11 @@ class GlassAppearanceCodec {
       // ----------------------------------------------------------------------
       // BREAKER
       // ----------------------------------------------------------------------
-
-      'breaker': <String, dynamic>{
-        'breakerOn': state.breakerOn,
-      },
+      'breaker': <String, dynamic>{'breakerOn': state.breakerOn},
 
       // ----------------------------------------------------------------------
       // DISPLAY
       // ----------------------------------------------------------------------
-
       'display': _displayToMap(state.display),
     };
   }
@@ -159,17 +148,14 @@ class GlassAppearanceCodec {
   /// Convertit un [GlassThemeState] en JSON.
   ///
   /// [pretty] permet d'obtenir un JSON lisible avec indentation.
-  static String toJson(
-    GlassThemeState state, {
-    bool pretty = true,
-  }) {
+  static String toJson(GlassThemeState state, {bool pretty = true}) {
     final Map<String, dynamic> data = toMap(state);
 
     if (!pretty) {
       return jsonEncode(data);
     }
 
-    const JsonEncoder encoder = JsonEncoder.withIndent('  ');
+    const JsonEncoder encoder = JsonEncoder.withIndent(' ');
     return encoder.convert(data);
   }
 
@@ -218,20 +204,38 @@ class GlassAppearanceCodec {
       fallback: defaults.classicGradient,
     );
 
-    final List<Color>? customGradientColors =
-        _nullableIntsToColors(
+    final List<Color>? customGradientColors = _nullableIntsToColors(
       gradient['customGradientColors'],
     );
 
     // ------------------------------------------------------------------------
-    // ENUMS
+    // ENUMS - SÉPARÉS AVEC MIGRATION LEGACY
     // ------------------------------------------------------------------------
 
-    final AppThemeMode themeMode = _enumFromName(
+    AppThemeMode themeMode = _enumFromName(
       AppThemeMode.values,
       theme['themeMode'],
       defaults.themeMode,
     );
+
+    // Migration legacy : ancien themeMode = aqua / classic
+    GlassVisualStyle visualStyle;
+    final dynamic rawThemeMode = theme['themeMode'];
+    if (rawThemeMode == 'aqua') {
+      themeMode = defaults.themeMode;
+      visualStyle = GlassVisualStyle.aqua;
+    } else if (rawThemeMode == 'classic') {
+      themeMode = defaults.themeMode;
+      visualStyle = GlassVisualStyle.classic;
+    } else {
+      // Migration depuis ancien bool useAquaStyle
+      final bool legacyUseAqua = _boolValue(theme['useAquaStyle'], true);
+      visualStyle = _enumFromName(
+        GlassVisualStyle.values,
+        theme['visualStyle'],
+        legacyUseAqua ? GlassVisualStyle.aqua : GlassVisualStyle.classic,
+      );
+    }
 
     final GlassStyle glassStyle = _enumFromName(
       GlassStyle.values,
@@ -249,16 +253,13 @@ class GlassAppearanceCodec {
     );
 
     // ------------------------------------------------------------------------
-    // STATE
+    // STATE - SÉPARÉ
     // ------------------------------------------------------------------------
 
     return GlassThemeState(
       themeMode: themeMode,
+      visualStyle: visualStyle,
       glassStyle: glassStyle,
-      useAquaStyle: _boolValue(
-        theme['useAquaStyle'],
-        defaults.useAquaStyle,
-      ),
 
       enableGradient: _boolValue(
         gradient['enableGradient'],
@@ -276,22 +277,10 @@ class GlassAppearanceCodec {
         defaults.gradientOpacity,
       ),
 
-      blur: _doubleValue(
-        blurNoise['blur'],
-        defaults.blur,
-      ),
-      noise: _doubleValue(
-        blurNoise['noise'],
-        defaults.noise,
-      ),
-      enableBlur: _boolValue(
-        blurNoise['enableBlur'],
-        defaults.enableBlur,
-      ),
-      enableNoise: _boolValue(
-        blurNoise['enableNoise'],
-        defaults.enableNoise,
-      ),
+      blur: _doubleValue(blurNoise['blur'], defaults.blur),
+      noise: _doubleValue(blurNoise['noise'], defaults.noise),
+      enableBlur: _boolValue(blurNoise['enableBlur'], defaults.enableBlur),
+      enableNoise: _boolValue(blurNoise['enableNoise'], defaults.enableNoise),
 
       surfaceOpacity: _doubleValue(
         surface['surfaceOpacity'],
@@ -302,62 +291,32 @@ class GlassAppearanceCodec {
         defaults.borderRadius,
       ),
 
-      enableBorder: _boolValue(
-        border['enableBorder'],
-        defaults.enableBorder,
-      ),
+      enableBorder: _boolValue(border['enableBorder'], defaults.enableBorder),
       borderOpacity: _doubleValue(
         border['borderOpacity'],
         defaults.borderOpacity,
       ),
-      borderWidth: _doubleValue(
-        border['borderWidth'],
-        defaults.borderWidth,
-      ),
+      borderWidth: _doubleValue(border['borderWidth'], defaults.borderWidth),
 
-      enableGlow: _boolValue(
-        glow['enableGlow'],
-        defaults.enableGlow,
-      ),
-      glowOpacity: _doubleValue(
-        glow['glowOpacity'],
-        defaults.glowOpacity,
-      ),
-      glowBlur: _doubleValue(
-        glow['glowBlur'],
-        defaults.glowBlur,
-      ),
+      enableGlow: _boolValue(glow['enableGlow'], defaults.enableGlow),
+      glowOpacity: _doubleValue(glow['glowOpacity'], defaults.glowOpacity),
+      glowBlur: _doubleValue(glow['glowBlur'], defaults.glowBlur),
 
-      enableHover: _boolValue(
-        hover['enableHover'],
-        defaults.enableHover,
-      ),
-      hoverLift: _doubleValue(
-        hover['hoverLift'],
-        defaults.hoverLift,
-      ),
+      enableHover: _boolValue(hover['enableHover'], defaults.enableHover),
+      hoverLift: _doubleValue(hover['hoverLift'], defaults.hoverLift),
 
-      enableShadow: _boolValue(
-        shadow['enableShadow'],
-        defaults.enableShadow,
-      ),
+      enableShadow: _boolValue(shadow['enableShadow'], defaults.enableShadow),
       shadowOpacity: _doubleValue(
         shadow['shadowOpacity'],
         defaults.shadowOpacity,
       ),
-      shadowBlur: _doubleValue(
-        shadow['shadowBlur'],
-        defaults.shadowBlur,
-      ),
+      shadowBlur: _doubleValue(shadow['shadowBlur'], defaults.shadowBlur),
       shadowOffsetY: _doubleValue(
         shadow['shadowOffsetY'],
         defaults.shadowOffsetY,
       ),
 
-      breakerOn: _boolValue(
-        breaker['breakerOn'],
-        defaults.breakerOn,
-      ),
+      breakerOn: _boolValue(breaker['breakerOn'], defaults.breakerOn),
 
       display: displaySettings,
     );
@@ -366,9 +325,7 @@ class GlassAppearanceCodec {
   /// Convertit une chaîne JSON en [GlassThemeState].
   static GlassThemeState fromJson(String jsonString) {
     if (jsonString.trim().isEmpty) {
-      throw const FormatException(
-        'Le fichier Appearance est vide.',
-      );
+      throw const FormatException('Le fichier Appearance est vide.');
     }
 
     final dynamic decoded;
@@ -376,9 +333,7 @@ class GlassAppearanceCodec {
     try {
       decoded = jsonDecode(jsonString);
     } on FormatException catch (e) {
-      throw FormatException(
-        'JSON Appearance invalide : ${e.message}',
-      );
+      throw FormatException('JSON Appearance invalide : ${e.message}');
     }
 
     if (decoded is! Map) {
@@ -387,18 +342,14 @@ class GlassAppearanceCodec {
       );
     }
 
-    return fromMap(
-      Map<String, dynamic>.from(decoded),
-    );
+    return fromMap(Map<String, dynamic>.from(decoded));
   }
 
   // ==========================================================================
   // FORMAT VALIDATION
   // ==========================================================================
 
-  static void _validateFormat(
-    Map<String, dynamic> map,
-  ) {
+  static void _validateFormat(Map<String, dynamic> map) {
     final dynamic type = map['type'];
 
     if (type != null && type != formatType) {
@@ -423,24 +374,23 @@ class GlassAppearanceCodec {
 
     // Une version doit toujours être entière.
     if (version.toDouble() != version.toInt().toDouble()) {
-      throw FormatException(
-        'Version Appearance invalide : $version.',
-      );
+      throw FormatException('Version Appearance invalide : $version.');
     }
 
     final int versionNumber = version.toInt();
 
     if (versionNumber > formatVersion) {
-      throw FormatException(
-        'Version Appearance $versionNumber non supportée. '
-        'Version maximale supportée : $formatVersion.',
-      );
+      // On tolère v1 -> v2, mais pas supérieur à v2
+      if (versionNumber > 2) {
+        throw FormatException(
+          'Version Appearance $versionNumber non supportée. '
+          'Version maximale supportée : $formatVersion.',
+        );
+      }
     }
 
     if (versionNumber < 1) {
-      throw FormatException(
-        'Version Appearance invalide : $versionNumber.',
-      );
+      throw FormatException('Version Appearance invalide : $versionNumber.');
     }
   }
 
@@ -448,9 +398,7 @@ class GlassAppearanceCodec {
   // DISPLAY
   // ==========================================================================
 
-  static Map<String, dynamic> _displayToMap(
-    GlassDisplaySettings settings,
-  ) {
+  static Map<String, dynamic> _displayToMap(GlassDisplaySettings settings) {
     return <String, dynamic>{
       'maxWidth': settings.maxWidth,
       'zoom': settings.zoom,
@@ -475,26 +423,14 @@ class GlassAppearanceCodec {
     );
 
     final GlassDisplaySettings result = GlassDisplaySettings(
-      maxWidth: _doubleValue(
-        map['maxWidth'],
-        fallback.maxWidth,
-      ),
-      zoom: _doubleValue(
-        map['zoom'],
-        fallback.zoom,
-      ),
+      maxWidth: _doubleValue(map['maxWidth'], fallback.maxWidth),
+      zoom: _doubleValue(map['zoom'], fallback.zoom),
       desktopPadding: _doubleValue(
         map['desktopPadding'],
         fallback.desktopPadding,
       ),
-      tabletPadding: _doubleValue(
-        map['tabletPadding'],
-        fallback.tabletPadding,
-      ),
-      mobilePadding: _doubleValue(
-        map['mobilePadding'],
-        fallback.mobilePadding,
-      ),
+      tabletPadding: _doubleValue(map['tabletPadding'], fallback.tabletPadding),
+      mobilePadding: _doubleValue(map['mobilePadding'], fallback.mobilePadding),
       smallMobilePadding: _doubleValue(
         map['smallMobilePadding'],
         fallback.smallMobilePadding,
@@ -517,9 +453,7 @@ class GlassAppearanceCodec {
   // COLORS
   // ==========================================================================
 
-  static List<int> _colorsToInts(
-    List<Color> colors,
-  ) {
+  static List<int> _colorsToInts(List<Color> colors) {
     return colors
         .map((Color color) => color.toARGB32())
         .toList(growable: false);
@@ -552,9 +486,7 @@ class GlassAppearanceCodec {
     return List<Color>.unmodifiable(result);
   }
 
-  static List<Color>? _nullableIntsToColors(
-    dynamic value,
-  ) {
+  static List<Color>? _nullableIntsToColors(dynamic value) {
     if (value == null || value is! List) {
       return null;
     }
@@ -582,9 +514,7 @@ class GlassAppearanceCodec {
   // GENERIC HELPERS
   // ==========================================================================
 
-  static Map<String, dynamic> _mapOrEmpty(
-    dynamic value,
-  ) {
+  static Map<String, dynamic> _mapOrEmpty(dynamic value) {
     if (value is Map) {
       return Map<String, dynamic>.from(value);
     }
@@ -592,10 +522,7 @@ class GlassAppearanceCodec {
     return <String, dynamic>{};
   }
 
-  static bool _boolValue(
-    dynamic value,
-    bool fallback,
-  ) {
+  static bool _boolValue(dynamic value, bool fallback) {
     if (value is bool) {
       return value;
     }
@@ -603,10 +530,7 @@ class GlassAppearanceCodec {
     return fallback;
   }
 
-  static double _doubleValue(
-    dynamic value,
-    double fallback,
-  ) {
+  static double _doubleValue(dynamic value, double fallback) {
     if (value is num) {
       final double result = value.toDouble();
 
@@ -618,9 +542,7 @@ class GlassAppearanceCodec {
     return fallback;
   }
 
-  static int? _intValue(
-    dynamic value,
-  ) {
+  static int? _intValue(dynamic value) {
     if (value is int) {
       return value;
     }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 /// ============================================================================
@@ -26,11 +25,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// ============================================================================
 
-enum SocieteImmobiliereStatus {
-  active,
-  inactive,
-  archived,
-}
+enum SocieteImmobiliereStatus { active, inactive, archived }
 
 @immutable
 class SocieteImmobiliere {
@@ -168,34 +163,21 @@ class SocieteImmobiliere {
       companyId: companyId ?? this.companyId,
       code: code ?? this.code,
       name: name ?? this.name,
-      legalName:
-          clearLegalName ? null : (legalName ?? this.legalName),
-      phone:
-          clearPhone ? null : (phone ?? this.phone),
-      secondaryPhone:
-          clearSecondaryPhone
-              ? null
-              : (secondaryPhone ?? this.secondaryPhone),
-      email:
-          clearEmail ? null : (email ?? this.email),
-      website:
-          clearWebsite ? null : (website ?? this.website),
-      address:
-          clearAddress ? null : (address ?? this.address),
-      city:
-          clearCity ? null : (city ?? this.city),
-      country:
-          clearCountry ? null : (country ?? this.country),
-      taxId:
-          clearTaxId ? null : (taxId ?? this.taxId),
-      contactName:
-          clearContactName ? null : (contactName ?? this.contactName),
-      contactRole:
-          clearContactRole ? null : (contactRole ?? this.contactRole),
-      logoUrl:
-          clearLogoUrl ? null : (logoUrl ?? this.logoUrl),
-      description:
-          clearDescription ? null : (description ?? this.description),
+      legalName: clearLegalName ? null : (legalName ?? this.legalName),
+      phone: clearPhone ? null : (phone ?? this.phone),
+      secondaryPhone: clearSecondaryPhone
+          ? null
+          : (secondaryPhone ?? this.secondaryPhone),
+      email: clearEmail ? null : (email ?? this.email),
+      website: clearWebsite ? null : (website ?? this.website),
+      address: clearAddress ? null : (address ?? this.address),
+      city: clearCity ? null : (city ?? this.city),
+      country: clearCountry ? null : (country ?? this.country),
+      taxId: clearTaxId ? null : (taxId ?? this.taxId),
+      contactName: clearContactName ? null : (contactName ?? this.contactName),
+      contactRole: clearContactRole ? null : (contactRole ?? this.contactRole),
+      logoUrl: clearLogoUrl ? null : (logoUrl ?? this.logoUrl),
+      description: clearDescription ? null : (description ?? this.description),
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -232,18 +214,14 @@ class SocieteImmobiliere {
     };
   }
 
-  factory SocieteImmobiliere.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory SocieteImmobiliere.fromJson(Map<String, dynamic> json) {
     return SocieteImmobiliere(
       companyId: _readString(json['companyId']) ?? '',
       code: _readString(json['code']) ?? '',
       name: _readString(json['name']) ?? '',
       legalName: _readNullableString(json['legalName']),
       phone: _readNullableString(json['phone']),
-      secondaryPhone: _readNullableString(
-        json['secondaryPhone'],
-      ),
+      secondaryPhone: _readNullableString(json['secondaryPhone']),
       email: _readNullableString(json['email']),
       website: _readNullableString(json['website']),
       address: _readNullableString(json['address']),
@@ -255,16 +233,9 @@ class SocieteImmobiliere {
       logoUrl: _readNullableString(json['logoUrl']),
       description: _readNullableString(json['description']),
       status: _readStatus(json['status']),
-      createdAt: _readDateTime(
-        json['createdAt'],
-      ),
-      updatedAt: _readDateTime(
-        json['updatedAt'],
-      ),
-      order: _readInt(
-        json['order'],
-        fallback: 0,
-      ),
+      createdAt: _readDateTime(json['createdAt']),
+      updatedAt: _readDateTime(json['updatedAt']),
+      order: _readInt(json['order'], fallback: 0),
     );
   }
 
@@ -284,10 +255,7 @@ class SocieteImmobiliere {
     return _readString(value);
   }
 
-  static int _readInt(
-    dynamic value, {
-    int fallback = 0,
-  }) {
+  static int _readInt(dynamic value, {int fallback = 0}) {
     if (value is int) {
       return value;
     }
@@ -296,10 +264,7 @@ class SocieteImmobiliere {
       return value.toInt();
     }
 
-    return int.tryParse(
-          value?.toString() ?? '',
-        ) ??
-        fallback;
+    return int.tryParse(value?.toString() ?? '') ?? fallback;
   }
 
   static DateTime _readDateTime(dynamic value) {
@@ -307,16 +272,12 @@ class SocieteImmobiliere {
       return value;
     }
 
-    final parsed = DateTime.tryParse(
-      value?.toString() ?? '',
-    );
+    final parsed = DateTime.tryParse(value?.toString() ?? '');
 
     return parsed ?? DateTime.now();
   }
 
-  static SocieteImmobiliereStatus _readStatus(
-    dynamic value,
-  ) {
+  static SocieteImmobiliereStatus _readStatus(dynamic value) {
     if (value is SocieteImmobiliereStatus) {
       return value;
     }

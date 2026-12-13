@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 /// Type de bien immobilier.
@@ -173,73 +172,20 @@ class PropertyType {
 
   factory PropertyType.fromJson(Map<String, dynamic> json) {
     return PropertyType(
-      typeId: _readString(
-        json,
-        'typeId',
-      ),
-      code: _readString(
-        json,
-        'code',
-      ),
-      name: _readString(
-        json,
-        'name',
-      ),
-      rooms: _readInt(
-        json,
-        'rooms',
-        0,
-      ),
-      priceMin: _readDouble(
-        json,
-        'priceMin',
-        0.0,
-      ),
-      priceMax: _readDouble(
-        json,
-        'priceMax',
-        0.0,
-      ),
-      landArea: _readDouble(
-        json,
-        'landArea',
-        0.0,
-      ),
-      builtArea: _readDouble(
-        json,
-        'builtArea',
-        0.0,
-      ),
-      bedrooms: _readInt(
-        json,
-        'bedrooms',
-        0,
-      ),
-      livingRooms: _readInt(
-        json,
-        'livingRooms',
-        0,
-      ),
-      bathrooms: _readInt(
-        json,
-        'bathrooms',
-        0,
-      ),
-      externalKitchen: _readBool(
-        json,
-        'externalKitchen',
-        false,
-      ),
-      active: _readBool(
-        json,
-        'active',
-        true,
-      ),
-      order: _readInt(
-        json,
-        'order',
-        0,
-      ),
+      typeId: _readString(json, 'typeId'),
+      code: _readString(json, 'code'),
+      name: _readString(json, 'name'),
+      rooms: _readInt(json, 'rooms', 0),
+      priceMin: _readDouble(json, 'priceMin', 0.0),
+      priceMax: _readDouble(json, 'priceMax', 0.0),
+      landArea: _readDouble(json, 'landArea', 0.0),
+      builtArea: _readDouble(json, 'builtArea', 0.0),
+      bedrooms: _readInt(json, 'bedrooms', 0),
+      livingRooms: _readInt(json, 'livingRooms', 0),
+      bathrooms: _readInt(json, 'bathrooms', 0),
+      externalKitchen: _readBool(json, 'externalKitchen', false),
+      active: _readBool(json, 'active', true),
+      order: _readInt(json, 'order', 0),
     );
   }
 
@@ -247,10 +193,7 @@ class PropertyType {
   // JSON HELPERS
   // ===========================================================================
 
-  static String _readString(
-    Map<String, dynamic> json,
-    String key,
-  ) {
+  static String _readString(Map<String, dynamic> json, String key) {
     final dynamic value = json[key];
 
     if (value is String) {
@@ -260,11 +203,7 @@ class PropertyType {
     return '';
   }
 
-  static int _readInt(
-    Map<String, dynamic> json,
-    String key,
-    int fallback,
-  ) {
+  static int _readInt(Map<String, dynamic> json, String key, int fallback) {
     final dynamic value = json[key];
 
     if (value is int) {
@@ -308,11 +247,7 @@ class PropertyType {
     return fallback;
   }
 
-  static bool _readBool(
-    Map<String, dynamic> json,
-    String key,
-    bool fallback,
-  ) {
+  static bool _readBool(Map<String, dynamic> json, String key, bool fallback) {
     final dynamic value = json[key];
 
     if (value is bool) {

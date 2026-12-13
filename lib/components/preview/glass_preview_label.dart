@@ -14,12 +14,7 @@ class GlassPreviewLabel extends ConsumerWidget {
   final IconData? icon;
   final TextStyle? style;
 
-  const GlassPreviewLabel(
-    this.text, {
-    super.key,
-    this.icon,
-    this.style,
-  });
+  const GlassPreviewLabel(this.text, {super.key, this.icon, this.style});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +29,8 @@ class GlassPreviewLabel extends ConsumerWidget {
         ],
         Text(
           text,
-          style: style ??
+          style:
+              style ??
               TextStyle(
                 color: panel.textPrimaryColor,
                 fontSize: 13,

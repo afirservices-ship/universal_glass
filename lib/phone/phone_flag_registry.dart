@@ -17,27 +17,18 @@ import 'phone_flag.dart';
 
 abstract final class PhoneFlagRegistry {
   /// Retourne le drapeau correspondant au code ISO.
-  static PhoneFlag? findByIsoCode(
-    String isoCode,
-  ) {
-    final String normalized =
-        isoCode.trim().toUpperCase();
+  static PhoneFlag? findByIsoCode(String isoCode) {
+    final String normalized = isoCode.trim().toUpperCase();
 
     if (normalized.isEmpty) {
       return null;
     }
 
-    return PhoneFlag(
-      isoCode: normalized,
-    );
+    return PhoneFlag(isoCode: normalized);
   }
 
   /// Retourne directement le chemin de l'asset.
-  static String assetPath(
-    String isoCode,
-  ) {
-    return PhoneFlag(
-      isoCode: isoCode,
-    ).assetPath;
+  static String assetPath(String isoCode) {
+    return PhoneFlag(isoCode: isoCode).assetPath;
   }
 }

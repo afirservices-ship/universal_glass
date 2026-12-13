@@ -23,14 +23,10 @@ class GlassStyleSettingsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final GlassLayoutContext? layout = context.maybeGlassLayout;
 
-    final double horizontalPadding =
-        isMobile
-            ? 16.0
-            : 22.0;
+    final double horizontalPadding = isMobile ? 16.0 : 22.0;
 
     final double verticalSpacing =
-        layout?.spacing(20.0) ??
-        (isMobile ? 16.0 : 20.0);
+        layout?.spacing(20.0) ?? (isMobile ? 16.0 : 20.0);
 
     return GlassSurfaceContainer(
       style: GlassStyle.opaqueHeavy,
@@ -124,10 +120,7 @@ class GlassStyleSettingsPanel extends StatelessWidget {
           ),
         ),
 
-        if (!isMobile) ...[
-          const SizedBox(width: 10),
-          _buildStyleIndicator(),
-        ],
+        if (!isMobile) ...[const SizedBox(width: 10), _buildStyleIndicator()],
       ],
     );
   }
@@ -171,14 +164,9 @@ class GlassStyleSettingsPanel extends StatelessWidget {
 
   Widget _buildStyleIndicator() {
     return ConstrainedBox(
-      constraints: const BoxConstraints(
-        maxWidth: 125,
-      ),
+      constraints: const BoxConstraints(maxWidth: 125),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 9,
-          vertical: 6,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: accentColor.withValues(alpha: 0.06),
@@ -314,223 +302,208 @@ class GlassStyleSettingsPanel extends StatelessWidget {
     );
   }
 
-  // ==========================================================================
-  // SLIDERS
-  // ==========================================================================
+// ==========================================================================
+// SLIDERS
+// ==========================================================================
 
-  Widget _buildSliders(BuildContext context) {
-    return GlassResponsiveGrid(
-      mobileColumns: 1,
-      tabletColumns: 2,
-      desktopColumns: 4,
-      
-      spacing: isMobile ? 14 : 18,
-      runSpacing: isMobile ? 12 : 14,
-      expandItems: true,
-      children: [
-        // ----------------------------------------------------------------------
-        // BLUR
-        // ----------------------------------------------------------------------
+Widget _buildSliders(BuildContext context) {
+  return GlassResponsiveGrid(
+    mobileColumns: 1,
+    tabletColumns: 2,
+    desktopColumns: 4,
+    spacing: isMobile ? 14 : 18,
+    runSpacing: isMobile ? 12 : 14,
+    expandItems: true,
+    children: [
+      // ----------------------------------------------------------------------
+      // BLUR
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Blur',
-          value: theme.blur,
-          min: 0,
-          max: 100,
-          onChanged: notifier.setBlur,
-          textColor: textColor,
-          accentColor: accentColor,
-          enabled: theme.enableBlur,
-          suffix: 'px',
-          decimals: 0,
-        ),
+      GlassStyleSlider(
+        label: 'Blur',
+        value: theme.blur,
+        min: 0,
+        max: 100,
+        onChanged: notifier.setBlur,
+        textColor: textColor,
+        accentColor: accentColor,
+        enabled: theme.enableBlur,
+        decimals: 0,
+      ),
 
-        // ----------------------------------------------------------------------
-        // NOISE
-        // ----------------------------------------------------------------------
+      // ----------------------------------------------------------------------
+      // NOISE
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Noise',
-          value: theme.noise,
-          min: 0,
-          max: 1,
-          onChanged: notifier.setNoise,
-          textColor: textColor,
-          accentColor: accentColor,
-          enabled: theme.enableNoise,
-          suffix: '',
-          decimals: 2,
-        ),
+      GlassStyleSlider(
+        label: 'Noise',
+        value: theme.noise,
+        min: 0,
+        max: 1,
+        onChanged: notifier.setNoise,
+        textColor: textColor,
+        accentColor: accentColor,
+        enabled: theme.enableNoise,
+        decimals: 2,
+      ),
 
-        // ----------------------------------------------------------------------
-        // SURFACE OPACITY
-        // ----------------------------------------------------------------------
+      // ----------------------------------------------------------------------
+      // SURFACE OPACITY
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Surface Opacity',
-          value: theme.surfaceOpacity,
-          min: 0,
-          max: 1,
-          onChanged: notifier.setSurfaceOpacity,
-          textColor: textColor,
-          accentColor: accentColor,
-          suffix: '%',
-          decimals: 0,
-          displayMultiplier: 100,
-        ),
+      GlassStyleSlider(
+        label: 'Surface Opacity',
+        value: theme.surfaceOpacity,
+        min: 0,
+        max: 1,
+        onChanged: notifier.setSurfaceOpacity,
+        textColor: textColor,
+        accentColor: accentColor,
+        suffix: '%',
+        decimals: 0,
+        displayMultiplier: 100,
+      ),
 
-        // ----------------------------------------------------------------------
-        // BORDER RADIUS
-        // ----------------------------------------------------------------------
+      // ----------------------------------------------------------------------
+      // BORDER RADIUS
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Border Radius',
-          value: theme.borderRadius,
-          min: 0,
-          max: 160,
-          onChanged: notifier.setBorderRadius,
-          textColor: textColor,
-          accentColor: accentColor,
-          suffix: 'px',
-          decimals: 0,
-        ),
+      GlassStyleSlider(
+        label: 'Border Radius',
+        value: theme.borderRadius,
+        min: 0,
+        max: 160,
+        onChanged: notifier.setBorderRadius,
+        textColor: textColor,
+        accentColor: accentColor,
+        suffix: 'px',
+        decimals: 0,
+      ),
 
-        // ----------------------------------------------------------------------
-        // GLOW BLUR
-        // ----------------------------------------------------------------------
+      // ----------------------------------------------------------------------
+      // GLOW BLUR
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Glow Blur',
-          value: theme.glowBlur,
-          min: 0,
-          max: 100,
-          onChanged: notifier.setGlowBlur,
-          textColor: textColor,
-          accentColor: accentColor,
-          enabled: theme.enableGlow,
-          suffix: 'px',
-          decimals: 0,
-        ),
+      GlassStyleSlider(
+        label: 'Glow Blur',
+        value: theme.glowBlur,
+        min: 0,
+        max: 100,
+        onChanged: notifier.setGlowBlur,
+        textColor: textColor,
+        accentColor: accentColor,
+        enabled: theme.enableGlow,
+        suffix: 'px',
+        decimals: 0,
+      ),
 
-        // ----------------------------------------------------------------------
-        // GLOW OPACITY
-        // ----------------------------------------------------------------------
+      // ----------------------------------------------------------------------
+      // GLOW OPACITY
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Glow Opacity',
-          value: theme.glowOpacity,
-          min: 0,
-          max: 1,
-          onChanged: notifier.setGlowOpacity,
-          textColor: textColor,
-          accentColor: accentColor,
-          enabled: theme.enableGlow,
-          suffix: '%',
-          decimals: 0,
-          displayMultiplier: 100,
-        ),
+      GlassStyleSlider(
+        label: 'Glow Opacity',
+        value: theme.glowOpacity,
+        min: 0,
+        max: 1,
+        onChanged: notifier.setGlowOpacity,
+        textColor: textColor,
+        accentColor: accentColor,
+        enabled: theme.enableGlow,
+        suffix: '%',
+        decimals: 0,
+        displayMultiplier: 100,
+      ),
 
-        // ----------------------------------------------------------------------
-        // SHADOW BLUR
-        // ----------------------------------------------------------------------
+      // ----------------------------------------------------------------------
+      // SHADOW BLUR
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Shadow Blur',
-          value: theme.shadowBlur,
-          min: 0,
-          max: 100,
-          onChanged: notifier.setShadowBlur,
-          textColor: textColor,
-          accentColor: accentColor,
-          enabled: theme.enableShadow,
-          suffix: 'px',
-          decimals: 0,
-        ),
+      GlassStyleSlider(
+        label: 'Shadow Blur',
+        value: theme.shadowBlur,
+        min: 0,
+        max: 100,
+        onChanged: notifier.setShadowBlur,
+        textColor: textColor,
+        accentColor: accentColor,
+        enabled: theme.enableShadow,
+        suffix: 'px',
+        decimals: 0,
+      ),
 
-        // ----------------------------------------------------------------------
-        // SHADOW OPACITY
-        // ----------------------------------------------------------------------
+      // ----------------------------------------------------------------------
+      // SHADOW OPACITY
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Shadow Opacity',
-          value: theme.shadowOpacity,
-          min: 0,
-          max: 1,
-          onChanged: notifier.setShadowOpacity,
-          textColor: textColor,
-          accentColor: accentColor,
-          enabled: theme.enableShadow,
-          suffix: '%',
-          decimals: 0,
-          displayMultiplier: 100,
-        ),
+      GlassStyleSlider(
+        label: 'Shadow Opacity',
+        value: theme.shadowOpacity,
+        min: 0,
+        max: 1,
+        onChanged: notifier.setShadowOpacity,
+        textColor: textColor,
+        accentColor: accentColor,
+        enabled: theme.enableShadow,
+        suffix: '%',
+        decimals: 0,
+        displayMultiplier: 100,
+      ),
 
-        // ----------------------------------------------------------------------
-        // SHADOW OFFSET Y
-        // ----------------------------------------------------------------------
+      // ----------------------------------------------------------------------
+      // SHADOW OFFSET Y
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Shadow Offset Y',
-          value: theme.shadowOffsetY,
-          min: -100,
-          max: 100,
-          onChanged: notifier.setShadowOffsetY,
-          textColor: textColor,
-          accentColor: accentColor,
-          enabled: theme.enableShadow,
-          suffix: 'px',
-          decimals: 0,
-        ),
+      GlassStyleSlider(
+        label: 'Shadow Offset Y',
+        value: theme.shadowOffsetY,
+        min: -100,
+        max: 100,
+        onChanged: notifier.setShadowOffsetY,
+        textColor: textColor,
+        accentColor: accentColor,
+        enabled: theme.enableShadow,
+        suffix: 'px',
+        decimals: 0,
+      ),
 
-        // ----------------------------------------------------------------------
-        // BORDER WIDTH
-        // ----------------------------------------------------------------------
+      // ----------------------------------------------------------------------
+      // BORDER WIDTH
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Border Width',
-          value: theme.borderWidth,
-          min: 0,
-          max: 12,
-          onChanged: notifier.setBorderWidth,
-          textColor: textColor,
-          accentColor: accentColor,
-          enabled: theme.enableBorder,
-          suffix: 'px',
-          decimals: 1,
-        ),
+      GlassStyleSlider(
+        label: 'Border Width',
+        value: theme.borderWidth,
+        min: 0,
+        max: 12,
+        onChanged: notifier.setBorderWidth,
+        textColor: textColor,
+        accentColor: accentColor,
+        enabled: theme.enableBorder,
+        suffix: 'px',
+        decimals: 1,
+      ),
 
-        // ----------------------------------------------------------------------
-        // BORDER OPACITY
-        // ----------------------------------------------------------------------
+      // ----------------------------------------------------------------------
+      // BORDER OPACITY
+      // ----------------------------------------------------------------------
 
-        GlassStyleControls.slider(
-          context: context,
-          label: 'Border Opacity',
-          value: theme.borderOpacity,
-          min: 0,
-          max: 1,
-          onChanged: notifier.setBorderOpacity,
-          textColor: textColor,
-          accentColor: accentColor,
-          enabled: theme.enableBorder,
-          suffix: '%',
-          decimals: 0,
-          displayMultiplier: 100,
-        ),
-      ],
-    );
-  }
-
+      GlassStyleSlider(
+        label: 'Border Opacity',
+        value: theme.borderOpacity,
+        min: 0,
+        max: 1,
+        onChanged: notifier.setBorderOpacity,
+        textColor: textColor,
+        accentColor: accentColor,
+        enabled: theme.enableBorder,
+        suffix: '%',
+        decimals: 0,
+        displayMultiplier: 100,
+      ),
+    ],
+  );
+}
   // ==========================================================================
   // STYLE NAME
   // ==========================================================================

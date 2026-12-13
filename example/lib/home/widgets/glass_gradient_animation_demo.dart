@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:universal_glass/glass.dart';
 
 class GlassGradientAnimationDemo extends StatelessWidget {
-  const GlassGradientAnimationDemo({
-    super.key,
-  });
+  const GlassGradientAnimationDemo({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,8 +15,7 @@ class GlassGradientAnimationDemo extends StatelessWidget {
       hideNavigation: true,
       child: Builder(
         builder: (BuildContext context) {
-          final GlassLayoutContext glass =
-              GlassLayoutScope.of(context);
+          final GlassLayoutContext glass = GlassLayoutScope.of(context);
 
           return Center(
             child: SingleChildScrollView(
@@ -31,7 +28,6 @@ class GlassGradientAnimationDemo extends StatelessWidget {
                   // =========================================================
                   // 1. TRANSPARENT AQUA
                   // =========================================================
-
                   GlassSurfaceContainer(
                     style: GlassStyle.transparentAqua,
                     effects: glass.effects,
@@ -39,9 +35,7 @@ class GlassGradientAnimationDemo extends StatelessWidget {
                       horizontal: glass.spacing(24.0),
                       vertical: glass.spacing(16.0),
                     ),
-                    borderRadius: BorderRadius.circular(
-                      glass.radius(16.0),
-                    ),
+                    borderRadius: BorderRadius.circular(glass.radius(16.0)),
                     child: Text(
                       'Hover me - Aqua Frost',
                       style: TextStyle(
@@ -51,14 +45,11 @@ class GlassGradientAnimationDemo extends StatelessWidget {
                     ),
                   ),
 
-                  SizedBox(
-                    height: glass.spacing(20.0),
-                  ),
+                  SizedBox(height: glass.spacing(20.0)),
 
                   // =========================================================
                   // 2. TRANSPARENT RED
                   // =========================================================
-
                   GlassSurfaceContainer(
                     style: GlassStyle.transparentRed,
                     effects: glass.effects,
@@ -66,9 +57,7 @@ class GlassGradientAnimationDemo extends StatelessWidget {
                       horizontal: glass.spacing(24.0),
                       vertical: glass.spacing(16.0),
                     ),
-                    borderRadius: BorderRadius.circular(
-                      glass.radius(16.0),
-                    ),
+                    borderRadius: BorderRadius.circular(glass.radius(16.0)),
                     child: Text(
                       'Hover me - Red Glass',
                       style: TextStyle(
@@ -79,14 +68,11 @@ class GlassGradientAnimationDemo extends StatelessWidget {
                     ),
                   ),
 
-                  SizedBox(
-                    height: glass.spacing(20.0),
-                  ),
+                  SizedBox(height: glass.spacing(20.0)),
 
                   // =========================================================
                   // 3. TRANSPARENT GREEN
                   // =========================================================
-
                   GlassSurfaceContainer(
                     style: GlassStyle.transparentGreen,
                     effects: glass.effects,
@@ -94,9 +80,7 @@ class GlassGradientAnimationDemo extends StatelessWidget {
                       horizontal: glass.spacing(24.0),
                       vertical: glass.spacing(16.0),
                     ),
-                    borderRadius: BorderRadius.circular(
-                      glass.radius(16.0),
-                    ),
+                    borderRadius: BorderRadius.circular(glass.radius(16.0)),
                     child: Text(
                       'Hover me - Green Glass',
                       style: TextStyle(

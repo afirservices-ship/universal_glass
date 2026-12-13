@@ -22,9 +22,19 @@ class SectionHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: palette.textPrimary)),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: palette.textPrimary,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text(subtitle, style: TextStyle(fontSize: 11.5, color: palette.textSecondary)),
+              Text(
+                subtitle,
+                style: TextStyle(fontSize: 11.5, color: palette.textSecondary),
+              ),
             ],
           ),
         ),
@@ -36,7 +46,12 @@ class SectionHeader extends StatelessWidget {
 }
 
 class ResetButton extends StatelessWidget {
-  const ResetButton({super.key, required this.onPressed, required this.palette, required this.mode});
+  const ResetButton({
+    super.key,
+    required this.onPressed,
+    required this.palette,
+    required this.mode,
+  });
   final VoidCallback onPressed;
   final GlassColorPalette palette;
   final AppThemeMode mode;
@@ -59,7 +74,13 @@ class ResetButton extends StatelessWidget {
 }
 
 class ComponentTabBar extends StatelessWidget {
-  const ComponentTabBar({super.key, required this.controller, required this.tabs, required this.palette, required this.mode});
+  const ComponentTabBar({
+    super.key,
+    required this.controller,
+    required this.tabs,
+    required this.palette,
+    required this.mode,
+  });
   final TabController controller;
   // ignore: library_private_types_in_public_api
   final List<_ComponentTab> tabs;
@@ -81,13 +102,32 @@ class ComponentTabBar extends StatelessWidget {
           dividerHeight: 0,
           indicatorSize: TabBarIndicatorSize.tab,
           indicatorPadding: EdgeInsets.zero,
-          indicator: BoxDecoration(borderRadius: BorderRadius.circular(14), color: accent.withValues(alpha: 0.14)),
+          indicator: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: accent.withValues(alpha: 0.14),
+          ),
           labelColor: foreground,
           unselectedLabelColor: palette.textSecondary,
-          labelStyle: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
-          unselectedLabelStyle: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500),
+          labelStyle: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
+          ),
           tabs: tabs.map((_ComponentTab tab) {
-            return Tab(height: 42, child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[Icon(tab.icon, size: 16), const SizedBox(width: 7), Text(tab.label)]));
+            return Tab(
+              height: 42,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(tab.icon, size: 16),
+                  const SizedBox(width: 7),
+                  Text(tab.label),
+                ],
+              ),
+            );
           }).toList(),
         ),
       ),
@@ -96,7 +136,11 @@ class ComponentTabBar extends StatelessWidget {
 }
 
 class ComponentLayout extends StatelessWidget {
-  const ComponentLayout({super.key, required this.controls, required this.preview});
+  const ComponentLayout({
+    super.key,
+    required this.controls,
+    required this.preview,
+  });
   final List<Widget> controls;
   final Widget preview;
   @override
@@ -108,26 +152,47 @@ class ComponentLayout extends StatelessWidget {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Expanded(flex: 6, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: controls)),
+              Expanded(
+                flex: 6,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: controls,
+                ),
+              ),
               const SizedBox(width: 20),
-              Expanded(flex: 4, child: Align(alignment: Alignment.topCenter, child: preview)),
+              Expanded(
+                flex: 4,
+                child: Align(alignment: Alignment.topCenter, child: preview),
+              ),
             ],
           );
         }
-        return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[...controls, const SizedBox(height: 20), preview]);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[...controls, const SizedBox(height: 20), preview],
+        );
       },
     );
   }
 }
 
 class ControlSection extends StatelessWidget {
-  const ControlSection({super.key, required this.title, required this.icon, required this.child});
+  const ControlSection({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.child,
+  });
   final String title;
   final IconData icon;
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final GlassColorPalette palette = GlassColorPalette.fromMode(AppThemeMode.system);
+    final GlassColorPalette palette = GlassColorPalette.fromMode(
+      AppThemeMode.system,
+    );
     return GlassSurfaceContainer(
       style: GlassStyle.opaqueMat,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
@@ -136,7 +201,20 @@ class ControlSection extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(children: <Widget>[Icon(icon, size: 18, color: palette.textSecondary), const SizedBox(width: 9), Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: palette.textPrimary))]),
+          Row(
+            children: <Widget>[
+              Icon(icon, size: 18, color: palette.textSecondary),
+              const SizedBox(width: 9),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 14),
           child,
         ],
@@ -146,7 +224,15 @@ class ControlSection extends StatelessWidget {
 }
 
 class SwitchRow extends StatelessWidget {
-  const SwitchRow({super.key, required this.title, required this.value, required this.palette, required this.onChanged, this.enabled = true, this.subtitle});
+  const SwitchRow({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.palette,
+    required this.onChanged,
+    this.enabled = true,
+    this.subtitle,
+  });
   final String title;
   final bool value;
   final GlassColorPalette palette;
@@ -159,9 +245,36 @@ class SwitchRow extends StatelessWidget {
       opacity: enabled ? 1 : 0.42,
       child: Row(
         children: <Widget>[
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[Text(title, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: palette.textPrimary)), if (subtitle != null) ...<Widget>[const SizedBox(height: 2), Text(subtitle!, style: TextStyle(fontSize: 11, color: palette.textSecondary))]])),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                if (subtitle != null) ...<Widget>[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
           const SizedBox(width: 12),
-          IgnorePointer(ignoring: !enabled, child: GlassBreakerSwitch(value: value, onChanged: onChanged)),
+          IgnorePointer(
+            ignoring: !enabled,
+            child: GlassBreakerSwitch(value: value, onChanged: onChanged),
+          ),
         ],
       ),
     );
@@ -169,28 +282,75 @@ class SwitchRow extends StatelessWidget {
 }
 
 class SliderRow extends StatelessWidget {
-  const SliderRow({super.key, required this.label, required this.value, required this.min, required this.max, required this.divisions, required this.enabled, required this.valueLabel, required this.onChanged});
+  const SliderRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.step,
+    required this.enabled,
+    this.showValueInput = true,
+    this.valueFormatter,
+    this.valueParser,
+    required this.onChanged,
+  });
+
   final String label;
   final double value;
   final double min;
   final double max;
-  final int divisions;
+  final double? step;
   final bool enabled;
-  final String valueLabel;
+  final bool showValueInput;
+
+  /// Converts the internal numeric value into the text displayed
+  /// inside the value input.
+  final String Function(double value)? valueFormatter;
+
+  /// Converts the text entered by the user back into the internal
+  /// numeric value.
+  final double? Function(String text)? valueParser;
+
   final ValueChanged<double> onChanged;
+
   @override
   Widget build(BuildContext context) {
-    final GlassColorPalette palette = GlassColorPalette.fromMode(AppThemeMode.system);
-    final double safeValue = value.clamp(min, max).toDouble();
+    final GlassColorPalette palette = GlassColorPalette.fromMode(
+      AppThemeMode.system,
+    );
+
     return Opacity(
-      opacity: enabled ? 1 : 0.42,
+      opacity: enabled ? 1.0 : 0.42,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: 8.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Row(children: <Widget>[Expanded(child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: palette.textPrimary))), Text(valueLabel, style: TextStyle(fontSize: 11, fontFeatures: const <FontFeature>[FontFeature.tabularFigures()], color: palette.textSecondary))]),
-            SliderTheme(data: SliderTheme.of(context).copyWith(trackHeight: 2, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6), overlayShape: const RoundSliderOverlayShape(overlayRadius: 14)), child: Slider(value: safeValue, min: min, max: max, divisions: divisions, onChanged: enabled ? (double newValue) {onChanged(newValue.clamp(min, max).toDouble());} : null)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.0,
+                fontWeight: FontWeight.w500,
+                color: palette.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4.0),
+            IgnorePointer(
+              ignoring: !enabled,
+              child: AfirSlider(
+                value: value,
+                min: min,
+                max: max,
+                step: step,
+                showTicks: false,
+                showValueInput: showValueInput,
+                valueFormatter: valueFormatter,
+                valueParser: valueParser,
+                label: '',
+                onChanged: onChanged,
+              ),
+            ),
           ],
         ),
       ),
@@ -199,7 +359,12 @@ class SliderRow extends StatelessWidget {
 }
 
 class PreviewContainer extends StatelessWidget {
-  const PreviewContainer({super.key, required this.title, required this.child, required this.palette});
+  const PreviewContainer({
+    super.key,
+    required this.title,
+    required this.child,
+    required this.palette,
+  });
   final String title;
   final Widget child;
   final GlassColorPalette palette;
@@ -209,7 +374,29 @@ class PreviewContainer extends StatelessWidget {
       style: GlassStyle.transparentAqua,
       padding: const EdgeInsets.all(18),
       borderRadius: BorderRadius.circular(20),
-      child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 280), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[Text(title, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1, color: palette.textSecondary)), const SizedBox(height: 16), SizedBox(width: double.infinity, child: Center(child: child))])),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 280),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.1,
+                color: palette.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: Center(child: child),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -255,7 +442,6 @@ class _PreviewContainer extends StatelessWidget {
     );
   }
 }
-
 
 class _FormPreview extends StatelessWidget {
   const _FormPreview({
@@ -428,6 +614,57 @@ class _InputPreview extends StatelessWidget {
     );
   }
 }
+
+
+
+class _ButtonPreview extends StatelessWidget {
+  const _ButtonPreview({
+    required this.mode,
+    required this.settings,
+    required this.palette,
+  });
+
+  final AppThemeMode mode;
+  final AppearanceButtonSettings settings;
+  final GlassColorPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = palette.primaryForMode(mode);
+
+    return _PreviewContainer(
+      title: 'LIVE PREVIEW',
+      palette: palette,
+      child: Opacity(
+        opacity: settings.enabled ? 1.0 : 0.38,
+        child: GlassButton(
+          label: 'Continue',
+          leadingIcon: Icons.arrow_forward_rounded,
+          leadingIconColor: accent,
+          fontSize: settings.effectiveFontSize,
+          height: settings.effectiveHeight,
+          width: settings.effectiveWidth,
+          borderRadius: settings.effectiveBorderRadius,
+          leadingIconScale: settings.effectiveLeadingIconScale,
+          bubbleRatio: settings.effectiveBubbleRatio,
+          iconRatio: settings.effectiveIconRatio,
+          useIconBubble: settings.effectiveUseIconBubble,
+          useTintedIcon: settings.effectiveUseTintedIcon,
+          showGlow: settings.effectiveGlowOpacity > 0.0,
+          glowColor: accent,
+          enabled: settings.enabled,
+          effects: GlassEffects.aqua,
+          shape: GlassShapeType.squareRounded,
+          onTap: () {},
+        ),
+      ),
+    );
+  }
+}
+
+
+
+
 
 class _ModalDialogPreview extends StatelessWidget {
   const _ModalDialogPreview({

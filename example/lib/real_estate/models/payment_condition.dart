@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 /// ============================================================================
@@ -184,22 +183,12 @@ class PaymentCondition {
       paymentId: paymentId ?? this.paymentId,
       code: code ?? this.code,
       name: name ?? this.name,
-      description:
-          clearDescription
-              ? null
-              : (description ?? this.description),
-      downPayment:
-          clearDownPayment
-              ? null
-              : (downPayment ?? this.downPayment),
-      discount:
-          clearDiscount
-              ? null
-              : (discount ?? this.discount),
-      durationMonths:
-          clearDurationMonths
-              ? null
-              : (durationMonths ?? this.durationMonths),
+      description: clearDescription ? null : (description ?? this.description),
+      downPayment: clearDownPayment ? null : (downPayment ?? this.downPayment),
+      discount: clearDiscount ? null : (discount ?? this.discount),
+      durationMonths: clearDurationMonths
+          ? null
+          : (durationMonths ?? this.durationMonths),
       bankCredit: bankCredit ?? this.bankCredit,
       cashPayment: cashPayment ?? this.cashPayment,
       active: active ?? this.active,
@@ -227,44 +216,19 @@ class PaymentCondition {
     };
   }
 
-  factory PaymentCondition.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PaymentCondition.fromJson(Map<String, dynamic> json) {
     return PaymentCondition(
-      paymentId:
-          _readString(json['paymentId']) ?? '',
-      code:
-          _readString(json['code']) ?? '',
-      name:
-          _readString(json['name']) ?? '',
-      description:
-          _readNullableString(json['description']),
-      downPayment:
-          _readNullableDouble(json['downPayment']),
-      discount:
-          _readNullableDouble(json['discount']),
-      durationMonths:
-          _readNullableInt(json['durationMonths']),
-      bankCredit:
-          _readBool(
-            json['bankCredit'],
-            fallback: false,
-          ),
-      cashPayment:
-          _readBool(
-            json['cashPayment'],
-            fallback: false,
-          ),
-      active:
-          _readBool(
-            json['active'],
-            fallback: true,
-          ),
-      order:
-          _readInt(
-            json['order'],
-            fallback: 0,
-          ),
+      paymentId: _readString(json['paymentId']) ?? '',
+      code: _readString(json['code']) ?? '',
+      name: _readString(json['name']) ?? '',
+      description: _readNullableString(json['description']),
+      downPayment: _readNullableDouble(json['downPayment']),
+      discount: _readNullableDouble(json['discount']),
+      durationMonths: _readNullableInt(json['durationMonths']),
+      bankCredit: _readBool(json['bankCredit'], fallback: false),
+      cashPayment: _readBool(json['cashPayment'], fallback: false),
+      active: _readBool(json['active'], fallback: true),
+      order: _readInt(json['order'], fallback: 0),
     );
   }
 
@@ -399,10 +363,7 @@ class PaymentCondition {
       return value.toDouble();
     }
 
-    final text = value
-        .toString()
-        .trim()
-        .replaceAll(',', '.');
+    final text = value.toString().trim().replaceAll(',', '.');
 
     if (text.isEmpty) {
       return null;
@@ -424,22 +385,14 @@ class PaymentCondition {
       return value.toInt();
     }
 
-    return int.tryParse(
-      value.toString().trim(),
-    );
+    return int.tryParse(value.toString().trim());
   }
 
-  static int _readInt(
-    dynamic value, {
-    int fallback = 0,
-  }) {
+  static int _readInt(dynamic value, {int fallback = 0}) {
     return _readNullableInt(value) ?? fallback;
   }
 
-  static bool _readBool(
-    dynamic value, {
-    bool fallback = false,
-  }) {
+  static bool _readBool(dynamic value, {bool fallback = false}) {
     if (value is bool) {
       return value;
     }

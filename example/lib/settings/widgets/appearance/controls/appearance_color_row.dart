@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-class AppearanceColorRow
-    extends StatelessWidget {
+class AppearanceColorRow extends StatelessWidget {
   final String label;
   final Color color;
 
@@ -29,19 +28,16 @@ class AppearanceColorRow
   String get _hexColor {
     final int value = color.toARGB32();
 
-    final String hex =
-        value.toRadixString(16).padLeft(8, '0');
+    final String hex = value.toRadixString(16).padLeft(8, '0');
 
     return '#${hex.substring(2).toUpperCase()}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final Color textColor =
-        Theme.of(context).colorScheme.onSurface;
+    final Color textColor = Theme.of(context).colorScheme.onSurface;
 
-    final Color secondaryColor =
-        textColor.withValues(alpha: 0.60);
+    final Color secondaryColor = textColor.withValues(alpha: 0.60);
 
     return Opacity(
       opacity: enabled ? 1.0 : 0.45,
@@ -49,13 +45,9 @@ class AppearanceColorRow
         color: Colors.transparent,
         child: InkWell(
           onTap: enabled ? onTap : null,
-          borderRadius:
-              BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(14),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: 8,
-              horizontal: 4,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
             child: Row(
               children: [
                 _buildColorPreview(),
@@ -64,8 +56,7 @@ class AppearanceColorRow
 
                 Expanded(
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         label,
@@ -80,10 +71,7 @@ class AppearanceColorRow
                         const SizedBox(height: 2),
                         Text(
                           description!,
-                          style: TextStyle(
-                            color: secondaryColor,
-                            fontSize: 11,
-                          ),
+                          style: TextStyle(color: secondaryColor, fontSize: 11),
                         ),
                       ],
                     ],
@@ -123,16 +111,12 @@ class AppearanceColorRow
         color: color,
         shape: BoxShape.circle,
         border: Border.all(
-          color: Colors.white.withValues(
-            alpha: 0.35,
-          ),
+          color: Colors.white.withValues(alpha: 0.35),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(
-              alpha: 0.30,
-            ),
+            color: color.withValues(alpha: 0.30),
             blurRadius: 8,
             spreadRadius: 0,
           ),

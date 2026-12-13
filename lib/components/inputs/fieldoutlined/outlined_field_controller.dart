@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'package:universal_glass/enums/glass_enums.dart';
@@ -19,8 +18,7 @@ class OutlinedFieldController {
 
   String? helperText;
 
-  GlassFieldState fieldState =
-      GlassFieldState.normal;
+  GlassFieldState fieldState = GlassFieldState.normal;
 
   bool _wasFocused = false;
 
@@ -51,10 +49,7 @@ class OutlinedFieldController {
     //
     if (controller.text.isNotEmpty) {
       _touched = true;
-      _validateValue(
-        controller.text,
-        notify: false,
-      );
+      _validateValue(controller.text, notify: false);
     }
   }
 
@@ -84,20 +79,17 @@ class OutlinedFieldController {
       changed = true;
     }
 
-    if (autovalidateMode != null &&
-        this.autovalidateMode != autovalidateMode) {
+    if (autovalidateMode != null && this.autovalidateMode != autovalidateMode) {
       this.autovalidateMode = autovalidateMode;
       changed = true;
     }
 
-    if (successText != null &&
-        this.successText != successText) {
+    if (successText != null && this.successText != successText) {
       this.successText = successText;
       changed = true;
     }
 
-    if (obscureText != null &&
-        isObscured != obscureText) {
+    if (obscureText != null && isObscured != obscureText) {
       isObscured = obscureText;
       changed = true;
     }
@@ -112,8 +104,7 @@ class OutlinedFieldController {
   // ==========================================================================
 
   void _onFocusChange() {
-    final bool isFocused =
-        focusNode.hasFocus;
+    final bool isFocused = focusNode.hasFocus;
 
     // ------------------------------------------------------------------------
     // PERTE DE FOCUS
@@ -122,8 +113,7 @@ class OutlinedFieldController {
     if (_wasFocused && !isFocused) {
       _touched = true;
 
-      if (autovalidateMode ==
-          AutovalidateMode.onUnfocus) {
+      if (autovalidateMode == AutovalidateMode.onUnfocus) {
         validate(controller.text);
       }
     }
@@ -148,35 +138,24 @@ class OutlinedFieldController {
   void _validateOnTrack() {
     final bool shouldValidate =
         _touched ||
-        autovalidateMode ==
-            AutovalidateMode.always ||
-        autovalidateMode ==
-            AutovalidateMode.onUserInteraction ||
+        autovalidateMode == AutovalidateMode.always ||
+        autovalidateMode == AutovalidateMode.onUserInteraction ||
         hasError;
 
     if (!shouldValidate) {
       return;
     }
 
-    _validateValue(
-      controller.text,
-      notify: true,
-    );
+    _validateValue(controller.text, notify: true);
   }
 
   // ==========================================================================
   // VALIDATION INTERNE
   // ==========================================================================
 
-  void _validateValue(
-    String value, {
-    bool notify = true,
-  }) {
-    final String? newError =
-        validator?.call(value);
-
-    final bool hasValue =
-        value.trim().isNotEmpty;
+  bool _validateValue(String value, {bool notify = true}) {
+    final String? newError = validator?.call(value);
+    final bool hasValue = value.trim().isNotEmpty;
 
     GlassFieldState newState;
     String? newHelper;
@@ -185,37 +164,26 @@ class OutlinedFieldController {
     // ERROR
     // ------------------------------------------------------------------------
 
-    if (newError != null &&
-        newError.isNotEmpty) {
-      newState =
-          GlassFieldState.error;
+    if (newError != null && newError.isNotEmpty) {
+      newState = GlassFieldState.error;
       newHelper = newError;
     }
-
     // ------------------------------------------------------------------------
     // SUCCESS
     // ------------------------------------------------------------------------
-
     else if (hasValue) {
-      newState =
-          GlassFieldState.success;
-      newHelper =
-          successText ?? 'Valide';
+      newState = GlassFieldState.success;
+      newHelper = successText ?? 'Valide';
     }
-
     // ------------------------------------------------------------------------
     // NORMAL
     // ------------------------------------------------------------------------
-
     else {
-      newState =
-          GlassFieldState.normal;
+      newState = GlassFieldState.normal;
       newHelper = null;
     }
 
-    final bool changed =
-        fieldState != newState ||
-        helperText != newHelper;
+    final bool changed = fieldState != newState || helperText != newHelper;
 
     fieldState = newState;
     helperText = newHelper;
@@ -223,19 +191,18 @@ class OutlinedFieldController {
     if (changed && notify) {
       onUpdate();
     }
+
+    return newState != GlassFieldState.error;
   }
 
   // ==========================================================================
   // VALIDATION EXPLICITE
   // ==========================================================================
 
-  void validate(String value) {
+  bool validate(String value) {
     _touched = true;
 
-    _validateValue(
-      value,
-      notify: true,
-    );
+    return _validateValue(value, notify: true);
   }
 
   // ==========================================================================
@@ -244,19 +211,17 @@ class OutlinedFieldController {
 
   void handleChanged(String value) {
     // ------------------------------------------------------------------------
-    // IMPORTANT
+    // AUTOVALIDATION SUR INTERACTION UTILISATEUR
     // ------------------------------------------------------------------------
     //
-    // Le TextEditingController possède déjà un listener.
+    // Le listener du TextEditingController peut être appelé avant cette
+    // méthode. La validation doit donc être déclenchée explicitement ici
+    // pour garantir que la première modification est bien prise en compte.
     //
-    // On ne relance donc pas ici une seconde validation.
-    //
-    // On marque simplement le champ comme touché lorsque le mode exige
-    // une interaction utilisateur.
-    //
-    if (autovalidateMode ==
-        AutovalidateMode.onUserInteraction) {
+
+    if (autovalidateMode == AutovalidateMode.onUserInteraction) {
       _touched = true;
+      _validateValue(value, notify: true);
     }
   }
 
@@ -264,10 +229,10 @@ class OutlinedFieldController {
   // SUBMIT
   // ==========================================================================
 
-  void handleSubmitted(String value) {
+  bool handleSubmitted(String value) {
     _touched = true;
 
-    validate(value);
+    return validate(value);
   }
 
   // ==========================================================================
@@ -280,36 +245,40 @@ class OutlinedFieldController {
   }
 
   // ==========================================================================
-  // RESET
-  // ==========================================================================
+// RESET VALIDATION
+// ==========================================================================
 
-  void reset() {
-    _touched = false;
-    _wasFocused = focusNode.hasFocus;
+/// Réinitialise uniquement l'état de validation du champ.
+///
+/// Cette méthode :
+///
+/// - supprime l'état d'erreur ;
+/// - supprime l'état de succès ;
+/// - supprime le message d'aide lié à la validation ;
+/// - remet le champ à l'état normal ;
+/// - réinitialise l'état d'interaction [isTouched] ;
+/// - ne modifie pas la valeur du [TextEditingController] ;
+/// - ne déclenche pas le validator.
+void resetValidation() {
+  _touched = false;
+  _wasFocused = focusNode.hasFocus;
 
-    fieldState =
-        GlassFieldState.normal;
+  fieldState = GlassFieldState.normal;
+  helperText = null;
 
-    helperText = null;
-
-    onUpdate();
-  }
+  onUpdate();
+}
 
   // ==========================================================================
   // REVALIDATION APRES MODIFICATION DE CONFIGURATION
   // ==========================================================================
 
   void _revalidateIfNecessary() {
-    if (!_touched &&
-        autovalidateMode !=
-            AutovalidateMode.always) {
+    if (!_touched && autovalidateMode != AutovalidateMode.always) {
       return;
     }
 
-    _validateValue(
-      controller.text,
-      notify: true,
-    );
+    _validateValue(controller.text, notify: true);
   }
 
   // ==========================================================================
@@ -317,25 +286,19 @@ class OutlinedFieldController {
   // ==========================================================================
 
   bool get hasError {
-    return fieldState ==
-        GlassFieldState.error;
+    return fieldState == GlassFieldState.error;
   }
 
   bool get hasSuccess {
-    return fieldState ==
-        GlassFieldState.success;
+    return fieldState == GlassFieldState.success;
   }
 
   String? get errorText {
-    return hasError
-        ? helperText
-        : null;
+    return hasError ? helperText : null;
   }
 
   String? get successTextValue {
-    return hasSuccess
-        ? helperText
-        : null;
+    return hasSuccess ? helperText : null;
   }
 
   bool get isFocused {
@@ -354,5 +317,10 @@ class OutlinedFieldController {
 
   bool get isTouched {
     return _touched;
+  }
+
+  /// Indique si la valeur actuelle est valide.
+  bool get isValid {
+    return _validateValue(controller.text, notify: false);
   }
 }

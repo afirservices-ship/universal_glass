@@ -23,14 +23,12 @@ class GlassPainter extends CustomPainter {
     final Rect rect = Offset.zero & size;
 
     // ==========================================================
-    // FORME
+    // FORME - FIX BORDURE: respecte customRadius même en pill
+    // comme GlassInputStyle le fait pour les inputs
     // ==========================================================
     late Path shapePath;
 
     switch (shapeType) {
-      // ========================================================
-      // CERCLE
-      // ========================================================
       case GlassShapeType.circle:
         final double diameter = math.min(size.width, size.height);
         final double left = (size.width - diameter) / 2;
@@ -38,45 +36,40 @@ class GlassPainter extends CustomPainter {
         shapePath = Path()..addOval(Rect.fromLTWH(left, top, diameter, diameter));
         break;
 
-      // ========================================================
-      // RECTANGLE ARRONDI
-      // ========================================================
       case GlassShapeType.squareRounded:
         final double maxRadius = math.min(size.width, size.height) / 2;
         final double safeRadius = customRadius.clamp(0.0, maxRadius);
         shapePath = Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(safeRadius)));
         break;
 
-      // ========================================================
-      // CAPSULE VERTICALE
-      // ========================================================
       case GlassShapeType.capsuleVertical:
-        final double radius = size.width / 2; // basé sur largeur
+        final double radius = customRadius > 0 ? customRadius : size.width / 2;
         shapePath = Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
         break;
 
-      // ========================================================
-      // PILL HORIZONTALE / STADIUM / PILL
-      // ========================================================
       case GlassShapeType.pillHorizontal:
       case GlassShapeType.pill:
       case GlassShapeType.stadium:
-        final double radius = size.height / 2; // basé sur hauteur
+        // FIX: avant tu forçais height/2, maintenant tu respectes le slider borderRadius
+        // comme pour GlassInputStyle.borderRadius
+        final double radius = customRadius > 0 ? customRadius : size.height / 2;
         shapePath = Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
         break;
     }
 
     // ==========================================================
-    // 1. OMBRE EXTÉRIEURE
+    // 1. OMBRE - utilise effects comme GlassInputStyle
     // ==========================================================
-    final Paint shadowPaint = Paint()
-      ..color = Colors.black.withValues(alpha: 0.35)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+    if (effects.enableShadow) {
+      final Paint shadowPaint = Paint()
+        ..color = Colors.black.withValues(alpha: effects.shadowOpacity)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, effects.shadowBlur);
 
-    canvas.drawPath(shapePath.shift(const Offset(0, 8)), shadowPaint);
+      canvas.drawPath(shapePath.shift(Offset(0, effects.shadowOffsetY)), shadowPaint);
+    }
 
     // ==========================================================
-    // 2. FOND GLASS
+    // 2. FOND GLASS - bgGradient vient déjà de effectiveBackgroundOpacity
     // ==========================================================
     final Paint bgPaint = Paint()
       ..shader = LinearGradient(
@@ -102,8 +95,8 @@ class GlassPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.white.withValues(alpha: 0.10),
-            Colors.white.withValues(alpha: 0.035),
+            Colors.white.withValues(alpha: 0.10 * effects.surfaceOpacity),
+            Colors.white.withValues(alpha: 0.035 * effects.surfaceOpacity),
             Colors.transparent,
           ],
           stops: const [0.0, 0.25, 0.60],
@@ -114,26 +107,28 @@ class GlassPainter extends CustomPainter {
     }
 
     // ==========================================================
-    // 4. CONTOUR CRISTALLIN
+    // 4. CONTOUR - utilise borderOpacity et borderWidth comme GlassInputStyle
     // ==========================================================
-    final List<Color> borderColors = effects.borderGradient.isEmpty
-        ? [
-            Colors.white.withValues(alpha: 0.85),
-            Colors.white.withValues(alpha: 0.20),
-            Colors.white.withValues(alpha: 0.40),
-          ]
-        : effects.borderGradient;
+    if (effects.enableBorder) {
+      final List<Color> borderColors = effects.borderGradient.isEmpty
+          ? [
+              Colors.white.withValues(alpha: effects.borderOpacity),
+              Colors.white.withValues(alpha: effects.borderOpacity * 0.3),
+              Colors.white.withValues(alpha: effects.borderOpacity * 0.6),
+            ]
+          : effects.borderGradient.map((c) => c.withValues(alpha: effects.borderOpacity)).toList();
 
-    final Paint borderPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: borderColors,
-      ).createShader(rect)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
+      final Paint borderPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: borderColors,
+        ).createShader(rect)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = effects.borderWidth;
 
-    canvas.drawPath(shapePath, borderPaint);
+      canvas.drawPath(shapePath, borderPaint);
+    }
   }
 
   @override

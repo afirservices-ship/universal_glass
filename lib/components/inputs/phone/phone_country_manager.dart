@@ -24,16 +24,21 @@ class PhoneCountryManager {
         jsonContent = await localFile.readAsString();
       } else {
         try {
-          jsonContent = await rootBundle.loadString('packages/universal_glass/assets/phone_countries.json');
+          jsonContent = await rootBundle.loadString(
+            'packages/universal_glass/assets/phone_countries.json',
+          );
         } catch (_) {
-          jsonContent = await rootBundle.loadString('assets/phone_countries.json');
+          jsonContent = await rootBundle.loadString(
+            'assets/phone_countries.json',
+          );
         }
         await localFile.writeAsString(jsonContent);
       }
 
       final List<dynamic> decodedJson = jsonDecode(jsonContent);
-      _countries = decodedJson.map((json) => PhoneCountry.fromJson(json)).toList();
-
+      _countries = decodedJson
+          .map((json) => PhoneCountry.fromJson(json))
+          .toList();
     } catch (e) {
       debugPrint("Erreur init pays: $e");
       _countries = [];
@@ -56,7 +61,9 @@ class PhoneCountryManager {
     if (countryIndex == -1) return;
 
     final country = _countries[countryIndex];
-    final opIndex = country.operatorsDetailed.indexWhere((op) => op.id == operatorId);
+    final opIndex = country.operatorsDetailed.indexWhere(
+      (op) => op.id == operatorId,
+    );
     if (opIndex == -1) return;
 
     final operator = country.operatorsDetailed[opIndex];
@@ -90,19 +97,25 @@ class PhoneCountryManager {
     if (countryIndex == -1) return;
 
     final country = _countries[countryIndex];
-    final opIndex = country.operatorsDetailed.indexWhere((op) => op.id == operatorId);
+    final opIndex = country.operatorsDetailed.indexWhere(
+      (op) => op.id == operatorId,
+    );
     if (opIndex == -1) return;
 
     final operator = country.operatorsDetailed[opIndex];
     if (!operator.prefixes.contains(prefixToRemove)) return;
 
-    final updatedPrefixes = operator.prefixes.where((p) => p!= prefixToRemove).toList();
+    final updatedPrefixes = operator.prefixes
+        .where((p) => p != prefixToRemove)
+        .toList();
     final updatedOperator = operator.copyWith(prefixes: updatedPrefixes);
 
     final updatedOperators = [...country.operatorsDetailed];
     updatedOperators[opIndex] = updatedOperator;
 
-    _countries[countryIndex] = country.copyWith(operatorsDetailed: updatedOperators);
+    _countries[countryIndex] = country.copyWith(
+      operatorsDetailed: updatedOperators,
+    );
     await _save();
   }
 

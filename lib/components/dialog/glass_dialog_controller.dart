@@ -7,9 +7,7 @@ import 'package:flutter/material.dart';
 /// Controller interne de [GlassDialog].
 ///
 class GlassDialogController {
-  GlassDialogController({
-    VoidCallback? onClose,
-  }) : _onClose = onClose;
+  GlassDialogController({VoidCallback? onClose}) : _onClose = onClose;
 
   final VoidCallback? _onClose;
 

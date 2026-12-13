@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 
@@ -41,8 +40,7 @@ import 'package:flutter/foundation.dart';
 Future<String?> importJsonFromPlatform() async {
   try {
     final html.FileUploadInputElement uploadInput =
-        html.FileUploadInputElement()
-          ..accept = '.json,application/json';
+        html.FileUploadInputElement()..accept = '.json,application/json';
 
     uploadInput.click();
 
@@ -58,8 +56,7 @@ Future<String?> importJsonFromPlatform() async {
 
     final html.FileReader reader = html.FileReader();
 
-    final Completer<String?> completer =
-        Completer<String?>();
+    final Completer<String?> completer = Completer<String?>();
 
     reader.onLoad.listen((_) {
       try {
@@ -92,9 +89,7 @@ Future<String?> importJsonFromPlatform() async {
 
     return await completer.future;
   } catch (e, s) {
-    debugPrint(
-      '❌ Erreur import Appearance Web: $e',
-    );
+    debugPrint('❌ Erreur import Appearance Web: $e');
     debugPrint('$s');
 
     return null;
@@ -123,21 +118,15 @@ Future<String?> saveJsonToLocalFile({
   return null;
 }
 
-Future<String?> readLocalJsonFile({
-  required String fileName,
-}) async {
+Future<String?> readLocalJsonFile({required String fileName}) async {
   return null;
 }
 
-Future<DateTime?> localJsonLastModified({
-  required String fileName,
-}) async {
+Future<DateTime?> localJsonLastModified({required String fileName}) async {
   return null;
 }
 
-Future<void> deleteLocalJsonFile({
-  required String fileName,
-}) async {
+Future<void> deleteLocalJsonFile({required String fileName}) async {
   // Rien à supprimer sur Web.
 }
 
@@ -160,46 +149,37 @@ Future<String?> exportJsonToPlatform({
     // Sécurisation du nom de fichier
     // ------------------------------------------------------------------------
 
-    final String normalizedFileName =
-        fileName.toLowerCase().endsWith('.json')
-            ? fileName
-            : '$fileName.json';
+    final String normalizedFileName = fileName.toLowerCase().endsWith('.json')
+        ? fileName
+        : '$fileName.json';
 
     // ------------------------------------------------------------------------
     // JSON → bytes
     // ------------------------------------------------------------------------
 
-    final List<int> bytes = utf8.encode(
-      jsonString,
-    );
+    final List<int> bytes = utf8.encode(jsonString);
 
     // ------------------------------------------------------------------------
     // Création du Blob
     // ------------------------------------------------------------------------
 
-    final html.Blob blob = html.Blob(
-      <dynamic>[bytes],
-      'application/json;charset=utf-8',
-    );
+    final html.Blob blob = html.Blob(<dynamic>[
+      bytes,
+    ], 'application/json;charset=utf-8');
 
     // ------------------------------------------------------------------------
     // URL temporaire
     // ------------------------------------------------------------------------
 
-    final String url =
-        html.Url.createObjectUrlFromBlob(blob);
+    final String url = html.Url.createObjectUrlFromBlob(blob);
 
     // ------------------------------------------------------------------------
     // Élément <a download>
     // ------------------------------------------------------------------------
 
-    final html.AnchorElement anchor =
-        html.AnchorElement(href: url)
-          ..setAttribute(
-            'download',
-            normalizedFileName,
-          )
-          ..style.display = 'none';
+    final html.AnchorElement anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', normalizedFileName)
+      ..style.display = 'none';
 
     // ------------------------------------------------------------------------
     // Ajout temporaire au DOM
@@ -223,9 +203,7 @@ Future<String?> exportJsonToPlatform({
 
     return normalizedFileName;
   } catch (e, s) {
-    debugPrint(
-      '❌ Erreur export Appearance Web: $e',
-    );
+    debugPrint('❌ Erreur export Appearance Web: $e');
     debugPrint('$s');
 
     return null;

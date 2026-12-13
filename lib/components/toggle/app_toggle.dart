@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:universal_glass/enums/glass_enums.dart';
 
 import 'physical_toggles.dart';
-import 'toggle_types.dart';
 
 class AppToggle extends StatelessWidget {
   final PhysicalToggleType type;

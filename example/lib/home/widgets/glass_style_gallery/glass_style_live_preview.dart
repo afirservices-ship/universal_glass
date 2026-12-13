@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:universal_glass/glass.dart';
 
@@ -67,7 +66,6 @@ class GlassStyleLivePreview extends StatelessWidget {
               // =================================================================
               // ACCENT GLOW
               // =================================================================
-
               Positioned(
                 right: isMobile ? -35 : -20,
                 top: isMobile ? -40 : -55,
@@ -78,9 +76,7 @@ class GlassStyleLivePreview extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: accent.withValues(
-                          alpha: 0.10,
-                        ),
+                        color: accent.withValues(alpha: 0.10),
                         blurRadius: 55,
                         spreadRadius: 8,
                       ),
@@ -92,7 +88,6 @@ class GlassStyleLivePreview extends StatelessWidget {
               // =================================================================
               // ACCENT LINE
               // =================================================================
-
               Positioned(
                 left: 0,
                 top: 0,
@@ -115,7 +110,6 @@ class GlassStyleLivePreview extends StatelessWidget {
               // =================================================================
               // CONTENT
               // =================================================================
-
               Positioned.fill(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
@@ -134,14 +128,11 @@ class GlassStyleLivePreview extends StatelessWidget {
                         ),
                       ),
 
-                      SizedBox(
-                        width: isMobile ? 12 : 18,
-                      ),
+                      SizedBox(width: isMobile ? 12 : 18),
 
                       // =========================================================
                       // LARGE ICON
                       // =========================================================
-
                       _PreviewIcon(
                         icon: icon,
                         accent: accent,
@@ -188,7 +179,6 @@ class _PreviewContent extends StatelessWidget {
         // =========================================================================
         // PREVIEW LABEL
         // =========================================================================
-
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -200,9 +190,7 @@ class _PreviewContent extends StatelessWidget {
                 color: accent,
                 boxShadow: [
                   BoxShadow(
-                    color: accent.withValues(
-                      alpha: 0.55,
-                    ),
+                    color: accent.withValues(alpha: 0.55),
                     blurRadius: 7,
                   ),
                 ],
@@ -230,7 +218,6 @@ class _PreviewContent extends StatelessWidget {
         // =========================================================================
         // TITLE
         // =========================================================================
-
         Text(
           title,
           maxLines: 1,
@@ -248,7 +235,6 @@ class _PreviewContent extends StatelessWidget {
         // =========================================================================
         // DESCRIPTION
         // =========================================================================
-
         Text(
           description,
           maxLines: 2,
@@ -265,11 +251,7 @@ class _PreviewContent extends StatelessWidget {
         // =========================================================================
         // STYLE STATUS
         // =========================================================================
-
-        _StyleStatus(
-          theme: theme,
-          accent: accent,
-        ),
+        _StyleStatus(theme: theme, accent: accent),
       ],
     );
   }
@@ -283,10 +265,7 @@ class _StyleStatus extends StatelessWidget {
   final GlassThemeState theme;
   final Color accent;
 
-  const _StyleStatus({
-    required this.theme,
-    required this.accent,
-  });
+  const _StyleStatus({required this.theme, required this.accent});
 
   @override
   Widget build(BuildContext context) {
@@ -333,19 +312,12 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: accent.withValues(
-          alpha: active ? 0.09 : 0.045,
-        ),
+        color: accent.withValues(alpha: active ? 0.09 : 0.045),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: accent.withValues(
-            alpha: active ? 0.22 : 0.10,
-          ),
+          color: accent.withValues(alpha: active ? 0.22 : 0.10),
           width: 0.7,
         ),
       ),
@@ -355,17 +327,13 @@ class _StatusChip extends StatelessWidget {
           Icon(
             icon,
             size: 11,
-            color: accent.withValues(
-              alpha: active ? 0.85 : 0.45,
-            ),
+            color: accent.withValues(alpha: active ? 0.85 : 0.45),
           ),
           const SizedBox(width: 5),
           Text(
             label,
             style: TextStyle(
-              color: accent.withValues(
-                alpha: active ? 0.78 : 0.45,
-              ),
+              color: accent.withValues(alpha: active ? 0.78 : 0.45),
               fontSize: 8,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
@@ -403,10 +371,7 @@ class _PreviewIcon extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: accent.withValues(alpha: 0.055),
-          border: Border.all(
-            color: accent.withValues(alpha: 0.16),
-            width: 0.8,
-          ),
+          border: Border.all(color: accent.withValues(alpha: 0.16), width: 0.8),
           boxShadow: [
             BoxShadow(
               color: accent.withValues(alpha: 0.08),
@@ -416,11 +381,7 @@ class _PreviewIcon extends StatelessWidget {
           ],
         ),
         child: Center(
-          child: Icon(
-            icon,
-            size: size,
-            color: accent.withValues(alpha: 0.42),
-          ),
+          child: Icon(icon, size: size, color: accent.withValues(alpha: 0.42)),
         ),
       ),
     );

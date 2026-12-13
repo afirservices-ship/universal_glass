@@ -4,6 +4,39 @@ import 'package:universal_glass/components/glass_action_icon.dart';
 import 'package:universal_glass/core/layout/glass_layout_context.dart';
 import 'package:universal_glass/core/layout/glass_layout_scope.dart';
 
+/// ============================================================================
+/// GLASS INPUT UTILS
+/// ============================================================================
+///
+/// Utilitaires communs aux composants d'entrée Glass.
+///
+/// Principe de dimensionnement :
+///
+///   PARENT / INPUT
+///        │
+///        ├── bubbleRatio
+///        │       ↓
+///        │    BUBBLE
+///        │       │
+///        │       └── iconRatio
+///        │               ↓
+///        │             ICON
+///
+/// Exemple avec les valeurs par défaut :
+///
+///   fieldHeight = 58
+///   bubbleRatio = 0.60
+///   iconRatio   = 0.66
+///
+///   bubble = 58 × 0.60 = 34.8
+///   icon   = 34.8 × 0.66 = 22.968
+///
+/// L'objectif est que les éléments restent proportionnels au parent
+/// au lieu d'utiliser des tailles fixes.
+///
+/// Aucune logique Aqua/Classic n'est définie ici.
+/// Elle est uniquement résolue à partir de GlassLayoutContext.
+///
 class GlassInputUtils {
   GlassInputUtils._();
 
@@ -11,33 +44,85 @@ class GlassInputUtils {
   // DIMENSIONS
   // ---------------------------------------------------------------------------
 
+  /// Ratio par défaut de la bubble par rapport à la hauteur du parent.
+  static const double defaultBubbleRatio = 0.60;
+
+  /// Ratio par défaut de l'icône par rapport à la bubble.
+  static const double defaultIconRatio = 0.66;
+
+  /// Calcule la taille de la bubble à partir de la hauteur réelle du parent.
+  ///
+  /// Formule :
+  ///
+  ///   bubble = parent × ratio
+  ///
+  /// Aucun min/max n'est appliqué afin de conserver le ratio demandé.
   static double bubbleSize({
     required double fieldHeight,
-    double ratio = 0.6,
-    double min = 28.0,
-    double max = 54.0,
+    double ratio = defaultBubbleRatio,
   }) {
-    return (fieldHeight * ratio).clamp(min, max);
+    final double safeFieldHeight = fieldHeight.isFinite && fieldHeight > 0.0
+        ? fieldHeight
+        : 0.0;
+
+    final double safeRatio = ratio.isFinite && ratio > 0.0
+        ? ratio
+        : defaultBubbleRatio;
+
+    return safeFieldHeight * safeRatio;
   }
 
+  /// Calcule la taille de l'icône à partir de la taille de la bubble.
+  ///
+  /// Formule :
+  ///
+  ///   icon = bubble × ratio
+  ///
+  /// L'icône reste donc toujours inférieure à la bubble lorsque le ratio
+  /// est inférieur à 1.0.
   static double iconSize({
     required double bubbleSize,
-    double ratio = 0.66,
-    double min = 16.0,
-    double max = 32.0,
+    double ratio = defaultIconRatio,
   }) {
-    return (bubbleSize * ratio).clamp(min, max);
+    final double safeBubbleSize = bubbleSize.isFinite && bubbleSize > 0.0
+        ? bubbleSize
+        : 0.0;
+
+    final double safeRatio = ratio.isFinite && ratio > 0.0
+        ? ratio
+        : defaultIconRatio;
+
+    return safeBubbleSize * safeRatio;
   }
 
+  /// Calcule l'espace vertical restant autour d'un contenu textuel.
+  ///
+  /// Cette méthode conserve une protection minimale afin d'éviter une valeur
+  /// négative de padding.
   static double verticalPadding(
     double fieldHeight, {
     double textHeight = 24.0,
   }) {
-    return ((fieldHeight - textHeight) / 2).clamp(2.0, 12.0);
+    final double safeFieldHeight = fieldHeight.isFinite && fieldHeight > 0.0
+        ? fieldHeight
+        : 0.0;
+
+    final double safeTextHeight = textHeight.isFinite && textHeight > 0.0
+        ? textHeight
+        : 0.0;
+
+    final double padding = (safeFieldHeight - safeTextHeight) / 2.0;
+
+    return padding > 0.0 ? padding : 0.0;
   }
 
+  /// Hauteur du séparateur proportionnelle à la bubble.
   static double separatorHeight(double bubbleSize) {
-    return bubbleSize * 0.6;
+    final double safeBubbleSize = bubbleSize.isFinite && bubbleSize > 0.0
+        ? bubbleSize
+        : 0.0;
+
+    return safeBubbleSize * 0.60;
   }
 
   // ---------------------------------------------------------------------------
@@ -69,20 +154,16 @@ class GlassInputUtils {
 
     final bool useAqua = glass.theme.useAquaStyle;
 
-    final Color focusColor =
-        useAqua ? Colors.cyanAccent : Colors.orangeAccent;
+    final Color focusColor = useAqua ? Colors.cyanAccent : Colors.orangeAccent;
 
     final Color separatorColor;
 
     if (!enabled) {
-      separatorColor =
-          glass.palette.border.withValues(alpha: 0.20);
+      separatorColor = glass.palette.border.withValues(alpha: 0.20);
     } else if (isActive) {
-      separatorColor =
-          focusColor.withValues(alpha: 0.40);
+      separatorColor = focusColor.withValues(alpha: 0.40);
     } else {
-      separatorColor =
-          glass.palette.border.withValues(alpha: 0.30);
+      separatorColor = glass.palette.border.withValues(alpha: 0.30);
     }
 
     return AnimatedContainer(
@@ -104,9 +185,16 @@ class GlassInputUtils {
     required bool isActive,
     required bool enabled,
     required VoidCallback? onTap,
+
+    /// Hauteur du parent/input.
     double fieldHeight = 58.0,
-    double bubbleRatio = 0.6,
-    double iconRatio = 0.66,
+
+    /// Pourcentage de la hauteur du parent utilisé par la bubble.
+    double bubbleRatio = defaultBubbleRatio,
+
+    /// Pourcentage de la bubble utilisé par l'icône.
+    double iconRatio = defaultIconRatio,
+
     Color? color,
     Color? glowColor,
     bool showGlow = true,
@@ -122,18 +210,27 @@ class GlassInputUtils {
 
     final bool useAqua = glass.theme.useAquaStyle;
 
-    final Color focusColor =
-        useAqua ? Colors.cyanAccent : Colors.orangeAccent;
+    final Color focusColor = useAqua ? Colors.cyanAccent : Colors.orangeAccent;
+
+    // -------------------------------------------------------------------------
+    // DIMENSIONS DYNAMIQUES
+    // -------------------------------------------------------------------------
+    //
+    // Parent
+    //   ↓ bubbleRatio
+    // Bubble
+    //   ↓ iconRatio
+    // Icon
+    //
+    // Aucune taille absolue n'est imposée ici.
+    //
 
     final double bubble = bubbleSize(
       fieldHeight: fieldHeight,
       ratio: bubbleRatio,
     );
 
-    final double iconS = iconSize(
-      bubbleSize: bubble,
-      ratio: iconRatio,
-    );
+    final double iconS = iconSize(bubbleSize: bubble, ratio: iconRatio);
 
     // -------------------------------------------------------------------------
     // ETATS
@@ -141,16 +238,14 @@ class GlassInputUtils {
     // Priorité :
     //   ERROR > FOCUS > SUCCESS > NORMAL
     //
-    // SUCCESS ne doit jamais devenir un état actif.
+    // SUCCESS ne devient jamais un état actif.
     // -------------------------------------------------------------------------
 
     final bool isInErrorState = hasError;
 
-    final bool isInFocusState =
-        isActive && !hasError && !hasSuccess;
+    final bool isInFocusState = isActive && !hasError && !hasSuccess;
 
-    final bool isInSuccessState =
-        hasSuccess && !hasError && !isActive;
+    final bool isInSuccessState = hasSuccess && !hasError && !isActive;
 
     // -------------------------------------------------------------------------
     // GLOW
@@ -162,8 +257,7 @@ class GlassInputUtils {
     // Le succès n'a volontairement aucun glow.
     // -------------------------------------------------------------------------
 
-    final bool shouldGlow =
-        showGlow && (isInFocusState || isInErrorState);
+    final bool shouldGlow = showGlow && (isInFocusState || isInErrorState);
 
     final Color effectiveGlowColor;
 
@@ -186,13 +280,11 @@ class GlassInputUtils {
     } else if (isInSuccessState) {
       defaultIconColor = Colors.greenAccent;
     } else if (!enabled) {
-      defaultIconColor =
-          Colors.white.withValues(alpha: 0.40);
+      defaultIconColor = Colors.white.withValues(alpha: 0.40);
     } else if (isInFocusState) {
       defaultIconColor = Colors.white;
     } else {
-      defaultIconColor =
-          Colors.white.withValues(alpha: 0.75);
+      defaultIconColor = Colors.white.withValues(alpha: 0.75);
     }
 
     final Color finalColor = _resolveIconColor(
@@ -210,17 +302,10 @@ class GlassInputUtils {
       innerContent = SizedBox(
         width: iconS,
         height: iconS,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.0,
-          color: finalColor,
-        ),
+        child: CircularProgressIndicator(strokeWidth: 2.0, color: finalColor),
       );
     } else {
-      innerContent = Icon(
-        icon,
-        size: iconS,
-        color: finalColor,
-      );
+      innerContent = Icon(icon, size: iconS, color: finalColor);
     }
 
     // -------------------------------------------------------------------------
@@ -247,8 +332,7 @@ class GlassInputUtils {
       enabled: enabled && !isLoading,
       isActive: isInFocusState || isInErrorState,
       color: finalColor,
-      glowColor:
-          shouldGlow ? effectiveGlowColor : Colors.transparent,
+      glowColor: shouldGlow ? effectiveGlowColor : Colors.transparent,
       onTap: enabled && !isLoading ? onTap : null,
       child: innerContent,
     );
@@ -268,23 +352,16 @@ class GlassInputUtils {
     bool isHovered = false;
 
     return StatefulBuilder(
-      builder: (
-        BuildContext context,
-        StateSetter setState,
-      ) {
-        final bool showHoverEffect =
-            isHovered && enabled;
+      builder: (BuildContext context, StateSetter setState) {
+        final bool showHoverEffect = isHovered && enabled;
 
-        final bool applyGlow =
-            enabled && (shouldGlow || showHoverEffect);
+        final bool applyGlow = enabled && (shouldGlow || showHoverEffect);
 
-        final bool canTap =
-            enabled && onTap != null;
+        final bool canTap = enabled && onTap != null;
 
         final List<BoxShadow> shadows;
 
-        if (applyGlow &&
-            glowColor != Colors.transparent) {
+        if (applyGlow && glowColor != Colors.transparent) {
           shadows = [
             BoxShadow(
               color: glowColor.withValues(alpha: 0.50),
@@ -319,20 +396,15 @@ class GlassInputUtils {
               isHovered = false;
             });
           },
-          cursor: canTap
-              ? SystemMouseCursors.click
-              : SystemMouseCursors.basic,
+          cursor: canTap ? SystemMouseCursors.click : SystemMouseCursors.basic,
           child: GestureDetector(
             onTap: canTap ? onTap : null,
             child: AnimatedScale(
               scale: showHoverEffect ? 1.05 : 1.0,
-              duration:
-                  const Duration(milliseconds: 120),
+              duration: const Duration(milliseconds: 120),
               child: AnimatedContainer(
-                duration:
-                    const Duration(milliseconds: 180),
-                padding:
-                    const EdgeInsets.all(6.0),
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.all(6.0),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: shadows,
@@ -349,6 +421,22 @@ class GlassInputUtils {
   // ---------------------------------------------------------------------------
   // INPUT BUBBLE AVEC CHILD
   // ---------------------------------------------------------------------------
+  //
+  // Cette variante conserve volontairement un Widget child.
+  //
+  // Exemple :
+  //
+  //   context.buildInputBubbleWithChild(
+  //     fieldHeight: fieldHeight,
+  //     child: Icon(
+  //       prefixIcon,
+  //       size: calculatedIconSize,
+  //     ),
+  //   );
+  //
+  // La bubble est dimensionnée relativement au parent.
+  // Le caller reste libre de fournir son propre contenu.
+  //
 
   static Widget buildInputBubbleWithChild({
     required BuildContext context,
@@ -358,7 +446,7 @@ class GlassInputUtils {
     required bool enabled,
     required VoidCallback? onTap,
     double fieldHeight = 58.0,
-    double bubbleRatio = 0.6,
+    double bubbleRatio = defaultBubbleRatio,
     Color? color,
     Color? glowColor,
     bool showGlow = true,
@@ -371,13 +459,13 @@ class GlassInputUtils {
       layout: layout,
     );
 
-    final bool useAqua =
-        glass.theme.useAquaStyle;
+    final bool useAqua = glass.theme.useAquaStyle;
 
-    final Color focusColor =
-        useAqua
-            ? Colors.cyanAccent
-            : Colors.orangeAccent;
+    final Color focusColor = useAqua ? Colors.cyanAccent : Colors.orangeAccent;
+
+    // -------------------------------------------------------------------------
+    // DIMENSION DYNAMIQUE
+    // -------------------------------------------------------------------------
 
     final double bubble = bubbleSize(
       fieldHeight: fieldHeight,
@@ -390,28 +478,22 @@ class GlassInputUtils {
 
     final bool isInErrorState = hasError;
 
-    final bool isInFocusState =
-        isActive && !hasError && !hasSuccess;
+    final bool isInFocusState = isActive && !hasError && !hasSuccess;
 
     // -------------------------------------------------------------------------
     // GLOW
     // -------------------------------------------------------------------------
 
-    final bool shouldGlow =
-        showGlow &&
-        (isInFocusState || isInErrorState);
+    final bool shouldGlow = showGlow && (isInFocusState || isInErrorState);
 
     final Color effectiveGlowColor;
 
     if (isInErrorState) {
-      effectiveGlowColor =
-          Colors.redAccent;
+      effectiveGlowColor = Colors.redAccent;
     } else if (isInFocusState) {
-      effectiveGlowColor =
-          glowColor ?? focusColor;
+      effectiveGlowColor = glowColor ?? focusColor;
     } else {
-      effectiveGlowColor =
-          Colors.transparent;
+      effectiveGlowColor = Colors.transparent;
     }
 
     // -------------------------------------------------------------------------
@@ -436,13 +518,9 @@ class GlassInputUtils {
       size: bubble,
       isInputFieldStyle: true,
       enabled: enabled,
-      isActive:
-          isInFocusState || isInErrorState,
+      isActive: isInFocusState || isInErrorState,
       color: color,
-      glowColor:
-          shouldGlow
-              ? effectiveGlowColor
-              : Colors.transparent,
+      glowColor: shouldGlow ? effectiveGlowColor : Colors.transparent,
       onTap: enabled ? onTap : null,
       child: child,
     );
@@ -460,8 +538,7 @@ class GlassInputUtils {
       return fallback;
     }
 
-    final bool isTooDark =
-        color.computeLuminance() < 0.30;
+    final bool isTooDark = color.computeLuminance() < 0.30;
 
     return isTooDark ? fallback : color;
   }
@@ -483,8 +560,8 @@ extension GlassInputUtilsExtension on BuildContext {
     required bool enabled,
     required VoidCallback? onTap,
     double fieldHeight = 58.0,
-    double bubbleRatio = 0.6,
-    double iconRatio = 0.66,
+    double bubbleRatio = GlassInputUtils.defaultBubbleRatio,
+    double iconRatio = GlassInputUtils.defaultIconRatio,
     Color? color,
     Color? glowColor,
     bool showGlow = true,
@@ -524,7 +601,7 @@ extension GlassInputUtilsExtension on BuildContext {
     required bool enabled,
     required VoidCallback? onTap,
     double fieldHeight = 58.0,
-    double bubbleRatio = 0.6,
+    double bubbleRatio = GlassInputUtils.defaultBubbleRatio,
     Color? color,
     Color? glowColor,
     bool showGlow = true,
