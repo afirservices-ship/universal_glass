@@ -255,14 +255,10 @@ class _GlassSurfaceContainerState
           useAqua: useAqua,
         );
       }
-    } catch (error, stackTrace) {
-      // Une erreur de stockage ne doit pas empêcher la surface
-      // de retrouver son état normal.
-      debugPrint(
-        'GlassSurfaceContainer: impossible de charger le dégradé. '
-        '$error\n$stackTrace',
-      );
-    }
+    } catch (_) {
+  // Une erreur de stockage ne doit pas empêcher la surface
+  // de retrouver son état normal.
+}
 
     if (!mounted || requestId != _gradientRequestId) {
       return;

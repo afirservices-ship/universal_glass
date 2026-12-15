@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -59,11 +58,6 @@ class GlassActionController extends StateNotifier<AsyncValue<void>> {
     // ------------------------------------------------------------------------
 
     if (currentState == null) {
-      debugPrint(
-        '⚠️ GlassActionController : '
-        'bouton "$buttonId" non initialisé.',
-      );
-
       return;
     }
 
@@ -72,11 +66,6 @@ class GlassActionController extends StateNotifier<AsyncValue<void>> {
     // ------------------------------------------------------------------------
 
     if (currentState.isLoading) {
-      debugPrint(
-        'ℹ️ GlassActionController : '
-        'action "$buttonId" déjà en cours.',
-      );
-
       return;
     }
 
@@ -146,14 +135,6 @@ class GlassActionController extends StateNotifier<AsyncValue<void>> {
       // =======================================================================
       // ERREUR
       // =======================================================================
-
-      debugPrint(
-        '❌ GlassActionController '
-        '[$buttonId] : $error',
-      );
-
-      debugPrintStack(stackTrace: stackTrace);
-
       // -----------------------------------------------------------------------
       // ÉTAT ASYNC ERROR
       // -----------------------------------------------------------------------

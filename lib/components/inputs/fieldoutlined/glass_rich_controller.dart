@@ -400,11 +400,7 @@ class GlassRichController extends TextEditingController {
       activeTypingStyles.clear();
 
       resetValidation();
-    } catch (error) {
-      debugPrint(
-        'GlassRichController.loadFromJson error: $error',
-      );
-    }
+    } catch (_) {}
   }
 
   // ==========================================================================

@@ -1,4 +1,10 @@
 # Changelog
+## 2.2.1
+
+### Maintenance
+- Suppression des logs de débogage et d'exécution inutiles.
+- Nettoyage des sorties console sans modification du comportement des composants.
+- Conservation de la logique existante et des traitements fonctionnels.
 
 ## 2.2.0
 

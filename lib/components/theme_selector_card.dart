@@ -209,8 +209,6 @@ class _ThemeSelectorCardState extends State<ThemeSelectorCard> {
         setState(() {
           _selectedModeIndex = index;
         });
-
-        debugPrint('Mode $label appliqué');
       },
     );
   }

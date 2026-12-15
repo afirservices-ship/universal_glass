@@ -927,12 +927,6 @@ late bool _isFavorite;
         width: double.infinity,
         height: double.infinity,
         errorBuilder: (context, error, stackTrace) {
-          debugPrint(
-            'GenericCard : impossible de charger l’asset.\n'
-            'Chemin : $source\n'
-            'Erreur : $error',
-          );
-
           return _buildImagePlaceholder();
         },
       );
@@ -944,12 +938,6 @@ late bool _isFavorite;
       width: double.infinity,
       height: double.infinity,
       errorBuilder: (context, error, stackTrace) {
-        debugPrint(
-          'GenericCard : impossible de charger l’image distante.\n'
-          'URL : $source\n'
-          'Erreur : $error',
-        );
-
         return _buildImagePlaceholder();
       },
       loadingBuilder: (context, child, loadingProgress) {

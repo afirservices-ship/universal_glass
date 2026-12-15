@@ -3,8 +3,6 @@ import 'dart:convert';
 // ignore: deprecated_member_use, avoid_web_libraries_in_flutter
 import 'dart:html' as html;
 
-import 'package:flutter/foundation.dart';
-
 Future<String?> importJsonFromPlatform() async {
   try {
     final html.FileUploadInputElement uploadInput =
@@ -51,9 +49,7 @@ Future<String?> importJsonFromPlatform() async {
     reader.readAsText(file);
 
     return await completer.future;
-  } catch (e, s) {
-    debugPrint('❌ Erreur import Web: $e');
-    debugPrint('$s');
+  } catch (_) {
     return null;
   }
 }
@@ -97,10 +93,7 @@ Future<String?> exportJsonToPlatform({required String jsonString}) async {
     html.Url.revokeObjectUrl(url);
 
     return 'phone_countries.json';
-  } catch (e, s) {
-    debugPrint('❌ Erreur export Web: $e');
-    debugPrint('$s');
-
+  } catch (_) {
     return null;
   }
 }

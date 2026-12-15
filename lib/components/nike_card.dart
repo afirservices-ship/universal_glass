@@ -23,7 +23,7 @@ class NikeCard extends StatelessWidget {
       shape: shape,
       effects: effects,
       style: style,
-      onTap: () => debugPrint("Clic Nike"),
+      onTap: () {},
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

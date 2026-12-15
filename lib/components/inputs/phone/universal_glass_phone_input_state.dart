@@ -472,11 +472,7 @@ class UniversalGlassPhoneInputState
       } else {
         _notifyValidationChanged();
       }
-    } catch (error, stackTrace) {
-      debugPrint('UniversalGlassPhoneInput: erreur chargement pays => $error');
-
-      debugPrintStack(stackTrace: stackTrace);
-    }
+   } catch (_) {}
   }
 
   // ===========================================================================

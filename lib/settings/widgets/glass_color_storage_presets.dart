@@ -56,8 +56,7 @@ class GlassColorStoragePresets {
       );
       if (values == null) return null;
       return values.map((v) => Color(int.parse(v))).toList();
-    } catch (e) {
-      debugPrint('GlassColorStorage: Erreur loadColorList $key -> $e');
+    } catch (_) {
       await removeColorList(key);
       return null;
     }

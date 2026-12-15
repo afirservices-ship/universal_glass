@@ -341,21 +341,8 @@ class PhoneInputController extends ChangeNotifier {
       if (savedJson != null && savedJson.trim().isNotEmpty) {
         try {
           loadedCountries = _decodeCountriesJson(savedJson);
-
-          debugPrint(
-            '✅ Phone database loaded from '
-            'SharedPreferences: '
-            '${loadedCountries.length} countries',
-          );
-        } catch (e) {
-          debugPrint('⚠️ Invalid saved phone database: $e');
-
+        } catch (_) {
           loadedCountries = await PhoneCountryDatabase.load();
-
-          debugPrint(
-            '📦 Fallback to bundled database: '
-            '${loadedCountries.length} countries',
-          );
         }
       } else {
         // ---------------------------------------------------------------------
@@ -363,11 +350,6 @@ class PhoneInputController extends ChangeNotifier {
         // ---------------------------------------------------------------------
 
         loadedCountries = await PhoneCountryDatabase.load();
-
-        debugPrint(
-          '📦 Phone database loaded from assets: '
-          '${loadedCountries.length} countries',
-        );
       }
 
       // -----------------------------------------------------------------------
@@ -382,11 +364,7 @@ class PhoneInputController extends ChangeNotifier {
 
       _updateNormalizedPhone();
       _updateDetectedOperator();
-    } catch (e, stackTrace) {
-      debugPrint('❌ Error loading phone database: $e');
-
-      debugPrint('$stackTrace');
-
+    } catch (_) {
       // -----------------------------------------------------------------------
       // FINAL FALLBACK
       // -----------------------------------------------------------------------
@@ -400,14 +378,7 @@ class PhoneInputController extends ChangeNotifier {
 
         _updateNormalizedPhone();
         _updateDetectedOperator();
-      } catch (fallbackError, fallbackStack) {
-        debugPrint(
-          '❌ Database fallback failed: '
-          '$fallbackError',
-        );
-
-        debugPrint('$fallbackStack');
-
+      } catch (_) {
         _allCountries = [];
 
         _countryMap.clear();
@@ -503,26 +474,11 @@ class PhoneInputController extends ChangeNotifier {
       );
 
       if (!saved) {
-        debugPrint(
-          '❌ SharedPreferences refused to save '
-          'the phone database.',
-        );
-
         return false;
       }
 
-      debugPrint(
-        '💾 Phone database saved: '
-        '${_allCountries.length} countries | '
-        '${jsonString.length} characters',
-      );
-
       return true;
-    } catch (e, stackTrace) {
-      debugPrint('❌ Error saving phone database: $e');
-
-      debugPrint('$stackTrace');
-
+    } catch (_) {
       return false;
     }
   }
@@ -542,17 +498,11 @@ class PhoneInputController extends ChangeNotifier {
       return;
     }
 
-    debugPrint(
-      '➡️ Adding prefix $prefix '
-      'to $operatorId / $countryIso',
-    );
-
     final int countryIndex = _allCountries.indexWhere(
       (PhoneCountry country) => country.isoCode == countryIso,
     );
 
     if (countryIndex == -1) {
-      debugPrint('❌ Country not found: $countryIso');
       return;
     }
 
@@ -563,14 +513,12 @@ class PhoneInputController extends ChangeNotifier {
     );
 
     if (operatorIndex == -1) {
-      debugPrint('❌ Operator not found: $operatorId');
       return;
     }
 
     final PhoneOperator operator = country.operatorsDetailed[operatorIndex];
 
     if (operator.prefixes.contains(prefix)) {
-      debugPrint('⚠️ Prefix already exists: $prefix');
       return;
     }
 
@@ -643,8 +591,6 @@ class PhoneInputController extends ChangeNotifier {
     await _saveToLocalDrive();
 
     notifyListeners();
-
-    debugPrint('✅ Prefix added: $prefix');
   }
 
   // ===========================================================================
@@ -667,7 +613,6 @@ class PhoneInputController extends ChangeNotifier {
     );
 
     if (countryIndex == -1) {
-      debugPrint('❌ Country not found: $countryIso');
       return;
     }
 
@@ -678,14 +623,12 @@ class PhoneInputController extends ChangeNotifier {
     );
 
     if (operatorIndex == -1) {
-      debugPrint('❌ Operator not found: $operatorId');
       return;
     }
 
     final PhoneOperator operator = country.operatorsDetailed[operatorIndex];
 
     if (!operator.prefixes.contains(prefix)) {
-      debugPrint('⚠️ Prefix not found: $prefix');
       return;
     }
 
@@ -751,8 +694,6 @@ class PhoneInputController extends ChangeNotifier {
     await _saveToLocalDrive();
 
     notifyListeners();
-
-    debugPrint('🗑️ Prefix removed: $prefix');
   }
 
   // ===========================================================================
@@ -795,22 +736,11 @@ class PhoneInputController extends ChangeNotifier {
       );
 
       if (savedPath == null || savedPath.isEmpty) {
-        debugPrint('⚠️ Export cancelled by user.');
-
         return '';
       }
 
-      debugPrint(
-        '✅ JSON export successful: '
-        '$savedPath',
-      );
-
       return savedPath;
-    } catch (e, stackTrace) {
-      debugPrint('❌ JSON export error: $e');
-
-      debugPrint('$stackTrace');
-
+    } catch (_) {
       return '';
     }
   }
@@ -825,8 +755,6 @@ class PhoneInputController extends ChangeNotifier {
   /// and is immediately persisted in SharedPreferences.
   Future<bool> importFromJson() async {
     try {
-      debugPrint('📥 Opening JSON file picker...');
-
       final FilePickerResult? result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: <String>['json'],
@@ -835,8 +763,6 @@ class PhoneInputController extends ChangeNotifier {
       );
 
       if (result == null || result.files.isEmpty) {
-        debugPrint('⚠️ JSON import cancelled.');
-
         return false;
       }
 
@@ -853,16 +779,12 @@ class PhoneInputController extends ChangeNotifier {
           final XFile xFile = file.xFile;
 
           bytes = await xFile.readAsBytes();
-        } catch (e) {
-          debugPrint('❌ Unable to read selected file: $e');
-
+        } catch (_) {
           return false;
         }
       }
 
       if (bytes.isEmpty) {
-        debugPrint('❌ Selected JSON file is empty.');
-
         return false;
       }
 
@@ -873,8 +795,6 @@ class PhoneInputController extends ChangeNotifier {
       final String jsonString = utf8.decode(bytes, allowMalformed: false);
 
       if (jsonString.trim().isEmpty) {
-        debugPrint('❌ JSON content is empty.');
-
         return false;
       }
 
@@ -887,8 +807,6 @@ class PhoneInputController extends ChangeNotifier {
       );
 
       if (importedCountries.isEmpty) {
-        debugPrint('❌ Imported JSON contains no countries.');
-
         return false;
       }
 
@@ -929,11 +847,7 @@ class PhoneInputController extends ChangeNotifier {
       // PERSIST
       // -----------------------------------------------------------------------
 
-      final bool saved = await _saveToLocalDrive();
-
-      if (!saved) {
-        debugPrint('⚠️ Import completed but persistence failed.');
-      }
+      await _saveToLocalDrive();
 
       // -----------------------------------------------------------------------
       // NOTIFY
@@ -941,21 +855,10 @@ class PhoneInputController extends ChangeNotifier {
 
       notifyListeners();
 
-      debugPrint(
-        '✅ JSON import successful: '
-        '${_allCountries.length} countries',
-      );
-
       return true;
-    } on FormatException catch (e) {
-      debugPrint('❌ Invalid JSON format: $e');
-
+    } on FormatException {
       return false;
-    } catch (e, stackTrace) {
-      debugPrint('❌ JSON import error: $e');
-
-      debugPrint('$stackTrace');
-
+    } catch (_) {
       return false;
     }
   }
@@ -967,8 +870,6 @@ class PhoneInputController extends ChangeNotifier {
   /// Removes all customized phone data and restores the bundled database.
   Future<void> resetToDefault() async {
     try {
-      debugPrint('♻️ Resetting phone database...');
-
       // -----------------------------------------------------------------------
       // REMOVE PERSISTED CUSTOM DATABASE
       // -----------------------------------------------------------------------
@@ -1001,13 +902,7 @@ class PhoneInputController extends ChangeNotifier {
       _loadingFuture = null;
 
       await loadCountries(force: true);
-
-      debugPrint('✅ Phone database restored to bundled defaults.');
-    } catch (e, stackTrace) {
-      debugPrint('❌ Reset error: $e');
-
-      debugPrint('$stackTrace');
-    }
+    } catch (_) {}
   }
 
   // ===========================================================================

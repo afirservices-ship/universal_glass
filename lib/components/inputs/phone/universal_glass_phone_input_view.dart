@@ -554,14 +554,7 @@ class UniversalGlassPhoneInputView extends StatelessWidget {
       if (selected != null && context.mounted) {
         state.selectCountry(selected);
       }
-    } catch (error, stackTrace) {
-      debugPrint(
-        'UniversalGlassPhoneInput: '
-        'erreur country picker => $error',
-      );
-
-      debugPrintStack(stackTrace: stackTrace);
-    }
+   } catch (_) {}
   }
 
   // ===========================================================================

@@ -586,16 +586,7 @@ class _UniversalGlassButtonState
 
       try {
         await futureAction();
-      } catch (error, stackTrace) {
-        debugPrint(
-          '❌ UniversalGlassButton '
-          '[${widget.buttonId}] : $error',
-        );
-
-        debugPrintStack(
-          stackTrace: stackTrace,
-        );
-      } finally {
+      } catch (_) {}finally {
         if (mounted) {
           notifier.setLoading(
             widget.buttonId,

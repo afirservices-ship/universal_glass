@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
+
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -30,9 +30,7 @@ Future<String?> importJsonFromPlatform() async {
     }
 
     return null;
-  } catch (e, s) {
-    debugPrint('❌ Erreur import JSON: $e');
-    debugPrint('$s');
+  } catch (_) {
     return null;
   }
 }
@@ -46,9 +44,7 @@ Future<String?> saveJsonToLocalFile({required String jsonString}) async {
     await file.writeAsString(jsonString);
 
     return file.path;
-  } catch (e, s) {
-    debugPrint('❌ Erreur sauvegarde fichier: $e');
-    debugPrint('$s');
+  } catch (_) {
     return null;
   }
 }
@@ -64,8 +60,7 @@ Future<String?> readLocalJsonFile() async {
     }
 
     return await file.readAsString();
-  } catch (e) {
-    debugPrint('❌ Erreur lecture fichier: $e');
+  } catch (_) {
     return null;
   }
 }
@@ -95,9 +90,7 @@ Future<void> deleteLocalJsonFile() async {
     if (await file.exists()) {
       await file.delete();
     }
-  } catch (e) {
-    debugPrint('❌ Erreur suppression fichier: $e');
-  }
+  } catch (_) {}
 }
 
 Future<String?> exportJsonToPlatform({required String jsonString}) async {
@@ -125,9 +118,7 @@ Future<String?> exportJsonToPlatform({required String jsonString}) async {
     }
 
     return exportFile.path;
-  } catch (e, s) {
-    debugPrint('❌ Erreur export: $e');
-    debugPrint('$s');
+  } catch (_) {
     return null;
   }
 }

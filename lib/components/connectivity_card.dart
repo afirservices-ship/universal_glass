@@ -73,8 +73,6 @@ class _ConnectivityCardState extends ConsumerState<ConnectivityCard> {
         isActive: isActive,
         onTap: () {
           ref.read(glassButtonProvider.notifier).toggleActive(id);
-
-          debugPrint('$label: ${!isActive}');
         },
       ),
     );

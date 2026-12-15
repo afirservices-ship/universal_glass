@@ -240,50 +240,47 @@ class _CardDetailGalleryState extends State<CardDetailGallery> {
     widget.onImageChanged?.call(index);
   }
 
+  /// Ouvre la galerie en plein écran à partir de l'image sélectionnée.
+  ///
+  /// Au retour, conserve la dernière image consultée dans la galerie intégrée.
+  Future<void> _openFullscreen(int index) async {
+    final List<CardDetailImage> images = _validImages;
 
+    if (images.isEmpty || index < 0 || index >= images.length) {
+      return;
+    }
 
-/// Ouvre la galerie en plein écran à partir de l'image sélectionnée.
-///
-/// Au retour, conserve la dernière image consultée dans la galerie intégrée.
-Future<void> _openFullscreen(int index) async {
-  final List<CardDetailImage> images = _validImages;
+    final int? selectedIndex = await Navigator.of(context).push<int>(
+      MaterialPageRoute<int>(
+        builder: (BuildContext context) {
+          return CardDetailGalleryFullscreen(
+            images: images,
+            initialIndex: index,
+            fit: widget.fit,
+            showCounter: widget.showCounter,
+            showCaption: widget.showCaption,
+            showDescription: widget.showDescription,
+          );
+        },
+      ),
+    );
 
-  if (images.isEmpty || index < 0 || index >= images.length) {
-    return;
+    if (!mounted || selectedIndex == null) {
+      return;
+    }
+
+    final int safeIndex = selectedIndex.clamp(0, images.length - 1).toInt();
+
+    setState(() {
+      _currentIndex = safeIndex;
+    });
+
+    if (_pageController.hasClients) {
+      _pageController.jumpToPage(safeIndex);
+    }
+
+    widget.onImageChanged?.call(safeIndex);
   }
-
-  final int? selectedIndex = await Navigator.of(context).push<int>(
-    MaterialPageRoute<int>(
-      builder: (BuildContext context) {
-        return CardDetailGalleryFullscreen(
-          images: images,
-          initialIndex: index,
-          fit: widget.fit,
-          showCounter: widget.showCounter,
-          showCaption: widget.showCaption,
-          showDescription: widget.showDescription,
-        );
-      },
-    ),
-  );
-
-  if (!mounted || selectedIndex == null) {
-    return;
-  }
-
-  final int safeIndex = selectedIndex.clamp(0, images.length - 1).toInt();
-
-  setState(() {
-    _currentIndex = safeIndex;
-  });
-
-  if (_pageController.hasClients) {
-    _pageController.jumpToPage(safeIndex);
-  }
-
-  widget.onImageChanged?.call(safeIndex);
-}
-
 
   // ==========================================================================
   // BUILD
@@ -456,11 +453,6 @@ Future<void> _openFullscreen(int index) async {
             },
         errorBuilder:
             (BuildContext context, Object error, StackTrace? stackTrace) {
-              debugPrint(
-                '[CardDetailGallery] Échec du chargement réseau : '
-                '${image.source}\nErreur : $error',
-              );
-
               return placeholder;
             },
       );
@@ -475,11 +467,6 @@ Future<void> _openFullscreen(int index) async {
       height: double.infinity,
       errorBuilder:
           (BuildContext context, Object error, StackTrace? stackTrace) {
-            debugPrint(
-              '[CardDetailGallery] Échec du chargement de l’asset : '
-              '${image.source}\nErreur : $error',
-            );
-
             return ColoredBox(
               color:
                   widget.backgroundColor ??

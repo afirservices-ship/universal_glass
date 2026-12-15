@@ -123,7 +123,6 @@ class _ThemeGlassCardState extends ConsumerState<ThemeGlassCard>
     if (currentMode == newMode) return;
     ref.read(themeProvider.notifier).setTheme(newMode);
     _animController.forward(from: 0);
-    debugPrint('🎨 ThemeGlassCard → Mode $newMode appliqué');
   }
 
   @override

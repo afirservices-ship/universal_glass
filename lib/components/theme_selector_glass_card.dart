@@ -124,7 +124,6 @@ class _ThemeSelectorGlassCardState extends State<ThemeSelectorGlassCard> {
                 setState(() {
                   _selectedModeIndex = index;
                 });
-                debugPrint('Mode $label appliqué');
               },
             ),
           ),

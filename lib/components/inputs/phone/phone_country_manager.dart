@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:universal_glass/phone/phone_country.dart';
@@ -39,10 +38,9 @@ class PhoneCountryManager {
       _countries = decodedJson
           .map((json) => PhoneCountry.fromJson(json))
           .toList();
-    } catch (e) {
-      debugPrint("Erreur init pays: $e");
-      _countries = [];
-    }
+   } catch (_) {
+  _countries = [];
+}
   }
 
   Future<void> _save() async {

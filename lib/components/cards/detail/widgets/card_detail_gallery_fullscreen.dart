@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -75,13 +74,9 @@ class _CardDetailGalleryFullscreenState
         ? 0
         : widget.initialIndex.clamp(0, widget.images.length - 1).toInt();
 
-    _pageController = PageController(
-      initialPage: _currentIndex,
-    );
+    _pageController = PageController(initialPage: _currentIndex);
 
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-    );
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
 
   @override
@@ -89,9 +84,7 @@ class _CardDetailGalleryFullscreenState
     _pageController.dispose();
 
     // Restaure l'affichage normal de l'application.
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-    );
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
     super.dispose();
   }
@@ -146,10 +139,7 @@ class _CardDetailGalleryFullscreenState
                 controller: _pageController,
                 itemCount: total,
                 onPageChanged: _onPageChanged,
-                itemBuilder: (
-                  BuildContext context,
-                  int index,
-                ) {
+                itemBuilder: (BuildContext context, int index) {
                   return _GalleryZoomableImage(
                     key: ValueKey<int>(index),
                     image: widget.images[index],
@@ -180,10 +170,7 @@ class _CardDetailGalleryFullscreenState
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: <Color>[
-                        Color(0x99000000),
-                        Colors.transparent,
-                      ],
+                      colors: <Color>[Color(0x99000000), Colors.transparent],
                     ),
                   ),
                 ),
@@ -204,10 +191,7 @@ class _CardDetailGalleryFullscreenState
                     gradient: LinearGradient(
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
-                      colors: <Color>[
-                        Color(0xCC000000),
-                        Colors.transparent,
-                      ],
+                      colors: <Color>[Color(0xCC000000), Colors.transparent],
                     ),
                   ),
                 ),
@@ -242,9 +226,7 @@ class _CardDetailGalleryFullscreenState
                   decoration: BoxDecoration(
                     color: Colors.black54,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: Colors.white24,
-                    ),
+                    border: Border.all(color: Colors.white24),
                   ),
                   child: Text(
                     '${_currentIndex + 1} / $total',
@@ -296,15 +278,12 @@ class _CardDetailGalleryFullscreenState
             // ----------------------------------------------------------------
             // LÉGENDE ET DESCRIPTION
             // ----------------------------------------------------------------
-            if (total > 0 &&
-                (widget.showCaption || widget.showDescription))
+            if (total > 0 && (widget.showCaption || widget.showDescription))
               Positioned(
                 left: 24,
                 right: 24,
                 bottom: 24,
-                child: _buildImageInformation(
-                  widget.images[_currentIndex],
-                ),
+                child: _buildImageInformation(widget.images[_currentIndex]),
               ),
           ],
         ),
@@ -355,12 +334,7 @@ class _CardDetailGalleryFullscreenState
               color: Colors.white,
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              shadows: <Shadow>[
-                Shadow(
-                  color: Colors.black54,
-                  blurRadius: 8,
-                ),
-              ],
+              shadows: <Shadow>[Shadow(color: Colors.black54, blurRadius: 8)],
             ),
           ),
         if (widget.showDescription && description.isNotEmpty) ...<Widget>[
@@ -406,8 +380,7 @@ class _GalleryZoomableImage extends StatefulWidget {
   final BoxFit fit;
 
   @override
-  State<_GalleryZoomableImage> createState() =>
-      _GalleryZoomableImageState();
+  State<_GalleryZoomableImage> createState() => _GalleryZoomableImageState();
 }
 
 class _GalleryZoomableImageState extends State<_GalleryZoomableImage> {
@@ -451,8 +424,7 @@ class _GalleryZoomableImageState extends State<_GalleryZoomableImage> {
       return;
     }
 
-    final RenderBox? renderBox =
-        context.findRenderObject() as RenderBox?;
+    final RenderBox? renderBox = context.findRenderObject() as RenderBox?;
 
     if (renderBox == null || !renderBox.hasSize) return;
 
@@ -478,8 +450,7 @@ class _GalleryZoomableImageState extends State<_GalleryZoomableImage> {
   /// Le geste de pincement peut activer ou désactiver le zoom sans passer
   /// par le double toucher.
   void _onInteractionUpdate(ScaleUpdateDetails details) {
-    final double scale = _transformationController.value
-        .getMaxScaleOnAxis();
+    final double scale = _transformationController.value.getMaxScaleOnAxis();
 
     final bool zoomed = scale > _minScale + 0.01;
 
@@ -493,10 +464,7 @@ class _GalleryZoomableImageState extends State<_GalleryZoomableImage> {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (
-        BuildContext context,
-        BoxConstraints constraints,
-      ) {
+      builder: (BuildContext context, BoxConstraints constraints) {
         final Size viewportSize = Size(
           constraints.maxWidth,
           constraints.maxHeight,
@@ -536,9 +504,7 @@ class _GalleryZoomableImageState extends State<_GalleryZoomableImage> {
                 child: SizedBox(
                   width: viewportSize.width,
                   height: viewportSize.height,
-                  child: Center(
-                    child: _buildImage(),
-                  ),
+                  child: Center(child: _buildImage()),
                 ),
               ),
             ),
@@ -565,18 +531,11 @@ class _GalleryZoomableImageState extends State<_GalleryZoomableImage> {
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        Icon(
-                          Icons.pinch,
-                          color: Colors.white,
-                          size: 18,
-                        ),
+                        Icon(Icons.pinch, color: Colors.white, size: 18),
                         SizedBox(width: 6),
                         Text(
                           'Pincer pour zoomer',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                          ),
+                          style: TextStyle(color: Colors.white, fontSize: 11),
                         ),
                       ],
                     ),
@@ -590,141 +549,54 @@ class _GalleryZoomableImageState extends State<_GalleryZoomableImage> {
     );
   }
 
-/// Charge l'image en conservant toutes ses proportions.
-///
-/// IMPORTANT :
-/// - BoxFit.contain affiche l'image entière dans la zone disponible.
-/// - Les images panoramiques ne sont plus recadrées sur mobile.
-/// - Le zoom et le déplacement restent gérés par InteractiveViewer.
-/// - Le fit éventuellement défini dans CardDetailImage est volontairement
-///   ignoré dans la galerie plein écran.
-Widget _buildImage() {
-  final CardDetailImage image = widget.image;
+  /// Charge l'image en conservant toutes ses proportions.
+  ///
+  /// IMPORTANT :
+  /// - BoxFit.contain affiche l'image entière dans la zone disponible.
+  /// - Les images panoramiques ne sont plus recadrées sur mobile.
+  /// - Le zoom et le déplacement restent gérés par InteractiveViewer.
+  /// - Le fit éventuellement défini dans CardDetailImage est volontairement
+  ///   ignoré dans la galerie plein écran.
+  Widget _buildImage() {
+    final CardDetailImage image = widget.image;
 
-  if (image.isNetworkImage) {
-    return Image.network(
+    if (image.isNetworkImage) {
+      return Image.network(
+        image.source,
+        fit: BoxFit.contain,
+        alignment: Alignment.center,
+        semanticLabel: image.semanticLabel,
+        width: double.infinity,
+        height: double.infinity,
+        loadingBuilder:
+            (BuildContext context, Widget child, ImageChunkEvent? progress) {
+              if (progress == null) return child;
+
+              return const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              );
+            },
+        errorBuilder:
+            (BuildContext context, Object error, StackTrace? stackTrace) {
+              return _buildImageError(image.source);
+            },
+      );
+    }
+
+    return Image.asset(
       image.source,
       fit: BoxFit.contain,
       alignment: Alignment.center,
       semanticLabel: image.semanticLabel,
       width: double.infinity,
       height: double.infinity,
-      loadingBuilder: (
-        BuildContext context,
-        Widget child,
-        ImageChunkEvent? progress,
-      ) {
-        if (progress == null) return child;
-
-        return const Center(
-          child: CircularProgressIndicator(
-            color: Colors.white,
-          ),
-        );
-      },
-      errorBuilder: (
-        BuildContext context,
-        Object error,
-        StackTrace? stackTrace,
-      ) {
-        debugPrint(
-          '[CardDetailGalleryFullscreen] Erreur réseau : '
-          '${image.source} — $error',
-        );
-
-        return _buildImageError(image.source);
-      },
+      errorBuilder:
+          (BuildContext context, Object error, StackTrace? stackTrace) {
+            return _buildImageError(image.source);
+          },
     );
   }
 
-  return Image.asset(
-    image.source,
-    fit: BoxFit.contain,
-    alignment: Alignment.center,
-    semanticLabel: image.semanticLabel,
-    width: double.infinity,
-    height: double.infinity,
-    errorBuilder: (
-      BuildContext context,
-      Object error,
-      StackTrace? stackTrace,
-    ) {
-      debugPrint(
-        '[CardDetailGalleryFullscreen] Erreur asset : '
-        '${image.source} — $error',
-      );
-
-      return _buildImageError(image.source);
-    },
-  );
-}
-
-
-
-/*
-  /// Charge une image locale ou distante.
-  Widget _buildImage() {
-    final CardDetailImage image = widget.image;
-    final BoxFit imageFit = image.fit ?? widget.fit;
-
-    if (image.isNetworkImage) {
-      return Image.network(
-        image.source,
-        fit: imageFit,
-        alignment: image.alignment,
-        semanticLabel: image.semanticLabel,
-        width: double.infinity,
-        height: double.infinity,
-        loadingBuilder: (
-          BuildContext context,
-          Widget child,
-          ImageChunkEvent? progress,
-        ) {
-          if (progress == null) return child;
-
-          return const Center(
-            child: CircularProgressIndicator(
-              color: Colors.white,
-            ),
-          );
-        },
-        errorBuilder: (
-          BuildContext context,
-          Object error,
-          StackTrace? stackTrace,
-        ) {
-          debugPrint(
-            '[CardDetailGalleryFullscreen] Erreur réseau : '
-            '${image.source} — $error',
-          );
-
-          return _buildImageError(image.source);
-        },
-      );
-    }
-
-    return Image.asset(
-      image.source,
-      fit: imageFit,
-      alignment: image.alignment,
-      semanticLabel: image.semanticLabel,
-      width: double.infinity,
-      height: double.infinity,
-      errorBuilder: (
-        BuildContext context,
-        Object error,
-        StackTrace? stackTrace,
-      ) {
-        debugPrint(
-          '[CardDetailGalleryFullscreen] Erreur asset : '
-          '${image.source} — $error',
-        );
-
-        return _buildImageError(image.source);
-      },
-    );
-  }
-*/
   /// Affiche un message lorsqu'une image ne peut pas être chargée.
   Widget _buildImageError(String source) {
     return Center(
@@ -742,18 +614,13 @@ Widget _buildImage() {
             const Text(
               'Impossible de charger cette image.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-              ),
+              style: TextStyle(color: Colors.white),
             ),
             const SizedBox(height: 8),
             SelectableText(
               source,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white54,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
             ),
           ],
         ),
@@ -761,4 +628,3 @@ Widget _buildImage() {
     );
   }
 }
-

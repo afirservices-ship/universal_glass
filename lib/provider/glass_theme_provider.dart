@@ -253,16 +253,15 @@ class GlassThemeNotifier extends Notifier<GlassThemeState>
     return GlassDensity.comfortable;
   }
 
-
   GlassControlTransform _parseTransform(String? value) {
-  if (value == null) return const GlassControlTransform.flat();
-  try {
-    final map = jsonDecode(value) as Map<String, dynamic>;
-    return GlassControlTransform.fromJson(map);
-  } catch (_) {
-    return const GlassControlTransform.flat();
+    if (value == null) return const GlassControlTransform.flat();
+    try {
+      final map = jsonDecode(value) as Map<String, dynamic>;
+      return GlassControlTransform.fromJson(map);
+    } catch (_) {
+      return const GlassControlTransform.flat();
+    }
   }
-}
 
   // ==========================================================================
   // AQUA STYLE - dérive du GlassStyle
@@ -526,9 +525,6 @@ class GlassThemeNotifier extends Notifier<GlassThemeState>
     );
 
     state = normalizedState;
-    debugPrint(
-      '[GlassThemeNotifier] IMPORT APPLIED → themeMode=${state.themeMode.name}, visualStyle=${state.visualStyle.name}, glassStyle=${state.glassStyle.name}',
-    );
 
     final writes = <Future<bool>>[
       _prefs.setString(_themeModeKey, normalizedState.themeMode.name),
@@ -664,17 +660,15 @@ class GlassThemeNotifier extends Notifier<GlassThemeState>
   }
 
   Future<void> setDefaultTransform(GlassControlTransform t) async {
-  _userChangedAppearance = true;
-  debugPrint('provider IN relief=${t.relief} depth=${t.depth}');
-  state = state.copyWith(defaultTransform: t);
-  debugPrint('provider OUT state.relief=${state.defaultTransform.relief}');
-  try {
-    final json = jsonEncode(t.toJson());
-    await _prefs.setString(_transformKey, json);
-  } catch (e) {
-    debugPrint('SAVE transform error $e');
+    _userChangedAppearance = true;
+
+    state = state.copyWith(defaultTransform: t);
+
+    try {
+      final json = jsonEncode(t.toJson());
+      await _prefs.setString(_transformKey, json);
+    } catch (_) {}
   }
-}
 
   // ==========================================================================
   // TOGGLE AQUA

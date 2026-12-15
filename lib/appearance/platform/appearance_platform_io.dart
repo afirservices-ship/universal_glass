@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -81,10 +80,7 @@ Future<String?> importJsonFromPlatform() async {
     }
 
     return null;
-  } catch (e, s) {
-    debugPrint('❌ Erreur import Appearance: $e');
-    debugPrint('$s');
-
+  } catch (_) {
     return null;
   }
 }
@@ -115,10 +111,7 @@ Future<String?> saveJsonToLocalFile({
     await file.writeAsString(jsonString, encoding: utf8);
 
     return file.path;
-  } catch (e, s) {
-    debugPrint('❌ Erreur sauvegarde Appearance: $e');
-    debugPrint('$s');
-
+  } catch (_) {
     return null;
   }
 }
@@ -135,10 +128,7 @@ Future<String?> readLocalJsonFile({required String fileName}) async {
     }
 
     return await file.readAsString(encoding: utf8);
-  } catch (e, s) {
-    debugPrint('❌ Erreur lecture Appearance: $e');
-    debugPrint('$s');
-
+  } catch (_) {
     return null;
   }
 }
@@ -155,9 +145,7 @@ Future<DateTime?> localJsonLastModified({required String fileName}) async {
     }
 
     return await file.lastModified();
-  } catch (e) {
-    debugPrint('❌ Erreur date modification Appearance: $e');
-
+  } catch (_) {
     return null;
   }
 }
@@ -172,9 +160,8 @@ Future<void> deleteLocalJsonFile({required String fileName}) async {
     if (await file.exists()) {
       await file.delete();
     }
-  } catch (e, s) {
-    debugPrint('❌ Erreur suppression Appearance: $e');
-    debugPrint('$s');
+  } catch (_) {
+    // La suppression reste silencieuse en cas d'échec.
   }
 }
 
@@ -262,16 +249,8 @@ Future<String?> exportJsonToPlatform({
     // PLATEFORME INCONNUE
     // ========================================================================
 
-    debugPrint(
-      '⚠️ Plateforme non prise en charge pour '
-      'l\'export Appearance.',
-    );
-
     return null;
-  } catch (e, s) {
-    debugPrint('❌ Erreur export Appearance: $e');
-    debugPrint('$s');
-
+  } catch (_) {
     return null;
   }
 }
