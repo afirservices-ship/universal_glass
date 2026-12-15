@@ -1,4 +1,4 @@
-# Universal Glass
+﻿# Universal Glass
 
 A reusable Flutter UI library for building modern glassmorphism interfaces with customizable themes, effects, surfaces, controls, dialogs, forms, and more.
 
@@ -32,7 +32,7 @@ Add `universal_glass` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  universal_glass: ^2.1.2
+  universal_glass: ^2.2.0
 ```
 
 Then run:
@@ -64,7 +64,7 @@ class GlassExample extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassSurface(
+    return GlassSurfaceContainer(
       child: const Padding(
         padding: EdgeInsets.all(24),
         child: Text(
@@ -221,7 +221,7 @@ https://pub.dev/packages/universal_glass
 
 Source code and examples are available on GitHub:
 
-https://github.com/afirinterfacedrive-creator/glass
+https://github.com/afirservices-ship/universal_glass
 
 ## License
 

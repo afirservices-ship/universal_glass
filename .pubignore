@@ -38,3 +38,5 @@ assets/data/
 create_glass_config.ps1
 create_glass_menus.ps1
 migrer_universal_glass_github*.bat
+
+envoyer_modifications_github.bat

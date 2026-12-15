@@ -1,5 +1,47 @@
 # Changelog
 
+## 2.2.0
+
+### ✨ New Components
+
+- Added `GenericCard` and `GenericCardDetail` with customizable effects, metadata, actions, and detail layouts.
+- Added reusable card effects presets and centralized effects resolution.
+- Added `GenericCarousel` and enhanced carousel components with responsive layouts, animations, indicators, and parallax effects.
+- Added `GlassMenu`, `GlassPopupMenu`, and `GlassSidebarMenu` with reusable menu items and controllers.
+- Added `GlassLuminousSeparator` for luminous visual separation.
+- Added `GlassResultState` for reusable result and feedback states.
+- Expanded the reusable component collection with new actions, controls, and interface elements.
+
+### 🚀 Improvements
+
+- Refactored the public component architecture and expanded the package exports.
+- Improved `GlassScaffold`, `UniversalAppBar`, and mobile navigation menus.
+- Refactored `GlassSurfaceContainer` with dedicated rendering, layers, styles, and effects resolution.
+- Improved `GlassButton`, `GlassDialog`, `GlassTooltip`, and `GlassToggle`.
+- Expanded form components with reusable headers, sections, bodies, footers, and actions.
+- Enhanced input components with date pickers, dropdowns, autocomplete, rich text, suggestions, and phone input improvements.
+- Improved modal and modal wizard components with reusable controllers, headers, footers, and steppers.
+- Enhanced sliders with ticks, tooltips, track customization, and value input.
+- Improved grid components and responsive layout handling.
+- Enhanced toast management, visual presentation, and controller architecture.
+- Improved card metadata, bubble actions, and component customization.
+- Improved theme, appearance, and layout integration across reusable components.
+
+### 📱 Example Application
+
+- Expanded the example application with new component demonstrations and previews.
+- Added article browsing and filtering features.
+- Added favorites management.
+- Added real estate and villa demonstration features.
+- Improved appearance settings and component playgrounds.
+- Added supporting assets and demonstration data.
+
+### 🧪 Tests and Stability
+
+- Updated component and controller tests.
+- Added tests for gradient presets.
+- Improved test coverage and consistency across the package.
+
 ## 2.1.2
 
 ### ✨ Improvements
