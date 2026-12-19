@@ -1,4 +1,13 @@
 # Changelog
+## 2.2.2
+
+### Corrections et améliorations
+
+- Amélioration du positionnement vertical et du dimensionnement du texte dans les champs de saisie.
+- Harmonisation de la taille du texte indicatif (hint) du champ téléphone avec celle du texte saisi.
+- Correction de l'exécution du callback `onPressed` lors de la sélection d'un élément du menu latéral.
+- Amélioration du calcul des espacements verticaux en fonction de la taille du texte et du facteur d'échelle.
+
 ## 2.2.1
 
 ### Maintenance

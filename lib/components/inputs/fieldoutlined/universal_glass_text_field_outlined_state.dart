@@ -116,7 +116,7 @@ class UniversalGlassTextFieldOutlinedState
     }
   }
 
-    // ==========================================================================
+  // ==========================================================================
   // VALIDATION PUBLIQUE
   // ==========================================================================
 
@@ -298,67 +298,71 @@ class UniversalGlassTextFieldOutlinedState
             SizedBox(width: geo.isVeryCompact ? 8.0 : 12.0),
           ],
           Expanded(
-            child: TextFormField(
-              controller: widget.controller,
-              focusNode: widget.focusNode,
-              enabled: s.enabled,
-              readOnly: widget.readOnly,
-              obscureText: _ctrl.isObscured,
-              keyboardType: widget.keyboardType,
-              textInputAction: widget.textInputAction,
-              textAlignVertical: TextAlignVertical.center,
-              style: TextStyle(
-                color: inputStyle.textColor,
-                fontSize: baseFontSize,
-                fontWeight: decoration.fontWeight,
-                leadingDistribution: TextLeadingDistribution.even,
-                letterSpacing: decoration.letterSpacing,
-              ),
-              cursorColor: inputStyle.borderColor,
-              inputFormatters: [
-                if (widget.textCase == GlassTextCase.uppercase)
-                  GlassTextFormatter.uppercaseFormatter,
-                if (widget.textCase == GlassTextCase.lowercase)
-                  GlassTextFormatter.lowercaseFormatter,
-                if (widget.textCase == GlassTextCase.capitalize)
-                  GlassTextFormatter.capitalizeFormatter,
-                ...?widget.inputFormatters,
-              ],
-              decoration: InputDecoration(
-                isDense: true,
-                isCollapsed: true,
-                border: InputBorder.none,
-                contentPadding: geo.contentPadding,
-                hintText: widget.hintText,
-                hintStyle: TextStyle(
-                  color: inputStyle.hintColor,
+            child: Transform.translate(
+              offset: geo.textTranslation,
+              child: TextFormField(
+                controller: widget.controller,
+                focusNode: widget.focusNode,
+                enabled: s.enabled,
+                readOnly: widget.readOnly,
+                obscureText: _ctrl.isObscured,
+                keyboardType: widget.keyboardType,
+                textInputAction: widget.textInputAction,
+                textAlignVertical: TextAlignVertical.center,
+                style: TextStyle(
+                  color: inputStyle.textColor,
                   fontSize: baseFontSize,
                   fontWeight: decoration.fontWeight,
                   leadingDistribution: TextLeadingDistribution.even,
                   letterSpacing: decoration.letterSpacing,
                 ),
+                cursorColor: inputStyle.borderColor,
+                inputFormatters: [
+                  if (widget.textCase == GlassTextCase.uppercase)
+                    GlassTextFormatter.uppercaseFormatter,
+                  if (widget.textCase == GlassTextCase.lowercase)
+                    GlassTextFormatter.lowercaseFormatter,
+                  if (widget.textCase == GlassTextCase.capitalize)
+                    GlassTextFormatter.capitalizeFormatter,
+                  ...?widget.inputFormatters,
+                ],
+                decoration: InputDecoration(
+                  isDense: true,
+                  isCollapsed: true,
+                  border: InputBorder.none,
 
-                // ----------------------------------------------------------------
-                // VALIDATION
-                // ----------------------------------------------------------------
-                //
-                // Le TextFormField ne reçoit volontairement ni validator ni
-                // errorText. La validation est gérée par OutlinedFieldController
-                // et son résultat visuel est rendu par GlassFieldNotchWrapper.
-                //
-                // Cette séparation empêche le mécanisme interne de FormField
-                // de modifier la hauteur du contenu lorsque l'erreur apparaît.
-                errorText: null,
-                suffixIcon: null,
+                  contentPadding: geo.contentPadding,
+                  hintText: widget.hintText,
+                  hintStyle: TextStyle(
+                    color: inputStyle.hintColor,
+                    fontSize: baseFontSize,
+                    fontWeight: decoration.fontWeight,
+                    leadingDistribution: TextLeadingDistribution.even,
+                    letterSpacing: decoration.letterSpacing,
+                  ),
+
+                  // ----------------------------------------------------------------
+                  // VALIDATION
+                  // ----------------------------------------------------------------
+                  //
+                  // Le TextFormField ne reçoit volontairement ni validator ni
+                  // errorText. La validation est gérée par OutlinedFieldController
+                  // et son résultat visuel est rendu par GlassFieldNotchWrapper.
+                  //
+                  // Cette séparation empêche le mécanisme interne de FormField
+                  // de modifier la hauteur du contenu lorsque l'erreur apparaît.
+                  errorText: null,
+                  suffixIcon: null,
+                ),
+                onChanged: (String value) {
+                  widget.onChanged?.call(value);
+                  _ctrl.handleChanged(value);
+                },
+                onFieldSubmitted: (String value) {
+                  _ctrl.handleSubmitted(value);
+                  widget.onSubmitted?.call(value);
+                },
               ),
-              onChanged: (String value) {
-                widget.onChanged?.call(value);
-                _ctrl.handleChanged(value);
-              },
-              onFieldSubmitted: (String value) {
-                _ctrl.handleSubmitted(value);
-                widget.onSubmitted?.call(value);
-              },
             ),
           ),
           _buildTrailingIcon(inputStyle, geo),

@@ -96,9 +96,7 @@ class GlassSidebarMenuPanel extends StatelessWidget {
     final isLeft = config.side == GlassMenuSide.left;
     final screenWidth = MediaQuery.sizeOf(context).width;
 
-    final maxWidth = style.maxWidth.isFinite
-        ? style.maxWidth
-        : screenWidth;
+    final maxWidth = style.maxWidth.isFinite ? style.maxWidth : screenWidth;
 
     final availableWidth = screenWidth.clamp(0.0, maxWidth).toDouble();
 
@@ -113,10 +111,7 @@ class GlassSidebarMenuPanel extends StatelessWidget {
     final panel = SizedBox(
       width: effectiveWidth,
       height: double.infinity,
-      child: _buildPanelContent(
-        context: context,
-        style: style,
-      ),
+      child: _buildPanelContent(context: context, style: style),
     );
 
     return Align(
@@ -125,111 +120,102 @@ class GlassSidebarMenuPanel extends StatelessWidget {
     );
   }
 
-/// Construit le panneau en appliquant le style résolu.
-Widget _buildPanelContent({
-  required BuildContext context,
-  required ResolvedGlassMenuStyle style,
-}) {
-  final bool isLeft = config.side == GlassMenuSide.left;
+  /// Construit le panneau en appliquant le style résolu.
+  Widget _buildPanelContent({
+    required BuildContext context,
+    required ResolvedGlassMenuStyle style,
+  }) {
+    final bool isLeft = config.side == GlassMenuSide.left;
 
-  final Widget content = SafeArea(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (header != null) header!,
-        if (title != null) _buildTitle(context, style),
-        Expanded(
-          child: _buildItems(context, style),
-        ),
-        if (footer != null) footer!,
-      ],
-    ),
-  );
+    final Widget content = SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (header != null) header!,
+          if (title != null) _buildTitle(context, style),
+          Expanded(child: _buildItems(context, style)),
+          if (footer != null) footer!,
+        ],
+      ),
+    );
 
-  // -------------------------------------------------------------------------
-  // SURFACE UNIVERSAL GLASS
-  // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // SURFACE UNIVERSAL GLASS
+    // -------------------------------------------------------------------------
 
-  if (style.glassStyle != null && style.gradient == null) {
-    final GlassLayoutContext glass = GlassLayoutScope.of(context);
+    if (style.glassStyle != null && style.gradient == null) {
+      final GlassLayoutContext glass = GlassLayoutScope.of(context);
 
-    return GlassSurfaceContainer(
-      // Style et effets du thème Universal Glass.
-      style: style.glassStyle!,
-      effects: glass.effects,
-      role: GlassSurfaceRole.menu,
+      return GlassSurfaceContainer(
+        // Style et effets du thème Universal Glass.
+        style: style.glassStyle!,
+        effects: glass.effects,
+        role: GlassSurfaceRole.menu,
 
-      // Dimensions et disposition.
-      width: style.width,
-      height: double.infinity,
-      padding: EdgeInsets.zero,
-      borderRadius: BorderRadius.zero,
-      shape: GlassShapeType.squareRounded,
+        // Dimensions et disposition.
+        width: style.width,
+        height: double.infinity,
+        padding: EdgeInsets.zero,
+        borderRadius: BorderRadius.zero,
+        shape: GlassShapeType.squareRounded,
 
-      // Apparence.
-      backgroundColor: style.backgroundColor,
-      backgroundOpacity: style.backgroundOpacity,
+        // Apparence.
+        backgroundColor: style.backgroundColor,
+        backgroundOpacity: style.backgroundOpacity,
 
-      // Effets.
-      disableBackdropEffects: config.disableBackdropEffects,
-      disableShadow: style.disableShadow,
-      liftOnHover: false,
+        // Effets.
+        disableBackdropEffects: config.disableBackdropEffects,
+        disableShadow: style.disableShadow,
+        liftOnHover: false,
 
-      child: content,
+        child: content,
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // SURFACE PERSONNALISÉE AVEC DÉGRADÉ
+    // -------------------------------------------------------------------------
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: style.gradient == null
+            ? style.backgroundColor.withValues(
+                alpha: style.backgroundOpacity.clamp(0.0, 1.0).toDouble(),
+              )
+            : null,
+        gradient: style.gradient,
+        border: style.borderWidth > 0
+            ? Border(
+                left: isLeft
+                    ? BorderSide(
+                        color: style.borderColor,
+                        width: style.borderWidth,
+                      )
+                    : BorderSide.none,
+                right: !isLeft
+                    ? BorderSide(
+                        color: style.borderColor,
+                        width: style.borderWidth,
+                      )
+                    : BorderSide.none,
+              )
+            : null,
+        boxShadow: style.disableShadow
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.20),
+                  blurRadius: style.elevation * 2,
+                  offset: Offset(isLeft ? 3 : -3, 0),
+                ),
+              ],
+      ),
+      child: Material(type: MaterialType.transparency, child: content),
     );
   }
 
-  // -------------------------------------------------------------------------
-  // SURFACE PERSONNALISÉE AVEC DÉGRADÉ
-  // -------------------------------------------------------------------------
-
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      color: style.gradient == null
-          ? style.backgroundColor.withValues(
-              alpha: style.backgroundOpacity.clamp(0.0, 1.0).toDouble(),
-            )
-          : null,
-      gradient: style.gradient,
-      border: style.borderWidth > 0
-          ? Border(
-              left: isLeft
-                  ? BorderSide(
-                      color: style.borderColor,
-                      width: style.borderWidth,
-                    )
-                  : BorderSide.none,
-              right: !isLeft
-                  ? BorderSide(
-                      color: style.borderColor,
-                      width: style.borderWidth,
-                    )
-                  : BorderSide.none,
-            )
-          : null,
-      boxShadow: style.disableShadow
-          ? null
-          : [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.20),
-                blurRadius: style.elevation * 2,
-                offset: Offset(isLeft ? 3 : -3, 0),
-              ),
-            ],
-    ),
-    child: Material(
-      type: MaterialType.transparency,
-      child: content,
-    ),
-  );
-}
-
-
   /// Construit le titre et le bouton de fermeture.
-  Widget _buildTitle(
-    BuildContext context,
-    ResolvedGlassMenuStyle style,
-  ) {
+  Widget _buildTitle(BuildContext context, ResolvedGlassMenuStyle style) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 8, 12),
       child: Row(
@@ -239,18 +225,15 @@ Widget _buildPanelContent({
               title!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: style.foregroundColor,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(color: style.foregroundColor),
             ),
           ),
           IconButton(
             tooltip: 'Fermer le menu',
             onPressed: onClose,
-            icon: Icon(
-              Icons.close,
-              color: style.foregroundColor,
-            ),
+            icon: Icon(Icons.close, color: style.foregroundColor),
           ),
         ],
       ),
@@ -268,17 +251,15 @@ Widget _buildPanelContent({
   /// Le séparateur situé avant l'élément N est donc le séparateur N - 1.
   /// Il ne doit pas être traité comme un élément métier supplémentaire
   /// dans itemBuilder.
-  Widget _buildItems(
-    BuildContext context,
-    ResolvedGlassMenuStyle style,
-  ) {
+  Widget _buildItems(BuildContext context, ResolvedGlassMenuStyle style) {
     final visibleItems = items
         .where((item) => item.visible)
         .toList(growable: false);
 
     final int? requestedIndex = separatorBeforeIndex;
 
-    final bool shouldShowSeparator = showGroupSeparator &&
+    final bool shouldShowSeparator =
+        showGroupSeparator &&
         requestedIndex != null &&
         requestedIndex > 0 &&
         requestedIndex < visibleItems.length;
@@ -311,8 +292,13 @@ Widget _buildPanelContent({
           config: config,
           onSelected: item.isEnabled
               ? () {
+                  // Exécuter le callback de navigation de l'élément.
+                  item.onPressed?.call();
+
+                  // Notifier le menu parent si nécessaire.
                   onItemSelected?.call(item);
 
+                  // Fermer le menu après la sélection.
                   if (config.closeOnItemTap) {
                     onClose?.call();
                   }
@@ -325,13 +311,11 @@ Widget _buildPanelContent({
 
   /// Construit un séparateur lumineux discret, cohérent avec le thème actif.
   Widget _buildGroupSeparator(BuildContext context) {
-    final Color color =
-        separatorColor ?? Theme.of(context).colorScheme.primary;
+    final Color color = separatorColor ?? Theme.of(context).colorScheme.primary;
 
     final double glow = separatorGlow.clamp(0.0, 1.0).toDouble();
 
-    final double thickness =
-        separatorThickness.clamp(0.5, 4.0).toDouble();
+    final double thickness = separatorThickness.clamp(0.5, 4.0).toDouble();
 
     return Padding(
       padding: EdgeInsets.symmetric(

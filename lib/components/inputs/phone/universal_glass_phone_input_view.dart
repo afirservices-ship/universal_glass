@@ -251,7 +251,7 @@ class UniversalGlassPhoneInputView extends StatelessWidget {
                 errorText: null,
                 hintStyle: TextStyle(
                   color: inputStyle.hintColor,
-                  fontSize: geo.hintFontSize,
+                  fontSize: s.fontSize,
                   fontWeight: decoration.fontWeight,
                   height: null,
                   leadingDistribution: TextLeadingDistribution.even,
@@ -554,7 +554,7 @@ class UniversalGlassPhoneInputView extends StatelessWidget {
       if (selected != null && context.mounted) {
         state.selectCountry(selected);
       }
-   } catch (_) {}
+    } catch (_) {}
   }
 
   // ===========================================================================

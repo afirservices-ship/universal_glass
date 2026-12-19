@@ -126,13 +126,18 @@ class GlassLayoutCalibrator {
   // TEXT FIELD : CENTRAGE
   // ===========================================================================
   /// Padding interne calculé pour centrer optiquement le texte + hint.
+  ///
   EdgeInsets get contentPadding {
     final double effectiveFontSize = fontSize * textScaleFactor.clamp(0.4, 3.0);
+
     final double vertical = (fieldHeight - effectiveFontSize) / 2.0;
+
+    final double verticalPadding = (vertical - 1.0).clamp(0.0, 40.0);
+
     return EdgeInsets.only(
       left: hasPrefixIcon ? textOffsetX : 2.0 + textOffsetX,
-      top: (vertical - 4.5 + textOffsetY).clamp(0.0, 40.0),
-      bottom: (vertical - 0.1 + textOffsetY).clamp(0.0, 40.0),
+      top: verticalPadding,
+      bottom: verticalPadding,
     );
   }
 
